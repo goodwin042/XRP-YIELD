@@ -9,11 +9,10 @@ import ThemeAndScroll from "@/components/landing-page/ThemeAndScroll";
 import FAQ from "@/components/landing-page/faq";
 import HeroSection from "@/components/landing-page/hero-section";
 import Promo from "@/components/landing-page/promo";
-import LiveMarkets from "@/components/landing-page/LiveMarkets";
 import HowItWorks from "@/components/landing-page/how-It-works";
 import CoreCapabilities from "@/components/landing-page/CoreCapabilities";
 import RiskProtection from "@/components/landing-page/risk-protection";
-import OurTools from "@/components/landing-page/OurTools";
+import Network from "@/components/landing-page/Network";
 import TradingView from "@/components/landing-page/trading-view-slide";
 import ProfitBlueprint from "@/components/landing-page/profit-blueprint";
 import NumbersThatSpeaks from "@/components/landing-page/numbers-that-speaks";
@@ -28,7 +27,6 @@ export default function HomePage() {
       <Header />
 
       <main className="min-h-screen pt-0 md:pt-10">
-        {/* section 1  */}
         <HeroSection />
         <TradingView />
         <Promo />
@@ -37,10 +35,7 @@ export default function HomePage() {
         <NumbersThatSpeaks />
         <TradingView />
         <ProfitBlueprint />
-        {/* <LiveMarkets /> */}
-       <div className="hidden lg:block">
-  <OurTools />
-</div>
+        <Network />
         <RiskProtection />
         <FAQ />
         <JoinTelegram />
