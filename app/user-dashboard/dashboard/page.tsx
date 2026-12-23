@@ -229,7 +229,7 @@ export default function UserOverviewPage() {
           </div>
 
           <p className="mt-4 max-w-xl text-[13px] font-medium leading-relaxed text-white/70">
-            Fund your account with XRP in minutes and withdraw your earnings whenever you want.{" "}
+            Fund your account with XRP in minutes and withdraw your earnings at the end of the Plan.{" "}
             <span className="font-bold text-white">Fast, secure, and fully transparent</span>
             {" "}— every deposit and payout is tracked in your transaction history.
           </p>
