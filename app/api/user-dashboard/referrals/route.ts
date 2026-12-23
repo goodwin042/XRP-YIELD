@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import QRCode from 'qrcode';
 import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://securerise.vercel.app';
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app').replace(/\/+$/, '');
 
 export async function GET(request: NextRequest) {
   try {

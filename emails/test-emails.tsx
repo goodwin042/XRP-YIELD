@@ -71,7 +71,7 @@ const testData = {
     userEmail: 'john.doe@example.com',
     amount: 1000,
     paymentMethod: 'Bank Transfer',
-    proofImage: `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'}/logo.png`,
+    proofImage: `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/logo.png`,
     transactionId: 'TXN123456'
   },
   withdrawalNotification: {

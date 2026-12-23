@@ -143,7 +143,7 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
         <Container className="container">
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '32px' }}>
             <Img
-              src={`{process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'} XRP/logo.png`}
+              src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/logo.png`}
               alt="XRP Yield"
               width="44"
               height="44"

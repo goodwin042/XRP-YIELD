@@ -229,7 +229,7 @@ export const sendWithdrawalStatusEmail = async (userEmail: string, withdrawalDat
   status: 'approved' | 'rejected';
   rejectionReason?: string;
 }) => {
-  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'}/logo.png`;
+  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/logo.png`;
   const isApproved = withdrawalData.status === 'approved';
 
   const htmlContent = `
@@ -602,8 +602,8 @@ export const sendCheapPlanActivationEmail = async (userEmail: string, investment
 };
 
 export const sendBroadcastEmail = async (recipientEmails: string[], subject: string, body: string) => {
-  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'}/logo.png`;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com';
+  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/logo.png`;
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app';
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -748,7 +748,7 @@ export const sendContactReplyEmail = async (
   to: string,
   data: { firstName: string; subject: string; body: string }
 ) => {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com';
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app';
   const safeSubject = escapeHtml(data.subject);
   const safeFirstName = escapeHtml(data.firstName);
   const safeBody = escapeHtml(data.body);

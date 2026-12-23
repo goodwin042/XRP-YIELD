@@ -1,4 +1,4 @@
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com';
+export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app').replace(/\/+$/, '');
 export const LOGO_URL = `${APP_URL}/logo.png`;
 export const BRAND_COLORS = {
   deepGreen: '#111827',
