@@ -1,4 +1,4 @@
-name: Daily Secure Rise Cron
+name: Daily XRP Yield Cron
 
 on:
   schedule:
@@ -17,4 +17,4 @@ jobs:
         run: |
           curl --fail-with-body -sS -L \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            https://securerise.vercel.app/api/cron/distribute-profits
+            https://xrpyield.com/api/cron/distribute-profits

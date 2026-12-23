@@ -10,28 +10,18 @@ export interface CollectionCleanupResult {
 /**
  * Collections that store per-user data, with the fields that reference a user.
  * userId is stored as ObjectId in most collections and as a hex string in
- * chatConversations, userActivity, bot_configs, bot_activity_logs and
- * bot_transactions — every lookup tries both forms.
+ * userActivity — every lookup tries both forms.
  */
 export const USER_SCOPED_COLLECTIONS: { name: string; fields: string[] }[] = [
   { name: 'deposits', fields: ['userId'] },
   { name: 'withdrawals', fields: ['userId'] },
-  { name: 'otherWithdrawals', fields: ['userId'] },
   { name: 'investments', fields: ['userId'] },
-  { name: 'giftcards', fields: ['userId'] },
-  { name: 'gifts', fields: ['senderId', 'receiverId'] },
   { name: 'kyc', fields: ['userId'] },
   { name: 'notifications', fields: ['userId'] },
   { name: 'predictions', fields: ['userId'] },
   { name: 'referrals', fields: ['userId', 'referredUserId'] },
-  { name: 'userachievements', fields: ['userId'] },
   { name: 'userxp', fields: ['userId'] },
-  { name: 'xpredemptions', fields: ['userId'] },
-  { name: 'chatConversations', fields: ['userId'] },
   { name: 'userActivity', fields: ['userId'] },
-  { name: 'bot_configs', fields: ['userId'] },
-  { name: 'bot_activity_logs', fields: ['userId'] },
-  { name: 'bot_transactions', fields: ['userId'] },
 ];
 
 /** All storage forms a user id can take (ObjectId + hex string). */

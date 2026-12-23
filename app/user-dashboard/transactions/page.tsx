@@ -8,15 +8,13 @@ import {
   ChevronLeft,
   CheckCircle2,
   Clock,
-  Gift,
   TrendingUp,
   ArrowDownCircle,
-  Coins,
   Wallet,
   Receipt,
 } from "lucide-react";
 
-// ─── DESIGN TOKENS (same family as OPTIONS_TRADING/transactions) ─────────────
+// ─── DESIGN TOKENS ───────────────────────────────────────────────────────────
 const CARD =
   "bg-card border border-border rounded-3xl " +
   "dark:bg-[#070908] dark:border-white/[0.07] dark:border-t-emerald-400/25 " +
@@ -47,11 +45,7 @@ type TransactionType =
   | "deposit"
   | "withdrawal"
   | "investment"
-  | "roi"
-  | "gift"
-  | "gift_card"
-  | "redeem_xp"
-  | "other_withdrawal";
+  | "roi";
 
 type TransactionStatus =
   | "completed"
@@ -85,10 +79,6 @@ const TYPE_FILTERS: (TransactionType | "all")[] = [
   "withdrawal",
   "investment",
   "roi",
-  "gift",
-  "gift_card",
-  "redeem_xp",
-  "other_withdrawal",
 ];
 const STATUS_FILTERS: StatusFilter[] = ["all", "completed", "pending", "failed"];
 const PERIOD_FILTERS: [PeriodFilter, string][] = [
@@ -136,10 +126,6 @@ const TYPE_LABEL: Record<TransactionType, string> = {
   withdrawal: "Withdrawal",
   investment: "Investment",
   roi: "ROI",
-  gift: "Gift",
-  gift_card: "Gift Card",
-  redeem_xp: "XP Redemption",
-  other_withdrawal: "Other Withdrawal",
 };
 
 // ─── SMALL COMPONENTS ────────────────────────────────────────────────────────
@@ -170,10 +156,6 @@ function TypeBadge({ type }: { type: TransactionType }) {
     withdrawal: "border-red-500/20 bg-red-500/10 text-red-500",
     investment: "border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400",
     roi: "border-purple-500/20 bg-purple-500/10 text-purple-600 dark:text-purple-400",
-    gift: "border-pink-500/20 bg-pink-500/10 text-pink-600 dark:text-pink-400",
-    gift_card: "border-orange-500/20 bg-orange-500/10 text-orange-600 dark:text-orange-400",
-    redeem_xp: "border-yellow-500/20 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
-    other_withdrawal: "border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400",
   };
   return (
     <span
@@ -216,7 +198,6 @@ function getTypeIcon(type: TransactionType) {
         </div>
       );
     case "withdrawal":
-    case "other_withdrawal":
       return (
         <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 bg-red-500/10 border border-red-500/20">
           <ArrowUpRight className={`${cls} text-red-500`} />
@@ -234,32 +215,13 @@ function getTypeIcon(type: TransactionType) {
           <TrendingUp className={`${cls} text-purple-500`} />
         </div>
       );
-    case "gift_card":
-    case "gift":
-      return (
-        <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 bg-pink-500/10 border border-pink-500/20">
-          <Gift className={`${cls} text-pink-500`} />
-        </div>
-      );
-    case "redeem_xp":
-      return (
-        <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 bg-yellow-500/10 border border-yellow-500/20">
-          <Coins className={`${cls} text-yellow-500`} />
-        </div>
-      );
   }
 }
 
-// Signed amount: deposits/roi/gift-in are +, withdrawals/investment/gift-out are −
+// Signed amount: deposits/roi are +, withdrawals/investment are −
 function signedAmount(txn: Transaction): number {
-  const { type, rawData } = txn;
-  if (type === "gift") return rawData?.isSender ? -txn.amount : txn.amount;
-  if (
-    type === "deposit" ||
-    type === "roi" ||
-    type === "gift_card" ||
-    type === "redeem_xp"
-  )
+  const { type } = txn;
+  if (type === "deposit" || type === "roi")
     return txn.amount;
   return -txn.amount;
 }
@@ -306,7 +268,8 @@ function TxRow({ txn }: { txn: Transaction }) {
       </td>
       <td className="px-6 py-4 text-right">
         <span className={`text-sm font-black tabular-nums ${amountColor(txn)}`}>
-          {signed >= 0 ? "+" : "−"}${fmt(Math.abs(signed))}
+          {signed >= 0 ? "+" : "−"}
+          {fmt(Math.abs(signed))} XRP
         </span>
       </td>
     </tr>
@@ -326,7 +289,8 @@ function TxCard({ txn }: { txn: Transaction }) {
           </p>
         </div>
         <span className={`text-base font-black tabular-nums ${amountColor(txn)}`}>
-          {signed >= 0 ? "+" : "−"}${fmt(Math.abs(signed))}
+          {signed >= 0 ? "+" : "−"}
+          {fmt(Math.abs(signed))} XRP
         </span>
       </div>
       <div className="mt-3 pt-3 border-t border-border dark:border-white/[0.07] flex items-center justify-between gap-2">
@@ -365,22 +329,6 @@ export default function TransactionsPage() {
 
         const investmentsResponse = await fetch("/api/investments");
         const investmentsResult = await investmentsResponse.json();
-
-        const giftsResponse = await fetch("/api/user-dashboard/gift/history");
-        const giftsResult = await giftsResponse.json();
-
-        const giftCardsResponse = await fetch(
-          `/api/user-dashboard/gift-card?userId=${userResult.user.id}`
-        );
-        const giftCardsResult = await giftCardsResponse.json();
-
-        const redemptionsResponse = await fetch("/api/user-dashboard/redeem-xp/history");
-        const redemptionsResult = await redemptionsResponse.json();
-
-        const otherWithdrawalsResponse = await fetch(
-          `/api/user-dashboard/other-withdrawals?userId=${userResult.user.id}`
-        );
-        const otherWithdrawalsResult = await otherWithdrawalsResponse.json();
 
         const allTransactions: Transaction[] = [];
         const toTime = (raw: any): number => {
@@ -474,90 +422,6 @@ export default function TransactionsPage() {
           });
         }
 
-        if (giftCardsResult.success && giftCardsResult.giftCards) {
-          giftCardsResult.giftCards.forEach((giftCard: any) => {
-            const d = new Date(giftCard.createdAt);
-            push(
-              {
-                id: giftCard.transactionId || giftCard._id,
-                type: "gift_card",
-                amount: giftCard.amount,
-                method: `${giftCard.cardType} Gift Card (${giftCard.country})`,
-                status:
-                  giftCard.status === "pending_review"
-                    ? "pending"
-                    : giftCard.status,
-                date: d.toLocaleDateString(),
-                timestamp: d.toLocaleTimeString(),
-              },
-              giftCard
-            );
-          });
-        }
-
-        if (giftsResult.success && giftsResult.gifts) {
-          giftsResult.gifts.forEach((gift: any) => {
-            const d = new Date(gift.createdAt);
-            push(
-              {
-                id: gift.transactionId || gift._id,
-                type: "gift",
-                amount: gift.amount,
-                method: gift.isSender
-                  ? `To: ${gift.receiverName}`
-                  : `From: ${gift.senderName}`,
-                status: gift.status,
-                date: d.toLocaleDateString(),
-                timestamp: d.toLocaleTimeString(),
-              },
-              gift
-            );
-          });
-        }
-
-        if (redemptionsResult.success && redemptionsResult.redemptions) {
-          redemptionsResult.redemptions.forEach((redemption: any) => {
-            const d = new Date(redemption.createdAt);
-            push(
-              {
-                id: redemption.transactionId,
-                type: "redeem_xp",
-                amount: redemption.usdtAmount,
-                method: `${
-                  ({ daily: "Daily Streak", achievement: "Achievement", prediction: "Prediction", referral: "Referral" } as Record<string, string>)[redemption.xpType] ?? redemption.xpType
-                } XP Redemption`,
-                status: redemption.status,
-                date: d.toLocaleDateString(),
-                timestamp: d.toLocaleTimeString(),
-              },
-              redemption
-            );
-          });
-        }
-
-        if (
-          otherWithdrawalsResult.success &&
-          otherWithdrawalsResult.withdrawals
-        ) {
-          otherWithdrawalsResult.withdrawals.forEach(
-            (otherWithdrawal: any) => {
-              const d = new Date(otherWithdrawal.createdAt);
-              push(
-                {
-                  id: otherWithdrawal.withdrawalId || otherWithdrawal._id,
-                  type: "other_withdrawal",
-                  amount: otherWithdrawal.amount,
-                  method: otherWithdrawal.method || "Other",
-                  status: otherWithdrawal.status,
-                  date: d.toLocaleDateString(),
-                  timestamp: d.toLocaleTimeString(),
-                },
-                otherWithdrawal
-              );
-            }
-          );
-        }
-
         allTransactions.sort((a, b) => b.time - a.time);
         setTransactions(allTransactions);
       } catch (error) {
@@ -609,8 +473,8 @@ export default function TransactionsPage() {
 
   const stats = [
     { label: "Total Transactions", value: String(transactions.length), icon: Receipt },
-    { label: "Money In", value: `+${fmt(totalIn)}`, icon: ArrowDownCircle },
-    { label: "Money Out", value: `-${fmt(totalOut)}`, icon: ArrowUpRight },
+    { label: "Money In", value: `+${fmt(totalIn)} XRP`, icon: ArrowDownCircle },
+    { label: "Money Out", value: `-${fmt(totalOut)} XRP`, icon: ArrowUpRight },
     { label: "Pending", value: String(pendingCount), icon: Clock },
     { label: "Completed", value: String(completedCount), icon: CheckCircle2 },
   ];

@@ -174,17 +174,25 @@ export default function ForgotPasswordPage() {
   const inputCls =
     "h-12 px-5 text-sm rounded-full border border-neutral-300 dark:border-neutral-700 bg-background text-foreground focus-visible:ring-0 focus-visible:border-emerald-500 placeholder:text-neutral-400 dark:placeholder:text-neutral-500";
 
-  return (
-    <div className="min-h-screen w-full bg-background text-foreground lg:grid lg:grid-cols-2">
+  const primaryBtn =
+    "w-full h-12 mt-1 rounded-full text-sm font-bold cursor-pointer bg-[#1d8f47] hover:bg-[#22a352] text-white shadow-[0_0_24px_rgba(29,143,71,0.35)] transition-all";
 
-      {/* ───────── Left: form ───────── */}
+  return (
+    <div className="min-h-screen w-full bg-background text-foreground">
+
+      {/* ───────── Centered: form ───────── */}
       <div className="relative flex min-h-screen flex-col px-6 py-10 sm:px-10">
-        {/* Logo - mobile only (right panel is hidden) */}
-        <Link href="/" className="lg:hidden mx-auto">
-          <span className={`${montserrat.className} text-1xl font-black italic tracking-tight uppercase`}>
-            SECURE<span className="text-emerald-500 not-italic ml-1">RISE</span>
+        {/* Logo */}
+        {/* <Link href="/" className="mx-auto inline-flex items-center gap-2.5">
+          <img
+            src="/logo.png"
+            alt="XRP Yield Platform"
+            className="h-9 w-9 rounded-full object-contain"
+          />
+          <span className={`${montserrat.className} text-xl font-black italic tracking-tight uppercase`}>
+            XRP<span className="text-emerald-500 not-italic ml-1">YIELD</span>
           </span>
-        </Link>
+        </Link> */}
 
         <div className="flex flex-1 flex-col justify-center">
           <div className="w-full max-w-md mx-auto">
@@ -217,7 +225,7 @@ export default function ForgotPasswordPage() {
                       name="email"
                       type="email"
                       className={`${inputCls} pl-12`}
-                      placeholder="secure@example.com"
+                      placeholder="you@example.com"
                       required
                       disabled={isLoading}
                     />
@@ -315,7 +323,7 @@ export default function ForgotPasswordPage() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 mt-1 rounded-full text-sm font-bold cursor-pointer bg-gradient-to-r from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 text-white shadow-lg shadow-emerald-950/30 transition-all"
+                className={primaryBtn}
               >
                 {isLoading ? (
                   <>
@@ -353,46 +361,6 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
 
-      {/* ───────── Right: emerald hero panel with video ───────── */}
-      <div className="hidden lg:block p-3">
-        <div className="relative flex h-full min-h-[calc(100vh-1.5rem)] flex-col overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 pl-12 pt-12">
-          {/* soft blurred blobs for depth */}
-          <div className="pointer-events-none absolute -top-16 -left-16 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-teal-900/40 blur-3xl" />
-
-          {/* Logo */}
-          <Link href="/" className="relative z-10 w-fit">
-            <span className={`${montserrat.className} text-2xl font-black italic tracking-tight uppercase text-emerald-50`}>
-              SECURE<span className="text-emerald-400 not-italic ml-1">RISE</span>
-            </span>
-          </Link>
-
-          {/* Headline */}
-          <div className="relative z-10 mt-10 pr-12 text-white">
-            <p className="text-sm font-semibold text-emerald-300/80 mb-3">
-              You can easily
-            </p>
-            <h2 className="text-3xl xl:text-3xl font-extrabold leading-[1.1] tracking-tight">
-              Get access to your personal hub for clarity and productivity
-            </h2>
-          </div>
-
-          {/* Video - bleeds off the bottom-right like a dashboard preview */}
-          <div className="relative z-10 mt-10 flex-1 min-h-[260px]">
-            <div className="absolute inset-0 overflow-hidden rounded-tl-2xl border-l border-t border-white/20 bg-emerald-950 shadow-[0_-10px_60px_rgba(0,0,0,0.45)]">
-              <video
-                className="h-full w-full object-cover object-left-top"
-                src="/SR_VIDEOS/sr4.mp4"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -7,11 +7,7 @@ import {
   BarChart3,
   CreditCard,
   Wallet,
-  ChartSpline,
-  CandlestickChart,
-  ChartNoAxesCombined,
-  ChartCandlestick,
-  Gift,
+  Package,
   Settings,
 } from "lucide-react";
 
@@ -37,10 +33,10 @@ export default function UserNav() {
 
   const navItems = [
     { name: "Home", icon: LayoutDashboard, href: `${basePath}/dashboard` },
-    { name: "Deposit", icon: CreditCard, href: `${basePath}/FUND_ACCOUNT/deposit` },
-    { name: "Invest", icon: BarChart3, href: `${basePath}/invest` },
-    { name: "Payout", icon: Wallet, href: `${basePath}/PAYOUT/withdraw` },
-    { name: "Trading", icon: ChartCandlestick, href: `${basePath}/OPTIONS_TRADING/portfolio` },
+    { name: "Deposit", icon: Wallet, href: `${basePath}/deposit` },
+    { name: "Plans", icon: BarChart3, href: `${basePath}/invest` },
+    { name: "Payout", icon: CreditCard, href: `${basePath}/withdraw` },
+    { name: "Portfolio", icon: Package, href: `${basePath}/my-investments` },
     { name: "Settings", icon: Settings, href: `${basePath}/user-settings` },
   ];
 

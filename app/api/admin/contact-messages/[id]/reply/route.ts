@@ -1,7 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateAdmin } from '@/lib/admin-auth';
 import { sendContactReplyEmail } from '@/lib/email';
+import { notifyUser } from '@/lib/notifications';
 import { ObjectId } from 'mongodb';
+
+interface ContactReplyDoc {
+  adminEmail: string;
+  message: string;
+  sentAt: Date;
+}
+
+interface ContactMessageDoc {
+  _id: ObjectId;
+  userId?: ObjectId;
+  firstName: string;
+  lastName: string;
+  email: string;
+  contactReason: string;
+  message: string;
+  status: string;
+  replies: ContactReplyDoc[];
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export async function POST(
   request: NextRequest,
@@ -29,7 +50,7 @@ export async function POST(
       return NextResponse.json({ error: 'Reply is too long' }, { status: 400 });
     }
 
-    const contactMessagesCollection = auth.db.collection('contactMessages');
+    const contactMessagesCollection = auth.db.collection<ContactMessageDoc>('contactMessages');
     const doc = await contactMessagesCollection.findOne({ _id: new ObjectId(id) });
 
     if (!doc) {
@@ -55,7 +76,7 @@ export async function POST(
             adminEmail,
             message: replyText,
             sentAt: now,
-          } as any,
+          },
         },
         $set: {
           status: 'replied',
@@ -63,6 +84,17 @@ export async function POST(
         },
       }
     );
+
+    // In-app notification for dashboard-submitted tickets (non-blocking)
+    if (doc.userId) {
+      await notifyUser(
+        doc.userId,
+        'system',
+        'Support replied to your request',
+        `Re: ${doc.contactReason} — ${replyText.slice(0, 140)}${replyText.length > 140 ? '…' : ''}`,
+        { ticketId: id, subject: doc.contactReason }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

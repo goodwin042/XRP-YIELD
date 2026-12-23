@@ -16,9 +16,9 @@ interface WelcomeEmailProps {
 
 export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail }) => {
   return (
-    <EmailLayout preview="Welcome to Secure Rise - Your Account is Ready!">
+    <EmailLayout preview="Welcome to XRP Yield - Your Account is Ready!">
       <EmailHeader 
-        title="Welcome to Secure Rise" 
+        title="Welcome to XRP Yield" 
         subtitle="Your account is active and ready for growth." 
       />
       
@@ -27,12 +27,12 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
       </Text>
       
       <Text>
-        We're excited to have you on board! Secure Rise is designed to provide you with a premium, secure, and seamless trading experience.
+        We're excited to have you on board! XRP Yield is designed to provide you with a premium, secure, and seamless trading experience.
       </Text>
 
       <InfoCard
-        label="Welcome Bonus Credited"
-        value="$20.00"
+        label="Account Status"
+        value="Active"
         variant="success"
         fullWidth
       />

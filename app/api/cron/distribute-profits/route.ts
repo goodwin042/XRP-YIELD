@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
-import { Investment } from '@/lib/models/Investment';
+import { Investment, dailyProfitFor } from '@/lib/models/Investment';
 import { User } from '@/lib/models/User';
 import { ObjectId } from 'mongodb';
 import { sendDailyROIEmail } from '@/lib/email';
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
           continue; // Skip if already processed today
         }
 
-        const dailyProfit = (investment.investmentAmount * investment.roiRate) / 100;
+        const dailyProfit = dailyProfitFor(investment);
         
         // Create profit history entry
         const profitHistoryEntry = {
@@ -69,13 +69,13 @@ export async function GET(request: NextRequest) {
           }
         );
 
-        // Update user's total profits and account balance
+        // Credit the user's XRP balance and total rewards
         const userUpdateResult = await db.collection<User>('users').updateOne(
           { _id: investment.userId },
           { 
             $inc: { 
-              totalProfits: dailyProfit,
-              accountBalance: dailyProfit
+              totalXrpBalance: dailyProfit,
+              totalReward: dailyProfit
             },
             $set: { updatedAt: now }
           }
@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
               totalProfit: investment.profitEarned + dailyProfit,
               daysPassed: (investment.daysPassed || 0) + 1,
               totalDays: investment.durationDays,
-              accountBalance: updatedUser.accountBalance
+              accountBalance: updatedUser.totalXrpBalance || 0
             });
           } catch (emailError) {
             console.error(`Failed to send daily ROI email to ${updatedUser.email}:`, emailError);
@@ -106,8 +106,8 @@ export async function GET(request: NextRequest) {
         await notifyUser(
           investment.userId,
           'roi',
-          'ROI Credited',
-          `Daily ROI of $${dailyProfit.toFixed(2)} from the ${investment.planName} plan at ${investment.roiRate}% has been credited to your balance.`,
+          'XRP Rewards Credited',
+          `Daily XRP rewards of ${dailyProfit.toFixed(6)} from the ${investment.planName} plan (${investment.roiRate}% APY) have been credited to your balance.`,
           { investmentId: investment._id.toString(), planName: investment.planName, amount: dailyProfit, rate: investment.roiRate, timestamp: now }
         );
 
@@ -127,11 +127,16 @@ export async function GET(request: NextRequest) {
             }
           );
 
+          await db.collection<User>('users').updateOne(
+            { _id: investment.userId },
+            { $inc: { activePlans: -1 }, $set: { updatedAt: now } }
+          );
+
           await notifyUser(
             investment.userId,
             'investment',
             'Investment Completed',
-            `Your ${investment.planName} plan investment of $${investment.investmentAmount.toFixed(2)} has completed its ${investment.durationDays}-day term. Total profit earned: $${(investment.profitEarned + dailyProfit).toFixed(2)}.`,
+            `Your ${investment.planName} plan investment of ${investment.investmentAmount.toLocaleString()} XRP has completed its ${investment.durationDays}-day term. Total rewards earned: ${(investment.profitEarned + dailyProfit).toFixed(6)} XRP.`,
             { investmentId: investment._id.toString(), planName: investment.planName, amount: investment.investmentAmount, status: 'completed' }
           );
         }

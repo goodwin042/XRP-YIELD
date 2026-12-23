@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
     // Connect to database
     const client = await clientPromise;
-    const db = client.db('secure-rise');
+    const db = client.db(getDatabaseName());
     const usersCollection = db.collection('users');
 
     // Find user by email and reset token

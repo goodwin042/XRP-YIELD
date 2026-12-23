@@ -2,20 +2,17 @@
 import React, { useState, useEffect } from "react";
 import {
   Wallet,
-  TrendingUp,
+  Coins,
+  Gift,
+  Users,
+  Layers,
   ArrowDownCircle,
   ArrowUpRight,
-  ArrowRightLeft,
   ShieldCheck,
-  FlaskConical,
-  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { getGreeting } from "@/lib/utils";
 import TradingReports from "@/components/user-dashboard/TradingReports";
-import MarketIntel from "@/components/user-dashboard/MarketIntel";
-import MostTradedMarkets from "@/components/user-dashboard/MostTradedMarkets";
-import { useCurrency } from "@/contexts/CurrencyContext";
 
 const CARD =
   "relative overflow-hidden rounded-3xl border border-border bg-card dark:bg-[#070908] dark:border-white/[0.07] dark:border-t-emerald-400/25 dark:bg-[linear-gradient(180deg,rgba(16,185,129,0.11)_0%,rgba(16,185,129,0.03)_30%,rgba(0,0,0,0)_60%)]";
@@ -29,6 +26,7 @@ const SECONDARY_BTN =
 
 // Helper function to format numbers with K, M, B notation
 const formatNumber = (num: number): string => {
+  num = num ?? 0;
   if (num >= 1000000000) {
     return (num / 1000000000).toFixed(1) + "B";
   }
@@ -42,7 +40,6 @@ const formatNumber = (num: number): string => {
 };
 
 export default function UserOverviewPage() {
-  const { currency, exchangeRate, loading: currencyLoading } = useCurrency();
   const [loading, setLoading] = useState(true);
 
   const [userData, setUserData] = useState({
@@ -51,16 +48,12 @@ export default function UserOverviewPage() {
   });
 
   const [financialData, setFinancialData] = useState({
-    accountBalance: 0,
-    welcomeBonus: 0,
-    totalProfits: 0,
+    totalXrpBalance: 0,
+    totalReward: 0,
+    totalReferral: 0,
+    activePlans: 0,
     totalWithdrawal: 0,
     totalDeposit: 0,
-  });
-
-  const [tradingBalances, setTradingBalances] = useState({
-    demo: 0,
-    live: 0,
   });
 
   useEffect(() => {
@@ -76,29 +69,18 @@ export default function UserOverviewPage() {
           });
         }
 
-        const [financialResponse, balancesResponse] = await Promise.all([
-          fetch("/api/user-dashboard/financial-data"),
-          fetch("/api/user-dashboard/trading-balance"),
-        ]);
+        const financialResponse = await fetch("/api/user-dashboard/financial-data");
 
         const financialResult = await financialResponse.json();
 
         if (financialResult.success) {
           setFinancialData({
-            accountBalance: financialResult.financialData.accountBalance,
-            welcomeBonus: financialResult.financialData.welcomeBonus,
-            totalProfits: financialResult.financialData.totalProfits,
+            totalXrpBalance: financialResult.financialData.totalXrpBalance,
+            totalReward: financialResult.financialData.totalReward,
+            totalReferral: financialResult.financialData.totalReferral,
+            activePlans: financialResult.financialData.activePlans,
             totalWithdrawal: financialResult.financialData.totalWithdrawal,
             totalDeposit: financialResult.financialData.totalDeposit,
-          });
-        }
-
-        const balancesResult = await balancesResponse.json();
-
-        if (balancesResult.success) {
-          setTradingBalances({
-            demo: balancesResult.demoTradingBalance ?? 0,
-            live: balancesResult.liveTradingBalance ?? 0,
           });
         }
       } catch (error) {
@@ -111,42 +93,54 @@ export default function UserOverviewPage() {
     fetchUserData();
   }, []);
 
-  const moneyStats = [
+  const moneyStats: {
+    label: string;
+    value: number;
+    icon: React.ElementType;
+    link: string;
+    suffix: string;
+  }[] = [
     {
-      label: "Account Balance",
-      value: financialData.accountBalance,
-      icon: Wallet,
+      label: "Total XRP Balance",
+      value: financialData.totalXrpBalance,
+      icon: Coins,
       link: "/user-dashboard/transactions",
+      suffix: " XRP",
     },
     {
-      label: "Demo Trading Balance",
-      value: tradingBalances.demo,
-      icon: FlaskConical,
-      link: "/user-dashboard/OPTIONS_TRADING/portfolio",
+      label: "Total Rewards",
+      value: financialData.totalReward,
+      icon: Gift,
+      link: "/user-dashboard/transactions",
+      suffix: " XRP",
     },
     {
-      label: "Live Trading Balance",
-      value: tradingBalances.live,
-      icon: Zap,
-      link: "/user-dashboard/OPTIONS_TRADING/portfolio",
+      label: "Total Referral",
+      value: financialData.totalReferral,
+      icon: Users,
+      link: "/user-dashboard/FREE_USD/referrals",
+      suffix: " XRP",
     },
     {
-      label: "Total Investments P/L",
-      value: financialData.totalProfits,
-      icon: TrendingUp,
-      link: "/user-dashboard/analytics",
+      label: "Active Plans",
+      value: financialData.activePlans,
+      icon: Layers,
+      link: "/user-dashboard/my-investments",
+      suffix: "",
     },
     {
       label: "Total Deposits",
       value: financialData.totalDeposit,
       icon: ArrowDownCircle,
       link: "/user-dashboard/transactions",
+      suffix: " XRP",
     },
     {
       label: "Total Withdrawals",
       value: financialData.totalWithdrawal,
       icon: ArrowUpRight,
       link: "/user-dashboard/transactions",
+      suffix: " XRP",
     },
   ];
 
@@ -192,14 +186,9 @@ export default function UserOverviewPage() {
               {loading ? (
                 <span className="block h-6 w-16 bg-muted rounded animate-pulse"></span>
               ) : (
-                `$${formatNumber(stat.value)}`
+                `${formatNumber(stat.value)}${stat.suffix}`
               )}
             </p>
-            {!loading && currency !== "USD" && !currencyLoading && (
-              <p className="text-[11px] font-medium text-emerald-500 mt-0.5">
-                {formatNumber(stat.value * exchangeRate)} {currency}
-              </p>
-            )}
             <p className="text-xs text-muted-foreground font-medium">
               {stat.label}
             </p>
@@ -207,61 +196,59 @@ export default function UserOverviewPage() {
         ))}
       </section>
 
+
       {/* Promo / Info Row */}
       <div className="lg:flex lg:items-start grid grid-cols-1 gap-8">
        {/* Capital Protection */}
-<section className="relative overflow-hidden rounded-3xl border border-emerald-400/15 bg-[linear-gradient(135deg,#040f0a_0%,#08150f_45%,#0d3326_100%)] p-6 text-white lg:flex-1 md:p-7">
-  {/* soft green glow, top right */}
-  <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl" />
+<section className="relative isolate overflow-hidden rounded-3xl border border-emerald-400/15 bg-[linear-gradient(135deg,#040f0a_0%,#08150f_45%,#0d3326_100%)] p-6 text-white md:p-7 lg:flex-1">
+      {/* Soft green glow, top right */}
+      <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-emerald-500/20 blur-3xl" />
 
-  {/* image on the right end, recoloured to match our greens */}
-  {/* eslint-disable-next-line @next/next/no-img-element */}
-  <img
-    src="/exchange.webp"
-    alt=""
-    aria-hidden
-    onError={(e) => {
-      e.currentTarget.style.display = "none";
-    }}
-    className="pointer-events-none absolute bottom-3 right-4 h-20 w-auto select-none object-contain sm:h-28 md:right-6 md:h-35"
-    style={{
-      // red → green. Tweak the hue-rotate value if your image needs a different shade
-      filter:
-        "hue-rotate(135deg) saturate(1.15) brightness(1.05) drop-shadow(0 0 18px rgba(16,185,129,0.35))",
-    }}
-  />
+      {/* XRP logo, faded into the background */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/xrp.png"
+        alt=""
+        aria-hidden="true"
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+        }}
+        className="pointer-events-none absolute -right-8 top-1/2 h-44 w-44 -translate-y-1/2 select-none object-contain opacity-25 mix-blend-screen [mask-image:radial-gradient(circle,black_40%,transparent_72%)] sm:-right-4 sm:opacity-70 md:h-56 md:w-56"
+      />
 
-  <div className="relative z-10 pr-20 sm:pr-32 md:pr-40">
-    {/* badge + title */}
-    <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-300/30 bg-gradient-to-br from-emerald-500 to-emerald-800 shadow-[0_0_18px_rgba(16,185,129,0.35)]">
-        <ShieldCheck className="h-5 w-5 text-white" />
-      </span>
-      <h2 className="text-lg font-extrabold tracking-tight">Capital Protection</h2>
-    </div>
+      <div className="relative z-10">
+        <div className="sm:pr-36 md:pr-44">
+          {/* Badge + title */}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-300/30 bg-gradient-to-br from-emerald-500 to-emerald-800 shadow-[0_0_18px_rgba(16,185,129,0.35)]">
+              <ShieldCheck className="h-5 w-5" />
+            </span>
+            <h2 className="text-lg font-extrabold leading-snug tracking-tight">
+              Secure XRP Deposits &amp; Withdrawals
+            </h2>
+          </div>
 
-    <p className="mt-4 max-w-xl text-[13px] font-medium leading-relaxed text-white/70">
-      We stand by our strategies. If a trade results in a loss of capital,
-      <span className="font-bold text-white"> SECURE RISE covers it 100%</span>
-      . We refund your full investment plus an additional
-      <span className="font-bold text-emerald-300"> 20% compensation</span> —
-      withdrawable immediately for your time.
-    </p>
+          <p className="mt-4 max-w-xl text-[13px] font-medium leading-relaxed text-white/70">
+            Fund your account with XRP in minutes and withdraw your earnings whenever you want.{" "}
+            <span className="font-bold text-white">Fast, secure, and fully transparent</span>
+            {" "}— every deposit and payout is tracked in your transaction history.
+          </p>
+        </div>
 
-    <Link
-      href="/user-dashboard/invest"
-      className="mt-5 inline-flex items-center justify-center rounded-full border border-white/70 px-6 py-2.5 text-sm font-bold text-white transition-colors hover:border-emerald-300 hover:bg-emerald-400/10 hover:text-emerald-100"
-    >
-      Start Investing
-    </Link>
-  </div>
-</section>
+        {/* Full width on mobile, fits its text from sm up */}
+        <Link
+          href="/user-dashboard/FUND_ACCOUNT/deposit"
+          className="mt-5 flex w-full items-center justify-center rounded-full border border-white/70 px-6 py-2.5 text-sm font-bold transition-colors hover:border-emerald-300 hover:bg-emerald-400/10 hover:text-emerald-100 sm:inline-flex sm:w-auto"
+        >
+          Deposit XRP
+        </Link>
+      </div>
+    </section>
       </div>
 
-      <MostTradedMarkets />
 
-      <MarketIntel />
-
+      
+      {/* Recent Activity */}
       <TradingReports />
     </div>
   );

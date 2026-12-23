@@ -1,26 +1,21 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   Zap,
   TrendingUp,
   ShieldCheck,
   Bot,
-  Users,
-  Building,
   Calculator,
-  Gift,
   Star,
   ArrowRight,
   Wallet,
   BarChart2,
   Check,
-  Crown,
 } from "lucide-react";
-import Link from "next/link";
 import { toast } from "sonner";
 
 import InvestmentModal from "@/components/user-dashboard/InvestmentModal";
-import CheapPlan from "@/components/user-dashboard/CheapPlan";
 
 // ─── Design tokens (same as Profile & Settings page) ─────────────────────────
 const CARD =
@@ -75,136 +70,113 @@ interface Plan {
   perks: string[];
 }
 
-// ─── Plan Data ────────────────────────────────────────────────────────────────
+// ─── Plan Data (4 XRP Yield Plans from reference) ─────────────────────────────
 const plans: Plan[] = [
   {
     id: 1,
-    name: "Starter Rise",
-    min: 300,
-    max: 499,
-    roi: 40,
-    duration: 14,
+    name: "30-Day Plan",
+    min: 100,
+    max: 1_000_000,
+    roi: 5,
+    duration: 30,
     icon: <Zap className="w-5 h-5" />,
-    color: "from-yellow-500/20 to-yellow-500/5",
-    accent: "text-yellow-500",
-    border: "border-yellow-500/30",
+    color: "from-sky-500/20 to-sky-500/5",
+    accent: "text-sky-500",
+    border: "border-sky-500/30",
     badge: null,
-    perks: ["Daily profit every 24 hours", "$20 welcome bonus eligible", "Secure trade execution", "24/7 support access"],
+    perks: [
+      "Term: 30 Days",
+      "Rewards: 5% APY",
+      "Early Withdrawal: No",
+      "Fixed-term XRP custody",
+    ],
   },
   {
     id: 2,
-    name: "Basic Growth",
-    min: 500,
-    max: 799,
-    roi: 50,
-    duration: 14,
+    name: "90-Day Plan",
+    min: 1_000,
+    max: 5_000_000,
+    roi: 8,
+    duration: 90,
     icon: <TrendingUp className="w-5 h-5" />,
-    color: "from-green-500/20 to-green-500/5",
-    accent: "text-green-500",
-    border: "border-green-500/30",
-    badge: null,
-    perks: ["Daily profit every 24 hours", "Free SR Bot bonus — 30 days", "Priority trade allocation", "Daily earnings tracking"],
-  },
-  {
-    id: 3,
-    name: "Pro Trader",
-    min: 800,
-    max: 999,
-    roi: 60,
-    duration: 14,
-    icon: <ShieldCheck className="w-5 h-5" />,
-    color: "from-blue-500/20 to-blue-500/5",
-    accent: "text-blue-500",
-    border: "border-blue-500/30",
-    badge: "Popular",
-    perks: ["Daily profit every 24 hours", "Free SR Bot bonus — 45 days", "Diversified trade pool access", "Priority withdrawal processing"],
-  },
-  {
-    id: 4,
-    name: "Advanced Wealth",
-    min: 1000,
-    max: 1999,
-    roi: 70,
-    duration: 14,
-    icon: <Bot className="w-5 h-5" />,
     color: "from-purple-500/20 to-purple-500/5",
     accent: "text-purple-500",
     border: "border-purple-500/30",
-    badge: null,
-    perks: ["Daily profit every 24 hours", "Free SR Bot bonus — 60 days", "Dedicated account monitoring", "Real-time audit access"],
+    badge: "Popular",
+    perks: [
+      "Term: 90 Days",
+      "Rewards: 8% APY",
+      "Early Withdrawal: No",
+      "Fixed-term XRP custody",
+    ],
   },
   {
-    id: 5,
-    name: "Master Trader",
-    min: 2000,
-    max: 4999,
-    roi: 80,
-    duration: 14,
-    icon: <Crown className="w-5 h-5" />,
-    color: "from-rose-500/20 to-rose-500/5",
-    accent: "text-rose-500",
-    border: "border-rose-500/30",
+    id: 3,
+    name: "180-Day Plan",
+    min: 10_000,
+    max: 50_000_000,
+    roi: 12,
+    duration: 180,
+    icon: <ShieldCheck className="w-5 h-5" />,
+    color: "from-emerald-500/20 to-emerald-500/5",
+    accent: "text-emerald-500",
+    border: "border-emerald-500/30",
     badge: null,
-    perks: ["Daily profit every 24 hours", "Free SR Bot bonus — 90 days", "Custom risk configurations", "Priority support line"],
+    perks: [
+      "Term: 180 Days",
+      "Rewards: 12% APY",
+      "Early Withdrawal: No",
+      "Fixed-term XRP custody",
+    ],
   },
   {
-    id: 6,
-    name: "Elite Investor",
-    min: 5000,
-    max: 9999,
-    roi: 90,
-    duration: 14,
-    icon: <Users className="w-5 h-5" />,
-    color: "from-orange-500/20 to-orange-500/5",
-    accent: "text-orange-500",
-    border: "border-orange-500/30",
-    badge: null,
-    perks: ["Daily profit every 24 hours", "Free SR Bot bonus — 120 days", "VIP support line", "Maximum security protocols"],
-  },
-  {
-    id: 7,
-    name: "Secure Partner",
-    min: 10000,
-    max: null,
-    roi: 100,
-    duration: 14,
-    icon: <Building className="w-5 h-5" />,
-    color: "from-cyan-500/20 to-cyan-500/5",
-    accent: "text-cyan-500",
-    border: "border-cyan-500/30",
-    badge: "Exclusive",
-    perks: ["Daily profit every 24 hours", "Free SR Bot bonus — 180 days", "Direct admin consulting", "Maximum security protocols"],
+    id: 4,
+    name: "365-Day Plan",
+    min: 100_000,
+    max: 100_000_000,
+    roi: 20,
+    duration: 365,
+    icon: <Bot className="w-5 h-5" />,
+    color: "from-amber-500/20 to-amber-500/5",
+    accent: "text-amber-500",
+    border: "border-amber-500/30",
+    badge: "Highest APY",
+    perks: [
+      "Term: 365 Days",
+      "Rewards: 20% APY",
+      "Early Withdrawal: No",
+      "Fixed-term XRP custody",
+    ],
   },
 ];
 
-// ROI scales with the deposit tier: $300→40%, $500→50%, $800→60%,
-// $1000→70%, $2000→80%, $5000→90%, $10000→100% (daily rate).
-const ROI_TIERS: [min: number, rate: number][] = [
-  [10000, 1.0],
-  [5000, 0.9],
-  [2000, 0.8],
-  [1000, 0.7],
-  [800, 0.6],
-  [500, 0.5],
-  [300, 0.4],
-];
+// APY scales by fixed-term duration: 30d→5%, 90d→8%, 180d→12%, 365d→20%
+const APY_BY_DURATION: Record<number, number> = {
+  30: 0.05,
+  90: 0.08,
+  180: 0.12,
+  365: 0.2,
+};
 
-const roiRateFor = (amt: number) =>
-  ROI_TIERS.find(([min]) => amt >= min)?.[1] ?? 0;
+const apyRateFor = (days: number) => APY_BY_DURATION[days] ?? 0.2;
 
 // ─── Calculator ────────────────────────────────────────────────────────────────
 // MATH:
-//   Daily ROI rate  = tier rate for the amount (40%–100%)
-//   Daily earnings  = amount × rate           → $300 × 0.40 = $120/day
-//   Total profit    = dailyEarnings × days    → $120  × 14   = $1,680
-//   Total returned  = amount + totalProfit    → $300 + $1,680 = $1,980
-function InvestmentCalculator({ setSelectedPlan, setIsModalOpen }: { setSelectedPlan: (plan: Plan) => void; setIsModalOpen: (isOpen: boolean) => void }) {
-  const [amount, setAmount] = useState(500);
-  const [days, setDays] = useState(14);
+//   Estimated rewards = amount × APY × (days / 365)
+//   Total value       = amount + estimatedRewards
+function InvestmentCalculator({
+  setSelectedPlan,
+  setIsModalOpen,
+}: {
+  setSelectedPlan: (plan: Plan) => void;
+  setIsModalOpen: (isOpen: boolean) => void;
+}) {
+  const [amount, setAmount] = useState(1_000);
+  const [days, setDays] = useState(365);
 
-  const roiRate = roiRateFor(amount);
-  const dailyEarnings = amount * roiRate;
-  const totalProfit = dailyEarnings * days;
+  const apyRate = apyRateFor(days);
+  const totalProfit = amount * apyRate * (days / 365);
+  const dailyEarnings = totalProfit / days;
   const totalReturn = amount + totalProfit;
 
   return (
@@ -214,9 +186,9 @@ function InvestmentCalculator({ setSelectedPlan, setIsModalOpen }: { setSelected
           <Calculator className={`h-[18px] w-[18px] ${ACCENT}`} />
         </div>
         <div>
-          <h2 className={CARD_TITLE}>Investment Calculator</h2>
+          <h2 className={CARD_TITLE}>XRP Yield Calculator</h2>
           <p className="text-xs text-muted-foreground">
-            ROI scales by plan tier (40–100% daily) · 14-day plans · drag the sliders to estimate
+            Estimate your potential rewards · fixed-term APY (5%–20%) · minimum 100 XRP to 100,000,000 XRP
           </p>
         </div>
       </div>
@@ -224,61 +196,61 @@ function InvestmentCalculator({ setSelectedPlan, setIsModalOpen }: { setSelected
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* ── Inputs ── */}
         <div className={`${CARD} space-y-6 p-5 md:p-6`}>
-
           {/* Amount Slider */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className={LABEL}>Investment amount</label>
-              <span className={`text-sm font-bold tabular-nums ${ACCENT}`}>${amount.toLocaleString()}</span>
+              <label className={LABEL}>Investment Amount (XRP)</label>
+              <span className={`text-sm font-bold tabular-nums ${ACCENT}`}>
+                {amount.toLocaleString()} XRP
+              </span>
             </div>
             <input
               type="range"
-              min={300}
-              max={10000}
+              min={100}
+              max={100_000_000}
               step={100}
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
               className="h-1.5 w-full cursor-pointer rounded-full accent-emerald-500"
             />
             <div className="mt-1 flex justify-between">
-              <span className="text-[11px] text-muted-foreground">$300</span>
-              <span className="text-[11px] text-muted-foreground">$10,000</span>
+              <span className="text-[11px] text-muted-foreground">100 XRP</span>
+              <span className="text-[11px] text-muted-foreground">100,000,000 XRP</span>
             </div>
           </div>
 
-          {/* Duration Slider — draggable 1–30 days */}
+          {/* Plan Duration Selector */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className={LABEL}>Duration</label>
+              <label className={LABEL}>Plan Duration</label>
               <span className={`text-sm font-bold tabular-nums ${ACCENT}`}>
-                {days} {days === 1 ? "Day" : "Days"}
+                {days} Days
               </span>
             </div>
-            <input
-              type="range"
-              min={1}
-              max={30}
-              step={1}
+            <select
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              className="h-1.5 w-full cursor-pointer rounded-full accent-emerald-500"
-            />
-            <div className="mt-1 flex justify-between">
-              <span className="text-[11px] text-muted-foreground">1 Day</span>
-              <span className="text-[11px] text-muted-foreground">30 Days</span>
-            </div>
+              className="h-10 w-full cursor-pointer rounded-xl border border-border bg-muted/40 px-3 text-sm font-semibold text-foreground outline-none dark:border-white/10 dark:bg-[#0b0d0c]"
+            >
+              <option value={30}>30 Days (5% APY)</option>
+              <option value={90}>90 Days (8% APY)</option>
+              <option value={180}>180 Days (12% APY)</option>
+              <option value={365}>365 Days (20% APY)</option>
+            </select>
           </div>
 
           {/* Rate breakdown box */}
           <div className={`${TILE} divide-y p-1 ${DIVIDER}`}>
             {[
-              { k: "Daily ROI rate", v: `${Math.round(roiRate * 100)}% per day`, accent: true },
-              { k: "Earnings per day", v: `+$${dailyEarnings.toFixed(2)}` },
-              { k: "Duration selected", v: `${days} ${days === 1 ? "day" : "days"}` },
+              { k: "Annual Yield Rate (APY)", v: `${Math.round(apyRate * 100)}% APY`, accent: true },
+              { k: "Avg. daily accrual", v: `+${dailyEarnings.toFixed(2)} XRP` },
+              { k: "Early withdrawal", v: "No (Fixed-term)" },
             ].map((row) => (
               <div key={row.k} className={`flex justify-between px-3 py-2.5 text-xs ${DIVIDER}`}>
                 <span className="font-medium text-muted-foreground">{row.k}</span>
-                <span className={`font-bold tabular-nums ${row.accent ? ACCENT : "text-foreground"}`}>{row.v}</span>
+                <span className={`font-bold tabular-nums ${row.accent ? ACCENT : "text-foreground"}`}>
+                  {row.v}
+                </span>
               </div>
             ))}
           </div>
@@ -287,48 +259,45 @@ function InvestmentCalculator({ setSelectedPlan, setIsModalOpen }: { setSelected
         {/* ── Results ── */}
         <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl border border-emerald-400/20 bg-[#0d3b2e] bg-[linear-gradient(180deg,rgba(16,185,129,0.18)_0%,rgba(0,0,0,0)_70%)] p-5 text-emerald-50 md:p-6">
           <TrendingUp className="absolute -right-4 -top-4 h-28 w-28 text-emerald-300 opacity-[0.06]" />
-          <p className="relative text-xs font-semibold text-emerald-100/70">Projected returns</p>
+          <p className="relative text-xs font-semibold text-emerald-100/70">Estimated XRP rewards</p>
 
           <div className="relative space-y-4">
-            {/* Daily earnings */}
+            {/* Estimated rewards */}
             <div>
-              <p className="mb-0.5 text-xs text-emerald-100/60">Daily earnings</p>
+              <p className="mb-0.5 text-xs text-emerald-100/60">Estimated Rewards</p>
               <p className="text-xl font-extrabold tracking-tight tabular-nums">
-                +${dailyEarnings.toFixed(2)}
-                <span className="text-xs font-semibold opacity-50"> /day</span>
+                +{totalProfit.toFixed(2)} XRP
               </p>
               <p className="mt-0.5 text-[11px] text-emerald-100/50">
-                ${amount.toLocaleString()} × {Math.round(roiRate * 100)}%
+                {amount.toLocaleString()} XRP × {Math.round(apyRate * 100)}% APY ({days}/365 days)
               </p>
             </div>
 
             <div className="h-px bg-white/10" />
 
-            {/* Total profit */}
+            {/* Total value */}
             <div>
-              <p className="mb-0.5 text-xs text-emerald-100/60">
-                Total profit after {days} {days === 1 ? "day" : "days"}
-              </p>
-              <p className="text-xl font-extrabold tracking-tight tabular-nums">
-                +${totalProfit.toFixed(2)}
-              </p>
-              <p className="mt-0.5 text-[11px] text-emerald-100/50">
-                ${dailyEarnings.toFixed(2)} × {days} {days === 1 ? "day" : "days"}
-              </p>
-            </div>
-
-            <div className="h-px bg-white/10" />
-
-            {/* Total returned */}
-            <div>
-              <p className="mb-0.5 text-xs text-emerald-100/60">Total returned to wallet</p>
+              <p className="mb-0.5 text-xs text-emerald-100/60">Total Value at Maturity</p>
               <p className="text-2xl font-extrabold tracking-tight tabular-nums text-emerald-300">
-                ${totalReturn.toFixed(2)}
+                {totalReturn.toFixed(2)} XRP
               </p>
               <p className="mt-0.5 text-[11px] text-emerald-100/50">
-                ${amount.toLocaleString()} + ${totalProfit.toFixed(2)}
+                {amount.toLocaleString()} XRP + {totalProfit.toFixed(2)} XRP
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const matched = plans.find((p) => p.duration === days) ?? plans[3];
+                setSelectedPlan(matched);
+                setIsModalOpen(true);
+              }}
+              className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-300/30 bg-emerald-400/15 px-4 py-3 text-xs font-bold text-emerald-100 transition hover:bg-emerald-400/25"
+            >
+              Calculate &amp; Choose Plan
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </div>
@@ -338,8 +307,7 @@ function InvestmentCalculator({ setSelectedPlan, setIsModalOpen }: { setSelected
 
 // ─── Plan Card ────────────────────────────────────────────────────────────────
 function PlanCard({ plan, onInvestClick }: { plan: Plan; onInvestClick: (plan: Plan) => void }) {
-  const dailyEarnings = plan.min * (plan.roi / 100);
-  const totalProfit = dailyEarnings * plan.duration;
+  const totalProfit = plan.min * (plan.roi / 100) * (plan.duration / 365);
   const totalReturn = plan.min + totalProfit;
   const featured = !!plan.badge;
 
@@ -363,8 +331,8 @@ function PlanCard({ plan, onInvestClick }: { plan: Plan; onInvestClick: (plan: P
                 {plan.name}
               </h3>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                ${plan.min.toLocaleString()}
-                {plan.max ? ` – $${plan.max.toLocaleString()}` : "+"}
+                Min {plan.min.toLocaleString()} XRP
+                {plan.max ? ` · Max ${plan.max.toLocaleString()} XRP` : ""}
               </p>
             </div>
           </div>
@@ -377,24 +345,24 @@ function PlanCard({ plan, onInvestClick }: { plan: Plan; onInvestClick: (plan: P
           )}
         </div>
 
-        {/* ROI hero */}
+        {/* APY hero */}
         <div className={`${TILE} mt-4 p-4`}>
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-muted-foreground">Daily ROI</p>
+              <p className="text-[11px] font-medium text-muted-foreground">Annual Yield Rate (APY)</p>
               <p className={`text-3xl font-extrabold leading-none tracking-tight tabular-nums ${ACCENT}`}>
                 {plan.roi}%
               </p>
             </div>
             <p className="pb-0.5 text-right text-[11px] text-muted-foreground">
-              for {plan.duration} days
+              {plan.duration}-day term
             </p>
           </div>
-          {/* ROI meter (relative to the top 100% tier) */}
+          {/* APY meter (relative to 20% top tier) */}
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted dark:bg-white/[0.08]">
             <div
               className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-300"
-              style={{ width: `${Math.min(100, plan.roi)}%` }}
+              style={{ width: `${Math.min(100, (plan.roi / 20) * 100)}%` }}
             />
           </div>
         </div>
@@ -402,23 +370,28 @@ function PlanCard({ plan, onInvestClick }: { plan: Plan; onInvestClick: (plan: P
         {/* Stats */}
         <div className="mt-3 grid grid-cols-3 gap-2">
           <div className={`${TILE} px-2 py-2.5 text-center`}>
-            <p className={`text-xs font-bold tabular-nums ${ACCENT}`}>+${dailyEarnings.toLocaleString()}</p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">Per day</p>
+            <p className={`text-xs font-bold tabular-nums ${ACCENT}`}>
+              +{totalProfit.toFixed(1)}
+            </p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">Est. XRP</p>
           </div>
           <div className={`${TILE} px-2 py-2.5 text-center`}>
             <p className="text-xs font-bold text-foreground">{plan.duration} days</p>
             <p className="mt-0.5 text-[10px] text-muted-foreground">Duration</p>
           </div>
           <div className={`${TILE} px-2 py-2.5 text-center`}>
-            <p className="text-xs font-bold tabular-nums text-foreground">${totalReturn.toLocaleString()}</p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">Returned</p>
+            <p className="text-xs font-bold tabular-nums text-foreground">
+              {totalReturn.toFixed(1)}
+            </p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">Total XRP</p>
           </div>
         </div>
 
         {/* Example */}
         <p className="mt-3 rounded-xl border border-emerald-500/15 bg-emerald-500/[0.06] px-3 py-2 text-center text-[11px] leading-relaxed text-muted-foreground">
-          ${plan.min.toLocaleString()} deposit →{" "}
-          <span className={`font-bold ${ACCENT}`}>+${totalProfit.toLocaleString()}</span> profit in {plan.duration} days
+          {plan.min.toLocaleString()} XRP →{" "}
+          <span className={`font-bold ${ACCENT}`}>+{totalProfit.toFixed(2)} XRP</span> rewards in{" "}
+          {plan.duration} days
         </p>
 
         {/* Perks */}
@@ -438,12 +411,12 @@ function PlanCard({ plan, onInvestClick }: { plan: Plan; onInvestClick: (plan: P
           onClick={() => onInvestClick(plan)}
           className={`${featured ? PRIMARY_BTN : SECONDARY_BTN} group/btn mt-5 w-full py-2.5`}
         >
-          Start Trading
+          Choose Plan
           <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
         </button>
 
         <p className="mt-2.5 text-center text-[11px] text-muted-foreground">
-          Minimum deposit: ${plan.min.toLocaleString()}
+          Minimum investment: {plan.min.toLocaleString()} XRP
         </p>
       </div>
     </div>
@@ -452,53 +425,28 @@ function PlanCard({ plan, onInvestClick }: { plan: Plan; onInvestClick: (plan: P
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function InvestPage() {
-
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCheapPlanOpen, setIsCheapPlanOpen] = useState(false);
   const [userBalance, setUserBalance] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [userStats, setUserStats] = useState({
-    hasCompletedProfile: false,
-    hasKyc: false,
-    totalWithdrawn: 0,
-    withdrawnOver500: false,
-    hasWallet: false,
-    hasGifted: false,
-    totalDeposited: 0,
-    depositedOver3000: false,
-  });
   const calcRef = useRef<HTMLDivElement>(null);
 
   const fetchUserBalance = async () => {
     try {
-      const response = await fetch('/api/user/profile');
+      const response = await fetch("/api/user/profile");
       if (response.ok) {
         const data = await response.json();
-        setUserBalance(data.user.accountBalance || 0);
+        setUserBalance(data.user.totalXrpBalance || 0);
       }
     } catch (error) {
-      console.error('Error fetching user balance:', error);
+      console.error("Error fetching user balance:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const fetchUnlockStats = async () => {
-    try {
-      const response = await fetch('/api/user/unlock-stats');
-      if (response.ok) {
-        const data = await response.json();
-        setUserStats(data.stats);
-      }
-    } catch (error) {
-      console.error('Error fetching unlock stats:', error);
-    }
-  };
-
   useEffect(() => {
     fetchUserBalance();
-    fetchUnlockStats();
   }, []);
 
   const scrollToCalc = () => {
@@ -512,10 +460,10 @@ export default function InvestPage() {
 
   const handleInvestConfirm = async (planId: number, amount: number) => {
     try {
-      const response = await fetch('/api/investments', {
-        method: 'POST',
+      const response = await fetch("/api/investments", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ planId, amount }),
       });
@@ -523,14 +471,13 @@ export default function InvestPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Investment failed');
+        throw new Error(data.error || "Investment failed");
       }
 
-      // Update user balance
-      setUserBalance(prev => prev - amount);
-      
+      setUserBalance((prev) => prev - amount);
       return data;
     } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to start plan");
       throw error;
     }
   };
@@ -538,17 +485,16 @@ export default function InvestPage() {
   return (
     <div className="w-full pt-4 mb-5 md:pt-10">
       <div className="mx-auto max-w-7xl space-y-8">
-
         {/* Page Hero */}
         <section className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div className="w-full flex-1">
             <h1 className="text-xl font-extrabold tracking-tight text-foreground">
-              Investment Plans
+              Yield Plans
             </h1>
             <div className="mt-1 flex items-center gap-4">
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldCheck className={`h-4 w-4 shrink-0 ${ACCENT}`} />
-                40–100% daily ROI · 14-day plans · daily payouts
+                Choose from our fixed-term XRP yield plans · Minimum 100 XRP to 100,000,000 XRP
               </p>
               <div className="hidden h-[1px] flex-1 bg-border dark:bg-white/[0.07] md:block" />
             </div>
@@ -556,30 +502,35 @@ export default function InvestPage() {
 
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center md:w-auto">
             {!isLoading && (
-              <span className={`${TILE} inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-muted-foreground`}>
+              <span
+                className={`${TILE} inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-muted-foreground`}
+              >
                 <Wallet className={`h-4 w-4 ${ACCENT}`} />
-                Balance
+                XRP Balance
                 <span className={`font-bold tabular-nums ${ACCENT}`}>
-                  ${userBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {userBalance.toLocaleString(undefined, {
+                    maximumFractionDigits: 6,
+                  })}{" "}
+                  XRP
                 </span>
               </span>
             )}
 
-            {/* CHEAP PLAN OFFER */}
-            <button
-              onClick={() => setIsCheapPlanOpen(true)}
+            {/* DEPOSIT CTA */}
+            <Link
+              href="/user-dashboard/deposit"
               className={`${PRIMARY_BTN} w-full rounded-xl px-4 py-2.5 md:w-auto`}
             >
-              <Gift className="h-4 w-4" />
-              $20 Welcome Bonus Plan
-            </button>
+              <Wallet className="h-4 w-4" />
+              Deposit XRP
+            </Link>
           </div>
         </section>
 
         {/* Fixed Calculator Button */}
         <button
           onClick={scrollToCalc}
-          aria-label="Jump to investment calculator"
+          aria-label="Jump to XRP yield calculator"
           className="fixed bottom-15 right-1 z-50 flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border border-emerald-400/40 bg-[#0d3b2e] text-emerald-100 shadow-xl shadow-black/30 transition-all duration-300 hover:scale-110 hover:bg-[#11503d] lg:bottom-6 lg:right-8"
         >
           <Calculator className="h-5 w-5" />
@@ -587,9 +538,14 @@ export default function InvestPage() {
 
         {/* Plans Grid */}
         <section className="space-y-4">
-          <h2 className={CARD_TITLE}>
-            <BarChart2 className={`h-4 w-4 ${ACCENT}`} /> Choose your plan
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className={CARD_TITLE}>
+              <BarChart2 className={`h-4 w-4 ${ACCENT}`} /> Yield Plans
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              All plans are fixed-term. Choose the plan that fits your goals.
+            </p>
+          </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {plans.map((plan) => (
               <PlanCard key={plan.id} plan={plan} onInvestClick={handleInvestClick} />
@@ -605,9 +561,16 @@ export default function InvestPage() {
         {/* Trust strip */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {[
-            { icon: ShieldCheck,  title: "Safe & Protected",  desc: "All investments are insured and secured" },
-            { icon: Zap,          title: "Instant Activation",   desc: "Here, Plans activate immediately after deposit" },
-            // { icon: CheckCircle2, title: "Daily Withdrawals",    desc: "Withdraw your earnings every 7 days" },
+            {
+              icon: ShieldCheck,
+              title: "Why Choose XRP Yield?",
+              desc: "Fixed-Term Plans · Competitive APY Rates · Transparent Operations · Secure Asset Custody · Trusted by the XRP Community",
+            },
+            {
+              icon: Zap,
+              title: "Important Notice",
+              desc: "Digital assets involve risk. Returns are not guaranteed. Past performance does not guarantee future results.",
+            },
           ].map((t, i) => (
             <div key={i} className={`${CARD} flex items-center gap-4 p-4`}>
               <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${GREEN_TILE}`}>
@@ -620,7 +583,6 @@ export default function InvestPage() {
             </div>
           ))}
         </section>
-
       </div>
 
       {/* Investment Modal */}
@@ -634,12 +596,6 @@ export default function InvestPage() {
         />
       )}
 
-      {/* Cheap Plan Modal */}
-      <CheapPlan
-        isOpen={isCheapPlanOpen}
-        onClose={() => setIsCheapPlanOpen(false)}
-        userStats={userStats}
-      />
     </div>
   );
 }

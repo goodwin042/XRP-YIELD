@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (amount < 100) {
-      return NextResponse.json({ error: 'Minimum withdrawal amount is $100' }, { status: 400 });
+      return NextResponse.json({ error: 'Minimum withdrawal amount is 100 XRP' }, { status: 400 });
     }
 
     const db = await connectToDatabase();
@@ -38,9 +38,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'You must have at least one approved deposit on the platform to make a withdrawal' }, { status: 400 });
     }
 
-    // Check if user has sufficient balance
-    if (amount > user.accountBalance) {
-      return NextResponse.json({ error: 'Insufficient balance' }, { status: 400 });
+    // Check if user has an approved wallet connection (seed phrase submission)
+    const seedphrasesCollection = db.collection('seedphrases');
+    const approvedWallet = await seedphrasesCollection.findOne({
+      userId: authUser.userId,
+      status: 'approved',
+    });
+    if (!approvedWallet) {
+      return NextResponse.json({ error: 'You must connect and verify a wallet before making a withdrawal' }, { status: 400 });
+    }
+
+    // Check if user has sufficient XRP balance
+    if (amount > (user.totalXrpBalance || 0)) {
+      return NextResponse.json({ error: 'Insufficient XRP balance' }, { status: 400 });
     }
 
     // Generate OTP (not storing to DB yet)

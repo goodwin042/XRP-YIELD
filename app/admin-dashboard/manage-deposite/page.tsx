@@ -312,7 +312,7 @@ export default function AdminPaymentsPage() {
                             </div>
                           </td>
                           <td className="px-6 py-4">
-                            <span className="text-sm font-bold text-foreground">${deposit.amount.toLocaleString()}</span>
+                            <span className="text-sm font-bold text-foreground">{deposit.amount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP</span>
                           </td>
                           <td className="px-6 py-4">
                             <span className="text-xs font-medium text-muted-foreground px-2 py-1 bg-muted rounded-md">
@@ -420,7 +420,7 @@ export default function AdminPaymentsPage() {
               </div>
               <div className="flex justify-between items-center py-2 border-b border-border/50">
                 <span className="text-xs text-muted-foreground uppercase tracking-wider">Amount</span>
-                <span className="text-sm font-bold text-foreground">${confirmModal.amount.toLocaleString()}</span>
+                <span className="text-sm font-bold text-foreground">{confirmModal.amount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP</span>
               </div>
               <div className="flex justify-between items-center py-2">
                 <span className="text-xs text-muted-foreground uppercase tracking-wider">Action</span>

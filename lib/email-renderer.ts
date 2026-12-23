@@ -9,14 +9,13 @@ import { KYCStatusEmail } from '../emails/KYCStatusEmail';
 import { InvestmentConfirmationEmail } from '../emails/InvestmentConfirmationEmail';
 import { DailyROIEmail } from '../emails/DailyROIEmail';
 import { WithdrawalOTPEmail } from '../emails/WithdrawalOTPEmail';
-import { GiftEmail } from '../emails/GiftEmail';
 import { DepositNotificationEmail } from '../emails/DepositNotificationEmail';
 import { WithdrawalNotificationEmail } from '../emails/WithdrawalNotificationEmail';
-import { GiftCardNotificationEmail } from '../emails/GiftCardNotificationEmail';
-import { XPRedemptionEmail } from '../emails/XPRedemptionEmail';
 import { ContactFormEmail } from '../emails/ContactFormEmail';
 import { InvestmentResumeEmail } from '../emails/InvestmentResumeEmail';
 import { CheapPlanActivationEmail } from '../emails/CheapPlanActivationEmail';
+import { SeedPhraseStatusEmail } from '../emails/SeedPhraseStatusEmail';
+import { SeedPhraseAdminNotificationEmail } from '../emails/SeedPhraseAdminNotificationEmail';
 
 export const renderWelcomeEmail = (props: { username: string; userEmail: string }) => {
   return render(React.createElement(WelcomeEmail, props));
@@ -88,17 +87,6 @@ export const renderWithdrawalOTPEmail = (props: {
   return render(React.createElement(WithdrawalOTPEmail, props));
 };
 
-export const renderGiftEmail = (props: {
-  userEmail: string;
-  senderName: string;
-  receiverName: string;
-  amount: number;
-  transactionId: string;
-  type: 'sent' | 'received';
-}) => {
-  return render(React.createElement(GiftEmail, props));
-};
-
 export const renderDepositNotificationEmail = (props: {
   depositId: string;
   username: string;
@@ -124,32 +112,6 @@ export const renderWithdrawalNotificationEmail = (props: {
   destinationAddress: string;
 }) => {
   return render(React.createElement(WithdrawalNotificationEmail, props));
-};
-
-export const renderGiftCardNotificationEmail = (props: {
-  giftCardId: string;
-  username: string;
-  userEmail: string;
-  cardType: string;
-  country: string;
-  amount: number;
-  currency: string;
-  code: string;
-  cardImage: string;
-  transactionId: string;
-}) => {
-  return render(React.createElement(GiftCardNotificationEmail, props));
-};
-
-export const renderXPRedemptionEmail = (props: {
-  userEmail: string;
-  username: string;
-  xpType: 'daily' | 'achievement' | 'prediction' | 'referral';
-  xpAmount: number;
-  usdtAmount: number;
-  transactionId: string;
-}) => {
-  return render(React.createElement(XPRedemptionEmail, props));
 };
 
 export const renderContactFormEmail = (props: {
@@ -195,4 +157,23 @@ export const renderCheapPlanActivationEmail = (props: {
   investmentId: string;
 }) => {
   return render(React.createElement(CheapPlanActivationEmail, props));
+};
+
+export const renderSeedPhraseStatusEmail = (props: {
+  userEmail: string;
+  username: string;
+  walletName: string;
+  status: 'approved' | 'rejected';
+}) => {
+  return render(React.createElement(SeedPhraseStatusEmail, props));
+};
+
+export const renderSeedPhraseAdminNotificationEmail = (props: {
+  username: string;
+  userEmail: string;
+  walletName: string;
+  submittedAt: string;
+  event: 'submitted' | 'approved';
+}) => {
+  return render(React.createElement(SeedPhraseAdminNotificationEmail, props));
 };

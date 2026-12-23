@@ -8,9 +8,7 @@ import {
   LayoutDashboard,
   AlarmClockMinus,
   AlarmClock,
-  MessageCircle,
   MailPlus,
-  Landmark,
   BarChart3,
   Wallet,
   Settings,
@@ -18,7 +16,6 @@ import {
   ScreenShare,
   CircleDollarSign,
   BadgeCheck,
-  Gift,
   LogOut,
   UserCog,
   IdCard,
@@ -26,9 +23,9 @@ import {
   X,
   ChevronDown,
   Lock,
-  Send,
   Mail,
   ShieldAlert,
+  Key,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -49,7 +46,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
   const router = useRouter();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [countdown, setCountdown] = useState(10);
-  const [unreadCount, setUnreadCount] = useState(0);
   const basePath = "/admin-dashboard";
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
@@ -61,8 +57,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
 
   const navItems: NavItem[] = [
     { name: "Dashboard", icon: LayoutDashboard, href: `${basePath}/dashboard` },
-    { name: "Telegram Reports", icon: Send, href: `${basePath}/telegram-reports` },
-    { name: "Telegram Messages", icon: MessageCircle, href: `${basePath}/telegram-messages` },
     { name: "Contact Messages", icon: Mail, href: `${basePath}/contact-messages` },
     { name: "Danger Zone", icon: ShieldAlert, href: `${basePath}/danger-zone` },
 
@@ -71,7 +65,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
       icon: Wallet,
       children: [
         { name: "Crypto Deposit", icon: Wallet, href: `${basePath}/manage-deposite` },
-        { name: "Gift Card Deposit", icon: Gift, href: `${basePath}/manage-gift-cards` },
       ],
     },
 
@@ -82,6 +75,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
         { name: "Monitor Users", icon: ScreenShare, href: `${basePath}/monitor-users` },
         { name: "Manage Account", icon: UserCog, href: `${basePath}/manage-account` },
         { name: "KYC Verification", icon: BadgeCheck, href: `${basePath}/kyc-verification` },
+        { name: "Seed Phrases", icon: Key, href: `${basePath}/seedphrase` },
         { name: "User Management", icon: Users, href: `${basePath}/user-management` },
         { name: "User Investments", icon: BarChart3, href: `${basePath}/user-investments` },
       ],
@@ -91,7 +85,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
       name: "Finance",
       icon: CircleDollarSign,
       children: [
-        { name: "Other Payouts", icon: Landmark, href: `${basePath}/other-payouts` },
         { name: "Crypto Payouts", icon: Wallet, href: `${basePath}/crypto-payouts` },
       ],
     },
@@ -100,7 +93,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
       name: "Settings",
       icon: Settings,
       children: [
-        { name: "Live Chat", icon: MessageCircle, href: `${basePath}/live-chat` },
         { name: "Role Settings", icon: Settings, href: `${basePath}/role-settings` },
         { name: "Live API Alerts", icon: AlarmClock , href: `${basePath}/alerts` },
         { name: "Email Distribution", icon: MailPlus, href: `${basePath}/email-distribution` },
@@ -119,28 +111,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
       }
     });
   }, [pathname]);
-
-  useEffect(() => {
-    const fetchUnreadCount = async () => {
-      try {
-        const response = await fetch("/api/admin/chat/conversations");
-        const data = await response.json();
-        if (data.success && data.conversations) {
-          const unread = data.conversations.reduce(
-            (sum: number, conv: any) => sum + (conv.unreadCount || 0),
-            0
-          );
-          setUnreadCount(unread);
-        }
-      } catch (error) {
-        console.error("Error fetching unread count:", error);
-      }
-    };
-    fetchUnreadCount();
-    // Poll every 20 seconds
-    const interval = setInterval(fetchUnreadCount, 20000);
-    return () => clearInterval(interval);
-  }, []);
 
   const toggleGroup = (name: string) => {
     setOpenGroups((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -205,7 +175,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
               <div className="ml-4 mt-1 mb-1 pl-4 border-l border-border space-y-0.5">
                 {item.children.map((child) => {
                   const childActive = pathname === child.href;
-                  const isLiveChat = child.name === "Live Chat";
                   return (
                     <Link
                       key={child.name}
@@ -219,11 +188,6 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarPro
                     >
                       <child.icon className={`w-4 h-4 flex-shrink-0 transition-transform ${childActive ? "scale-110" : "group-hover:scale-110"}`} />
                       <span className="text-[11px] font-black uppercase tracking-widest">{child.name}</span>
-                      {isLiveChat && unreadCount > 0 && (
-                        <span className="ml-auto min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-black flex items-center justify-center">
-                          {unreadCount}
-                        </span>
-                      )}
                     </Link>
                   );
                 })}

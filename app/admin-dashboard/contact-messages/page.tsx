@@ -32,6 +32,7 @@ interface ContactMessage {
   contactReason: string;
   message: string;
   status: "new" | "read" | "replied" | "resolved";
+  attachmentUrl: string | null;
   replies: ContactReply[];
   createdAt: string;
   updatedAt: string;
@@ -71,7 +72,7 @@ export default function AdminContactMessagesPage() {
         return;
       }
       setMessages(data.messages || []);
-    } catch (error) {
+    } catch {
       toast.error("Failed to fetch contact messages");
     } finally {
       setLoading(false);
@@ -79,8 +80,27 @@ export default function AdminContactMessagesPage() {
   }, []);
 
   useEffect(() => {
-    fetchMessages();
-  }, [fetchMessages]);
+    let cancelled = false;
+    fetch("/api/admin/contact-messages")
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (data.error) {
+          toast.error(data.error);
+          return;
+        }
+        setMessages(data.messages || []);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error("Failed to fetch contact messages");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSelect = (msg: ContactMessage) => {
     setSelectedId(msg.id);
@@ -110,7 +130,7 @@ export default function AdminContactMessagesPage() {
       setMessages((prev) =>
         prev.map((m) => (m.id === id ? { ...m, status } : m))
       );
-    } catch (error) {
+    } catch {
       if (!opts?.silent) toast.error("Failed to update status");
     } finally {
       setUpdatingStatus(false);
@@ -140,7 +160,7 @@ export default function AdminContactMessagesPage() {
       toast.success(`Reply sent to ${selected.email}`);
       setReplyText("");
       await fetchMessages();
-    } catch (error) {
+    } catch {
       toast.error("Failed to send reply");
     } finally {
       setSending(false);
@@ -306,6 +326,21 @@ export default function AdminContactMessagesPage() {
                       <div className="bg-muted/50 border border-border rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap">
                         {selected.message}
                       </div>
+                      {selected.attachmentUrl && (
+                        <a
+                          href={selected.attachmentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-3 inline-block"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={selected.attachmentUrl}
+                            alt="Attachment"
+                            className="max-h-64 rounded-xl border border-border object-cover hover:opacity-90 transition-opacity"
+                          />
+                        </a>
+                      )}
                     </div>
 
                     {/* Reply history */}

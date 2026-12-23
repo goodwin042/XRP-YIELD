@@ -32,7 +32,7 @@ export const creditWalletAfterDeposit = async ({
     { _id: userId },
     {
       $inc: {
-        accountBalance: amount,
+        totalXrpBalance: amount,
         totalDeposit: amount,
       },
       $set: { updatedAt: now },

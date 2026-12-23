@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import jwt from 'jsonwebtoken';
 import QRCode from 'qrcode';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://securerise.vercel.app';
 
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     }
 
     const client = await clientPromise;
-    const db = client.db('secure-rise');
+    const db = client.db(getDatabaseName());
     const userObjectId = new ObjectId(userId);
 
     const user = await db.collection('users').findOne({ _id: userObjectId });
@@ -75,10 +75,10 @@ export async function GET(request: NextRequest) {
 
     if (milestoneDocs.length === 0) {
       const defaults = [
-        { title: 'First Milestone', referrals: 3, lp: 100, entries: 3, icon: 'user-plus' },
-        { title: 'Building Momentum', referrals: 5, lp: 200, entries: 5, icon: 'users' },
-        { title: 'Referral Pro', referrals: 10, lp: 500, entries: 15, icon: 'star' },
-        { title: 'Prestige Ambassador', referrals: 25, lp: 1500, entries: 50, icon: 'heart-handshake' },
+        { title: 'First Milestone', referrals: 3, xrp: 150, icon: 'user-plus' },
+        { title: 'Building Momentum', referrals: 5, xrp: 250, icon: 'users' },
+        { title: 'Referral Pro', referrals: 10, xrp: 500, icon: 'star' },
+        { title: 'Prestige Ambassador', referrals: 25, xrp: 1250, icon: 'heart-handshake' },
       ];
       await milestonesCol.insertMany(
         defaults.map((m) => ({ ...m, createdAt: new Date() }))
@@ -90,8 +90,7 @@ export async function GET(request: NextRequest) {
       id: m._id.toString(),
       title: m.title,
       referrals: m.referrals,
-      lp: m.lp,
-      entries: m.entries,
+      xrp: m.xrp ?? m.xp ?? m.lp ?? 0,
       icon: m.icon,
       unlocked: stats.qualified >= m.referrals,
     }));
@@ -118,7 +117,7 @@ export async function GET(request: NextRequest) {
         id: r._id.toString(),
         name,
         avatar: profileImage || undefined,
-        note: `Referred · +${r.xpEarned || 100} XP`,
+        note: `Referred · +${r.xrpReward || 50} XRP`,
         status: r.status === 'qualified' ? 'Qualified' : r.status === 'verified' ? 'Verified' : 'Invited',
         createdAt: r.createdAt,
       };

@@ -13,6 +13,9 @@ export interface Investment {
   planId: number;
   planName: string;
   roiRate: number;
+  // 'apy' = roiRate is an annual percentage paid pro-rata daily (amount * roiRate/100 / 365)
+  // 'daily' (legacy) = roiRate is a daily percentage (amount * roiRate/100)
+  roiType?: 'daily' | 'apy';
   investmentAmount: number;
   durationDays: number;
   daysPassed: number;
@@ -33,6 +36,7 @@ export interface InvestmentPlan {
   min: number;
   max: number | null;
   roiPerDay: number;
+  roiType?: 'daily' | 'apy';
   duration: number;
   icon: string;
   color: string;
@@ -41,6 +45,17 @@ export interface InvestmentPlan {
   badge: string | null;
   perks: string[];
 }
+
+// Daily XRP reward for an investment. 'apy' plans pay pro-rata of the annual
+// rate; legacy 'daily' plans pay roiRate% of principal per day.
+export const dailyProfitFor = (inv: {
+  investmentAmount: number;
+  roiRate: number;
+  roiType?: 'daily' | 'apy';
+}): number =>
+  inv.roiType === 'apy'
+    ? (inv.investmentAmount * inv.roiRate) / 100 / 365
+    : (inv.investmentAmount * inv.roiRate) / 100;
 
 export const createInvestment = (
   userId: ObjectId,
@@ -56,6 +71,7 @@ export const createInvestment = (
     planId: plan.id,
     planName: plan.name,
     roiRate: plan.roiPerDay,
+    roiType: plan.roiType ?? 'daily',
     investmentAmount,
     durationDays: plan.duration,
     daysPassed: 0,

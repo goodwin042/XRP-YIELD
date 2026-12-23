@@ -20,16 +20,19 @@ export interface CloudinaryUploadResult {
 
 export const uploadImage = async (
   file: Buffer,
-  folder: string = 'profile-images'
+  folder: string = 'profile-images',
+  opts?: { width?: number; quality?: string }
 ): Promise<CloudinaryUploadResult> => {
+  const transformation = opts?.width
+    ? [{ width: opts.width, quality: opts.quality ?? 'auto' }]
+    : [{ width: 800, quality: 'auto' }];
+
   return new Promise((resolve, reject) => {
     cloudinary.uploader.upload_stream(
       {
         resource_type: 'image',
         folder,
-        transformation: [
-          { width: 800, quality: 'auto' }
-        ]
+        transformation
       },
       (error, result) => {
         if (error) {
@@ -44,7 +47,7 @@ export const uploadImage = async (
 
 export const deleteImage = async (publicId: string): Promise<void> => {
   return new Promise((resolve, reject) => {
-    cloudinary.uploader.destroy(publicId, (error, result) => {
+    cloudinary.uploader.destroy(publicId, (error) => {
       if (error) {
         reject(error);
       } else {

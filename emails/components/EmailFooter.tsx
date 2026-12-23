@@ -22,7 +22,7 @@ export const EmailFooter: React.FC<EmailFooterProps> = ({
       <Section style={{ textAlign: 'center' }}>
         <Text style={{ color: BRAND_COLORS.muted, fontSize: '13px', margin: 0 }}>
           Best regards,<br />
-          <strong style={{ color: BRAND_COLORS.deepGreen }}>The Secure Rise Team</strong>
+          <strong style={{ color: BRAND_COLORS.deepGreen }}>The XRP Yield Team</strong>
         </Text>
         {userEmail && (
           <Text 
@@ -34,7 +34,7 @@ export const EmailFooter: React.FC<EmailFooterProps> = ({
             }}
           >
             This email was sent to {userEmail}.<br />
-            &copy; 2026 Secure Rise. All rights reserved.
+            &copy; 2026 XRP Yield. All rights reserved.
           </Text>
         )}
         {showUnsubscribe && (

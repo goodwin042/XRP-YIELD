@@ -9,10 +9,8 @@ import { KYCStatusEmail } from './KYCStatusEmail';
 import { InvestmentConfirmationEmail } from './InvestmentConfirmationEmail';
 import { DailyROIEmail } from './DailyROIEmail';
 import { WithdrawalOTPEmail } from './WithdrawalOTPEmail';
-import { GiftEmail } from './GiftEmail';
 import { DepositNotificationEmail } from './DepositNotificationEmail';
 import { WithdrawalNotificationEmail } from './WithdrawalNotificationEmail';
-import { GiftCardNotificationEmail } from './GiftCardNotificationEmail';
 
 // Test data for all email types
 const testData = {
@@ -67,29 +65,13 @@ const testData = {
     amount: 2500,
     cryptoName: 'Bitcoin'
   },
-  giftSent: {
-    userEmail: 'john.doe@example.com',
-    senderName: 'John Doe',
-    receiverName: 'Jane Smith',
-    amount: 100,
-    transactionId: 'GIFT345678',
-    type: 'sent' as const
-  },
-  giftReceived: {
-    userEmail: 'jane.smith@example.com',
-    senderName: 'John Doe',
-    receiverName: 'Jane Smith',
-    amount: 100,
-    transactionId: 'GIFT345678',
-    type: 'received' as const
-  },
   depositNotification: {
     depositId: 'DEP123456',
     username: 'John Doe',
     userEmail: 'john.doe@example.com',
     amount: 1000,
     paymentMethod: 'Bank Transfer',
-    proofImage: `${process.env.NEXT_PUBLIC_APP_URL || 'https://securerise.com'}/email-logo.png`,
+    proofImage: `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'}/logo.png`,
     transactionId: 'TXN123456'
   },
   withdrawalNotification: {
@@ -103,18 +85,6 @@ const testData = {
       icon: 'bitcoin-icon'
     },
     destinationAddress: '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'
-  },
-  giftCardNotification: {
-    giftCardId: 'GC345678',
-    username: 'John Doe',
-    userEmail: 'john.doe@example.com',
-    cardType: 'Amazon Gift Card',
-    country: 'United States',
-    amount: 100,
-    currency: 'USD',
-    code: 'AMZN-GIFT-123456',
-    cardImage: `${process.env.NEXT_PUBLIC_APP_URL || 'https://securerise.com'}/email-logo.png`,
-    transactionId: 'GIFT345678'
   }
 };
 
@@ -158,16 +128,6 @@ export const testAllEmails = async () => {
     const withdrawalOTPHtml = await render(React.createElement(WithdrawalOTPEmail, testData.withdrawalOTP));
     console.log('✅ Withdrawal OTP Email rendered successfully\n');
 
-    // Test Gift Email (Sent)
-    console.log('📧 Testing Gift Email (Sent)...');
-    const giftSentHtml = await render(React.createElement(GiftEmail, testData.giftSent));
-    console.log('✅ Gift Email (Sent) rendered successfully\n');
-
-    // Test Gift Email (Received)
-    console.log('📧 Testing Gift Email (Received)...');
-    const giftReceivedHtml = await render(React.createElement(GiftEmail, testData.giftReceived));
-    console.log('✅ Gift Email (Received) rendered successfully\n');
-
     // Test Deposit Notification Email
     console.log('📧 Testing Deposit Notification Email...');
     const depositNotificationHtml = await render(React.createElement(DepositNotificationEmail, testData.depositNotification));
@@ -177,11 +137,6 @@ export const testAllEmails = async () => {
     console.log('📧 Testing Withdrawal Notification Email...');
     const withdrawalNotificationHtml = await render(React.createElement(WithdrawalNotificationEmail, testData.withdrawalNotification));
     console.log('✅ Withdrawal Notification Email rendered successfully\n');
-
-    // Test Gift Card Notification Email
-    console.log('📧 Testing Gift Card Notification Email...');
-    const giftCardNotificationHtml = await render(React.createElement(GiftCardNotificationEmail, testData.giftCardNotification));
-    console.log('✅ Gift Card Notification Email rendered successfully\n');
 
     console.log('🎉 All email templates rendered successfully!');
     console.log('\n📊 Summary:');

@@ -65,7 +65,12 @@ const LABEL = "text-xs font-semibold text-muted-foreground";
 // ─── Image Constants ───────────────────────────────────────────────────────
 // Local banner images — shuffled deterministically per investment so each
 // card gets a stable (but non-sequential) banner.
-const BANNERS = Array.from({ length: 8 }, (_, i) => `/BANNER_IMG/banner${i + 1}.jfif`);
+const BANNERS = [
+  "/PLANS_BANNER/banner1.png",
+  "/PLANS_BANNER/banner2.png",
+  "/PLANS_BANNER/banner3.png",
+  "/PLANS_BANNER/banner5.png",
+];
 
 function bannerFor(id: string): string {
   let h = 0;
@@ -75,10 +80,12 @@ function bannerFor(id: string): string {
 
 // ─── Helper Functions ───────────────────────────────────────────────────────
 function formatCompactNumber(num: number): string {
-  if (num < 1000) return num.toString();
-  if (num < 1000000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-  if (num < 1000000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-  return (num / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
+  // Trim to 6 decimals so tiny XRP amounts don't render as long floats
+  const trimmed = parseFloat(num.toFixed(6));
+  if (Math.abs(trimmed) < 1000) return trimmed.toString();
+  if (Math.abs(trimmed) < 1000000) return (trimmed / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+  if (Math.abs(trimmed) < 1000000000) return (trimmed / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  return (trimmed / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
 }
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -94,6 +101,7 @@ interface Investment {
   id: string;
   planName: string;
   roiRate: number;
+  roiType?: 'daily' | 'apy';
   investmentAmount: number;
   durationDays: number;
   daysPassed: number;
@@ -215,10 +223,10 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
         </div>
         <div className="text-right relative z-10">
           <p className="text-[11px] font-medium text-white/70 mb-1">
-            Yield Rate
+            {inv.roiType === 'apy' ? 'APY' : 'Yield Rate'}
           </p>
           <div className="bg-[#0d3b2e] border border-emerald-400/40 text-emerald-100 px-3 py-1 rounded-full text-xs font-bold">
-            {inv.roiRate}% ROI
+            {inv.roiRate}% {inv.roiType === 'apy' ? 'APY' : 'ROI'}
           </div>
         </div>
       </div>
@@ -231,7 +239,7 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
               Principal
             </span>
             <p className="text-lg font-bold tracking-tight text-foreground">
-              ${inv.investmentAmount.toLocaleString()}
+              {inv.investmentAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
             </p>
           </div>
           <div className="space-y-1 border-x border-border dark:border-white/[0.07] px-4">
@@ -239,7 +247,7 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
               Profit
             </span>
             <p className={`text-lg font-bold tracking-tight ${ACCENT}`}>
-              ${inv.profitEarned.toLocaleString()}
+              {inv.profitEarned.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
             </p>
           </div>
           <div className="space-y-1 text-right">
@@ -277,7 +285,7 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
             onClick={() => setShowDetailsModal(true)}
             className={`${SECONDARY_BTN} flex-1 py-2.5`}
           >
-            View ROI History
+            View Rewards History
           </button>
           <Link
             href="/user-dashboard/invest"
@@ -308,7 +316,7 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
                   <History className={`w-4 h-4 ${ACCENT}`} />
                 </div>
                 <h3 className="text-lg font-bold tracking-tight text-foreground">
-                  Profit Distribution Log
+                  Reward Distribution Log
                 </h3>
               </div>
               {/* <button
@@ -321,7 +329,7 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
 
             <div className="mb-4">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">{inv.planName}</span> - ${inv.investmentAmount.toLocaleString()}
+                <span className="font-semibold text-foreground">{inv.planName}</span> - {inv.investmentAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
               </p>
             </div>
 
@@ -354,7 +362,7 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
                           +{log.rate}%
                         </td>
                         <td className={`p-3 text-xs font-bold text-right ${ACCENT}`}>
-                          +${log.amount.toFixed(2)}
+                          +{log.amount.toFixed(6)} XRP
                         </td>
                       </tr>
                     ))
@@ -527,12 +535,12 @@ export default function MyInvestmentsPage() {
   const stats = [
     {
       label: "Total Invested",
-      value: `$${formatCompactNumber(investments.reduce((sum, inv) => sum + inv.investmentAmount, 0))}`,
+      value: `${formatCompactNumber(investments.reduce((sum, inv) => sum + inv.investmentAmount, 0))} XRP`,
       icon: Briefcase,
     },
     {
-      label: "Cumulative ROI",
-      value: `$${formatCompactNumber(investments.reduce((sum, inv) => sum + inv.profitEarned, 0))}`,
+      label: "Cumulative Rewards",
+      value: `${formatCompactNumber(investments.reduce((sum, inv) => sum + inv.profitEarned, 0))} XRP`,
       icon: TrendingUp,
     },
     {

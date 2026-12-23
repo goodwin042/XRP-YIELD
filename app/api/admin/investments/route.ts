@@ -56,6 +56,7 @@ export async function GET(request: NextRequest) {
             planId: 1,
             planName: 1,
             roiRate: 1,
+            roiType: 1,
             investmentAmount: 1,
             durationDays: 1,
             daysPassed: 1,

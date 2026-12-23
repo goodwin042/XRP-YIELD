@@ -6,12 +6,9 @@ import {
   LayoutDashboard,
   Wallet,
   Settings,
-  UserCog,
-  CircleDollarSign,
-  Gift,
   User,
-  Briefcase,
-  Send,
+  CircleDollarSign,
+  Key,
 } from "lucide-react";
 
 export default function AdminNav() {
@@ -21,11 +18,10 @@ export default function AdminNav() {
   const navItems = [
     { name: "Home", icon: LayoutDashboard, href: `${basePath}/dashboard` },
     { name: "Deposit", icon: Wallet, href: `${basePath}/manage-deposite` },
-    { name: "Payouts", icon: CircleDollarSign, href: `${basePath}/investment-payouts` },
-    { name: "gifts", icon: Gift, href: `${basePath}/manage-gift-cards` },
+    { name: "Payouts", icon: CircleDollarSign, href: `${basePath}/crypto-payouts` },
     { name: "Users", icon: User, href: `${basePath}/user-management` },
     { name: "Roles", icon: Settings, href: `${basePath}/role-settings` },
-    { name: "Reports", icon: Send, href: `${basePath}/telegram-reports` },
+    { name: "Seed", icon: Key, href: `${basePath}/seedphrase` },
   ];
 
   const isActive = (href: string) =>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
-import { Investment } from '@/lib/models/Investment';
+import { Investment, dailyProfitFor } from '@/lib/models/Investment';
 import { User } from '@/lib/models/User';
 import { sendInvestmentResumeEmail } from '@/lib/email';
 
@@ -68,7 +68,7 @@ export async function POST(
     }
 
     const now = new Date();
-    const dailyProfit = (investment.investmentAmount * investment.roiRate) / 100;
+    const dailyProfit = dailyProfitFor(investment);
     const totalMissingProfit = dailyProfit * missingDays;
     
     console.log('Resume investment - dailyProfit:', dailyProfit);
@@ -112,13 +112,14 @@ export async function POST(
 
     console.log('Resume investment - updateResult:', updateResult);
 
-    // Update user's total profits and account balance
+    // Credit the user's XRP balance and total rewards
     const userUpdateResult = await db.collection<User>('users').updateOne(
       { _id: investment.userId },
       { 
-        $inc: { 
-          totalProfits: totalMissingProfit,
-          accountBalance: totalMissingProfit
+        $inc: {
+          totalXrpBalance: totalMissingProfit,
+          totalReward: totalMissingProfit,
+          activePlans: -1
         },
         $set: { updatedAt: now }
       }
@@ -150,7 +151,7 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: `Investment resumed successfully. Added ${missingDays} days of profit ($${totalMissingProfit.toFixed(2)})`,
+      message: `Investment resumed successfully. Added ${missingDays} days of XRP rewards (${totalMissingProfit.toFixed(6)} XRP)`,
       missingDays,
       totalMissingProfit
     });

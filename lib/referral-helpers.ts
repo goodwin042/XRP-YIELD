@@ -2,6 +2,7 @@ import { Db, ObjectId } from 'mongodb';
 import { UserXP } from '@/lib/models/UserXP';
 
 export const REFERRAL_XP_REWARD = 100;
+export const REFERRAL_XRP_REWARD = 50;
 
 interface ReferredInfo {
   username?: string;
@@ -58,11 +59,12 @@ export async function attributeReferral(
   const referredUsername = referred?.username;
   const referredEmail = referred?.email;
 
-  // 1) User DB: store the ID of the person I referred
+  // 1) User DB: store the ID of the person I referred + credit 50 XRP reward
   await db.collection('users').updateOne(
     { _id: referrerId },
     {
       $addToSet: { referrals: referredUserId },
+      $inc: { totalXrpBalance: REFERRAL_XRP_REWARD, totalReferral: REFERRAL_XRP_REWARD },
       $set: { updatedAt: now },
     }
   );
@@ -74,6 +76,7 @@ export async function attributeReferral(
     referredUsername,
     referredEmail,
     xpEarned: REFERRAL_XP_REWARD,
+    xrpReward: REFERRAL_XRP_REWARD,
     status: 'qualified',
     createdAt: now,
   });

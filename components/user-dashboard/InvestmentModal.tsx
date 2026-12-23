@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { X, DollarSign, TrendingUp, Calendar, ShieldCheck } from "lucide-react";
+import { X, Wallet, TrendingUp, Calendar, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 interface InvestmentModalProps {
@@ -40,18 +40,20 @@ export default function InvestmentModal({
 
   const numericAmount =
     typeof amount === "string" ? (amount === "" ? 0 : Number(amount)) : amount;
-  const dailyEarnings = numericAmount * (plan.roi / 100);
-  const totalProfit = dailyEarnings * plan.duration;
+  // APY pro-rata: daily reward = amount × APY / 365, total = amount × APY × days/365
+  const apy = plan.roi / 100;
+  const dailyEarnings = (numericAmount * apy) / 365;
+  const totalProfit = numericAmount * apy * (plan.duration / 365);
   const totalReturn = numericAmount + totalProfit;
 
   const handleConfirm = async () => {
     if (numericAmount < plan.min) {
-      toast.error(`Minimum investment is $${plan.min}`);
+      toast.error(`Minimum investment is ${plan.min.toLocaleString()} XRP`);
       return;
     }
 
     if (plan.max && numericAmount > plan.max) {
-      toast.error(`Maximum investment is $${plan.max}`);
+      toast.error(`Maximum investment is ${plan.max.toLocaleString()} XRP`);
       return;
     }
 
@@ -102,7 +104,7 @@ export default function InvestmentModal({
           </div>
           <h3 className="text-2xl font-bold text-foreground mb-1">Investment Successful! 🎉</h3>
           <p className="text-muted-foreground text-sm mb-6">
-            You successfully invested <span className="text-emerald-600 dark:text-emerald-400 font-bold">${numericAmount.toFixed(2)}</span> in{" "}
+            You successfully invested <span className="text-emerald-600 dark:text-emerald-400 font-bold">{numericAmount.toLocaleString()} XRP</span> in{" "}
             <span className="text-foreground font-semibold">{plan.name}</span>.
           </p>
           <div className="bg-muted/50 rounded-2xl p-4 mb-6 text-left space-y-2">
@@ -112,11 +114,11 @@ export default function InvestmentModal({
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Amount</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold text-base">${numericAmount.toFixed(2)}</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold text-base">{numericAmount.toLocaleString()} XRP</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Daily Return</span>
-              <span className="text-foreground font-semibold">+${dailyEarnings.toFixed(2)}</span>
+              <span className="text-foreground font-semibold">+{dailyEarnings.toFixed(6)} XRP/day</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Duration</span>
@@ -172,7 +174,7 @@ export default function InvestmentModal({
               Investment Amount
             </label>
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Wallet className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
                 type="number"
                 value={amount}
@@ -186,8 +188,8 @@ export default function InvestmentModal({
               />
             </div>
             <div className="flex justify-between mt-2 text-[9px] text-muted-foreground">
-              <span>Min: ${plan.min}</span>
-              <span>Max: ${plan.max || userBalance}</span>
+              <span>Min: {plan.min.toLocaleString()} XRP</span>
+              <span>Max: {(plan.max ?? userBalance).toLocaleString()} XRP</span>
             </div>
           </div>
 
@@ -199,9 +201,9 @@ export default function InvestmentModal({
 
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Daily Earnings</span>
+                <span className="text-muted-foreground">Est. Daily Rewards</span>
                 <span className="font-bold text-emerald-500 dark:text-emerald-400">
-                  +${dailyEarnings.toFixed(2)}
+                  +{dailyEarnings.toFixed(6)} XRP
                 </span>
               </div>
               <div className="flex justify-between text-sm">
@@ -209,16 +211,16 @@ export default function InvestmentModal({
                 <span className="font-bold">{plan.duration} days</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Total Profit</span>
+                <span className="text-muted-foreground">Total Rewards</span>
                 <span className="font-bold text-emerald-500 dark:text-emerald-400">
-                  +${totalProfit.toFixed(2)}
+                  +{totalProfit.toFixed(6)} XRP
                 </span>
               </div>
               <div className="h-px bg-border my-2" />
               <div className="flex justify-between text-base">
-                <span className="font-bold">Total Return</span>
+                <span className="font-bold">Total at Maturity</span>
                 <span className="font-bold text-emerald-500 dark:text-emerald-400">
-                  ${totalReturn.toFixed(2)}
+                  {totalReturn.toFixed(6)} XRP
                 </span>
               </div>
             </div>
@@ -229,7 +231,7 @@ export default function InvestmentModal({
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
               <span className="text-[10px] font-bold uppercase tracking-widest">
-                {plan.roi}% Daily ROI
+                {plan.roi}% APY
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -244,7 +246,7 @@ export default function InvestmentModal({
           {numericAmount > userBalance && (
             <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-3">
               <p className="text-[10px] text-destructive font-bold uppercase text-center">
-                Insufficient balance! Current: ${userBalance.toFixed(2)}
+                Insufficient balance! Current: {userBalance.toLocaleString()} XRP
               </p>
             </div>
           )}
@@ -276,8 +278,8 @@ export default function InvestmentModal({
                 </>
               ) : (
                 <>
-                  <DollarSign className="w-4 h-4" />
-                  Invest ${numericAmount.toFixed(2)}
+                  <Wallet className="w-4 h-4" />
+                  Invest {numericAmount.toLocaleString()} XRP
                 </>
               )}
             </button>

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 import { User, createDefaultUser } from '@/lib/models/User';
 import { sendWelcomeEmail } from '@/lib/email';
 
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     // Connect to database
     const client = await clientPromise;
-    const db = client.db('secure-rise');
+    const db = client.db(getDatabaseName());
     const usersCollection = db.collection('users');
 
     // Check if user already exists

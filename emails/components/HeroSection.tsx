@@ -9,7 +9,7 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ 
-  imageUrl = `${APP_URL}/securerise.png`,
+  imageUrl = `${APP_URL}/logo.png`,
   title,
   subtitle,
   showImage = true 
@@ -19,7 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {showImage && (
         <Img
           src={imageUrl}
-          alt="Secure Rise Platform"
+          alt="XRP Yield Platform"
           width={280}
           height="auto"
           style={{

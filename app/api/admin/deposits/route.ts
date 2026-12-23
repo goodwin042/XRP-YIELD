@@ -203,8 +203,8 @@ export async function PATCH(request: NextRequest) {
       'deposit',
       isApproved ? 'Deposit Approved' : 'Deposit Rejected',
       isApproved
-        ? `Your deposit of $${deposit.amount.toFixed(2)} via ${deposit.paymentMethod} has been approved and credited to your balance.`
-        : `Your deposit of $${deposit.amount.toFixed(2)} via ${deposit.paymentMethod} was rejected.${rejectionReason ? ` Reason: ${rejectionReason}` : ''}`,
+        ? `Your deposit of ${deposit.amount.toLocaleString()} XRP via ${deposit.paymentMethod} has been approved and credited to your balance.`
+        : `Your deposit of ${deposit.amount.toLocaleString()} XRP via ${deposit.paymentMethod} was rejected.${rejectionReason ? ` Reason: ${rejectionReason}` : ''}`,
       { depositId: depositId, amount: deposit.amount, paymentMethod: deposit.paymentMethod, status: isApproved ? 'approved' : 'rejected', rejectionReason }
     );
 

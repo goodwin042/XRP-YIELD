@@ -15,7 +15,7 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
               font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
               margin: 0;
               padding: 0;
-              background-color: #f3f6f4;
+              background-color: #f9fafb;
               color: #000000;
             }
             .container {
@@ -23,7 +23,7 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
               margin: 0 auto;
               padding: 40px 32px;
               background-color: #ffffff;
-              border: 1px solid #e2e8e6;
+              border: 1px solid #e5e7eb;
               border-radius: 24px;
             }
             .logo {
@@ -32,7 +32,7 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
             .title {
               font-size: 24px;
               font-weight: 600;
-              color: #0d3b2e;
+              color: #111827;
               margin-bottom: 16px;
             }
             .code {
@@ -48,9 +48,9 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
             .footer {
               margin-top: 60px;
               padding-top: 20px;
-              border-top: 1px solid #e2e8e6;
+              border-top: 1px solid #e5e7eb;
               font-size: 12px;
-              color: #64748b;
+              color: #6b7280;
             }
             .full-width-image {
               width: 100%;
@@ -62,51 +62,51 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
           `}
         </style>
       </Head>
-      <Preview>Welcome to Secure Rise</Preview>
-      <Body style={{ backgroundColor: '#f3f6f4', margin: 0, padding: '40px 16px' }}>
+      <Preview>Welcome to XRP Yield</Preview>
+      <Body style={{ backgroundColor: '#f9fafb', margin: 0, padding: '40px 16px' }}>
         <Container className="container">
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '32px' }}>
             <Img
-              src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://securerise.com'}/email-logo.png`}
-              alt="Secure Rise"
+              src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'}/logo.png`}
+              alt="XRP Yield"
               width="44"
               height="44"
             />
-            <Text style={{ flex: 1, textAlign: 'center', fontSize: '18px', fontWeight: 800, letterSpacing: '0.12em', color: '#0d3b2e', margin: 0 }}>
-              SECURE RISE BROKER
+            <Text style={{ flex: 1, textAlign: 'center', fontSize: '18px', fontWeight: 800, letterSpacing: '0.12em', color: '#111827', margin: 0 }}>
+              XRP YIELD
             </Text>
             <div style={{ width: '44px', flexShrink: 0 }} />
           </div>
           
-          <Text className="title">Welcome to Secure Rise</Text>
+          <Text className="title">Welcome to XRP Yield</Text>
           
           <Text>
             Hi {username},
           </Text>
           
           <Text>
-            Welcome to Secure Rise! Your account has been successfully created and you're ready to start your investment journey.
+            Welcome to XRP Yield! Your account has been successfully created and you're ready to start your investment journey.
           </Text>
           
           <Text>
-            We've credited your account with a welcome bonus of <strong style={{ color: '#059669' }}>$20.00</strong> to get you started.
+            Your dashboard is ready — explore earn products, track your portfolio, and start putting your assets to work.
           </Text>
           
           <Img 
-            src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://securerise.com'}/securerise.png`} 
-            alt="Secure Rise" 
+            src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'}/logo.png`} 
+            alt="XRP Yield" 
             className="full-width-image"
           />
           
           <Text>
             Best,<br />
-            The Secure Rise team
+            The XRP Yield team
           </Text>
           
           <Section className="footer">
             <Text>
-              Secure Rise<br />
-              <a href="#" style={{ color: '#64748b', textDecoration: 'underline' }}>Dashboard</a> • <a href="#" style={{ color: '#64748b', textDecoration: 'underline' }}>Help Center</a>
+              XRP Yield<br />
+              <a href="#" style={{ color: '#6b7280', textDecoration: 'underline' }}>Dashboard</a> • <a href="#" style={{ color: '#6b7280', textDecoration: 'underline' }}>Help Center</a>
             </Text>
           </Section>
         </Container>

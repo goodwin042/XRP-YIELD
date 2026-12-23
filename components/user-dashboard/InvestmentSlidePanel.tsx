@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Calendar, DollarSign, TrendingUp, Clock } from 'lucide-react';
+import { X, Calendar, Wallet, TrendingUp, Clock } from 'lucide-react';
 
 interface ProfitHistory {
   date: string;
@@ -11,6 +11,7 @@ interface Investment {
   id: string;
   planName: string;
   roiRate: number;
+  roiType?: 'daily' | 'apy';
   investmentAmount: number;
   durationDays: number;
   daysPassed: number;
@@ -104,7 +105,7 @@ export const InvestmentSlidePanel: React.FC<InvestmentSlidePanelProps> = ({
                     </div>
 
                     <div className="text-2xl font-bold">
-                      ${inv.investmentAmount.toLocaleString()}
+                      {inv.investmentAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
                     </div>
                   </div>
 
@@ -120,11 +121,11 @@ export const InvestmentSlidePanel: React.FC<InvestmentSlidePanelProps> = ({
                     </div>
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <TrendingUp className="w-3 h-3" />
-                      <span>{inv.roiRate}% daily</span>
+                      <span>{inv.roiRate}% {inv.roiType === 'apy' ? 'APY' : 'daily'}</span>
                     </div>
                     <div className="flex items-center gap-2 text-emerald-500 font-bold">
-                      <DollarSign className="w-3 h-3" />
-                      <span>${inv.profitEarned.toFixed(2)}</span>
+                      <Wallet className="w-3 h-3" />
+                      <span>{inv.profitEarned.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP</span>
                     </div>
                   </div>
 
@@ -145,7 +146,7 @@ export const InvestmentSlidePanel: React.FC<InvestmentSlidePanelProps> = ({
                   {/* Profit History */}
                   <div className="space-y-2">
                     <h4 className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Profit History ({inv.profitHistory.length})
+                      Reward History ({inv.profitHistory.length})
                     </h4>
                     {inv.profitHistory.length > 0 ? (
                       <div className="space-y-1">
@@ -157,14 +158,14 @@ export const InvestmentSlidePanel: React.FC<InvestmentSlidePanelProps> = ({
                             <span className="text-muted-foreground">{log.date}</span>
                             <div className="flex items-center gap-3">
                               <span className="text-emerald-500 font-bold">+{log.rate}%</span>
-                              <span className="text-emerald-600 dark:text-emerald-400 font-bold">+${log.amount.toFixed(2)}</span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-bold">+{log.amount.toFixed(6)} XRP</span>
                             </div>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <p className="text-xs text-muted-foreground italic">
-                        No profit history yet
+                        No rewards yet
                       </p>
                     )}
                   </div>

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MongoClient, ObjectId } from 'mongodb';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 
 export async function GET(request: NextRequest) {
   try {
     const client = await clientPromise;
-    const db = client.db('secure-rise');
+    const db = client.db(getDatabaseName());
     
     // Fetch all KYC submissions
     const kycCollection = db.collection('kyc');

@@ -42,7 +42,7 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
               font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
               margin: 0;
               padding: 0;
-              background-color: #f3f6f4;
+              background-color: #f9fafb;
               color: #000000;
             }
             .container {
@@ -50,7 +50,7 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
               margin: 0 auto;
               padding: 40px 32px;
               background-color: #ffffff;
-              border: 1px solid #e2e8e6;
+              border: 1px solid #e5e7eb;
               border-radius: 24px;
             }
             .logo {
@@ -59,7 +59,7 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
             .title {
               font-size: 24px;
               font-weight: 600;
-              color: #0d3b2e;
+              color: #111827;
               margin-bottom: 16px;
             }
             .amount {
@@ -75,9 +75,9 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
             .footer {
               margin-top: 60px;
               padding-top: 20px;
-              border-top: 1px solid #e2e8e6;
+              border-top: 1px solid #e5e7eb;
               font-size: 12px;
-              color: #64748b;
+              color: #6b7280;
             }
             .details {
               margin: 20px 0;
@@ -124,10 +124,10 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
             .return-row:last-child {
               margin-bottom: 0;
               padding-top: 12px;
-              border-top: 1px solid #e2e8e6;
+              border-top: 1px solid #e5e7eb;
             }
             .return-label {
-              color: #64748b;
+              color: #6b7280;
             }
             .return-value {
               font-weight: 600;
@@ -139,17 +139,17 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
         </style>
       </Head>
       <Preview>Investment Resumed - Credits Added</Preview>
-      <Body style={{ backgroundColor: '#f3f6f4', margin: 0, padding: '40px 16px' }}>
+      <Body style={{ backgroundColor: '#f9fafb', margin: 0, padding: '40px 16px' }}>
         <Container className="container">
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '32px' }}>
             <Img
-              src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://securerise.com'}/email-logo.png`}
-              alt="Secure Rise"
+              src={`{process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.com'} XRP/logo.png`}
+              alt="XRP Yield"
               width="44"
               height="44"
             />
-            <Text style={{ flex: 1, textAlign: 'center', fontSize: '18px', fontWeight: 800, letterSpacing: '0.12em', color: '#0d3b2e', margin: 0 }}>
-              SECURE RISE BROKER
+            <Text style={{ flex: 1, textAlign: 'center', fontSize: '18px', fontWeight: 800, letterSpacing: '0.12em', color: '#111827', margin: 0 }}>
+              XRP YIELD
             </Text>
             <div style={{ width: '44px', flexShrink: 0 }} />
           </div>
@@ -161,19 +161,19 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
           </Text>
           
           <Text>
-            Your investment in <strong>{planName}</strong> has been successfully resumed. We've detected missing ROI credits and have added them to your account balance.
+            Your investment in <strong>{planName}</strong> has been successfully resumed. We've detected missing XRP reward credits and have added them to your XRP balance.
           </Text>
           
           <div className="credit-box">
             <Text className="credit-label">Credits Added to Your Account</Text>
-            <Text className="credit-amount">+${missingProfit.toFixed(2)}</Text>
+            <Text className="credit-amount">+{missingProfit.toFixed(2)} XRP</Text>
             <Text style={{ fontSize: '13px', color: '#047857', marginTop: '8px' }}>
               {missingDays} missing day{missingDays > 1 ? 's' : ''} of profit
             </Text>
           </div>
           
           <div className="amount">
-            <strong>${amount.toLocaleString()}</strong>
+            <strong>{amount.toLocaleString()} XRP</strong>
           </div>
           
           <Text style={{ textAlign: 'center', margin: '8px 0 0 0', fontSize: '14px', opacity: 0.9 }}>
@@ -182,7 +182,7 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
           
           <div className="details">
             <Text>
-              Daily ROI Rate: <strong>{roiRate}%</strong><br />
+              APY: <strong>{roiRate}%</strong><br />
               Duration: <strong>{durationDays} days</strong><br />
               Investment ID: {investmentId}<br />
               Start Date: {startDate}<br />
@@ -205,17 +205,17 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
             
             <div className="return-row">
               <span className="return-label">Previous Profit</span>
-              <span className="return-value">${(profitEarned - missingProfit).toFixed(2)}</span>
+              <span className="return-value">{(profitEarned - missingProfit).toFixed(2)} XRP</span>
             </div>
             
             <div className="return-row">
               <span className="return-label">Credits Added</span>
-              <span className="return-value positive">+${missingProfit.toFixed(2)}</span>
+              <span className="return-value positive">+{missingProfit.toFixed(2)} XRP</span>
             </div>
             
             <div className="return-row">
               <span className="return-label">Total Profit Earned</span>
-              <span className="return-value positive">${totalProfit.toFixed(2)}</span>
+              <span className="return-value positive">{totalProfit.toFixed(2)} XRP</span>
             </div>
           </div>
           
@@ -225,13 +225,13 @@ export const InvestmentResumeEmail: React.FC<InvestmentResumeEmailProps> = ({
           
           <Text>
             Best,<br />
-            The Secure Rise team
+            The XRP Yield team
           </Text>
           
           <Section className="footer">
             <Text>
-              Secure Rise<br />
-              <a href="#" style={{ color: '#64748b', textDecoration: 'underline' }}>Dashboard</a> • <a href="#" style={{ color: '#64748b', textDecoration: 'underline' }}>Help Center</a>
+              XRP Yield<br />
+              <a href="#" style={{ color: '#6b7280', textDecoration: 'underline' }}>Dashboard</a> • <a href="#" style={{ color: '#6b7280', textDecoration: 'underline' }}>Help Center</a>
             </Text>
           </Section>
         </Container>

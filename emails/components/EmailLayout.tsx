@@ -17,7 +17,7 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview }) =
               color: #334155;
               margin: 0;
               padding: 0;
-              background-color: #f3f6f4;
+              background-color: #f9fafb;
             }
             @media (max-width: 600px) {
               .mobile-container {
@@ -34,13 +34,13 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ children, preview }) =
         </style>
       </Head>
       {preview && <Preview>{preview}</Preview>}
-      <Body style={{ backgroundColor: '#f3f6f4', margin: 0, padding: '40px 16px' }}>
+      <Body style={{ backgroundColor: '#f9fafb', margin: 0, padding: '40px 16px' }}>
         <Container 
           style={{
             maxWidth: '600px',
             margin: '0 auto',
             backgroundColor: '#ffffff',
-            border: '1px solid #e2e8e6',
+            border: '1px solid #e5e7eb',
             borderRadius: '24px',
             padding: '40px 32px',
             boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.08)',

@@ -10,7 +10,6 @@ import {
   Users,
   DollarSign,
   ArrowDownCircle,
-  Gift,
   TrendingUp,
   ShieldCheck,
   CreditCard,
@@ -35,7 +34,6 @@ interface PlatformStats {
   totalUsers: number;
   totalDeposits: number;
   totalWithdrawals: number;
-  totalGiftCards: number;
   totalInvestments: number;
   totalKYC: number;
 }
@@ -106,7 +104,6 @@ const DEFAULT_EVENTS: EventConfig[] = [
   { key: "users",       label: "New User Registration", emoji: "👤", enabled: true, sound: "Notification Bell", apiKey: "totalUsers",       countKey: "totalUsers" },
   { key: "kyc",         label: "New KYC Submission",    emoji: "🛡️", enabled: true, sound: "Soft Ping",        apiKey: "totalKYC",         countKey: "totalKYC" },
   { key: "investments", label: "New Investment",        emoji: "📈", enabled: true, sound: "Success Tone",     apiKey: "totalInvestments", countKey: "totalInvestments" },
-  { key: "giftcards",   label: "New Gift Card",         emoji: "🎁", enabled: true, sound: "Double Beep",      apiKey: "totalGiftCards",   countKey: "totalGiftCards" },
 ];
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -200,7 +197,6 @@ export default function AdminNotificationCenterPage() {
     { label: "Total Users",       value: stats?.totalUsers ?? 0,       icon: Users,          color: "text-blue-500",    bg: "bg-blue-500/10" },
     { label: "Total Deposits",    value: stats?.totalDeposits ?? 0,    icon: DollarSign,     color: "text-emerald-500", bg: "bg-emerald-500/10" },
     { label: "Total Withdrawals", value: stats?.totalWithdrawals ?? 0, icon: ArrowDownCircle,color: "text-rose-500",    bg: "bg-rose-500/10" },
-    { label: "Total Gift Cards",  value: stats?.totalGiftCards ?? 0,   icon: Gift,           color: "text-purple-500",  bg: "bg-purple-500/10" },
     { label: "Total Investments", value: stats?.totalInvestments ?? 0, icon: TrendingUp,     color: "text-amber-500",   bg: "bg-amber-500/10" },
     { label: "Total KYC",         value: stats?.totalKYC ?? 0,         icon: ShieldCheck,    color: "text-cyan-500",    bg: "bg-cyan-500/10" },
   ];

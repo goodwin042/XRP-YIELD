@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { MongoClient, ObjectId } from 'mongodb';
 import { v2 as cloudinary } from 'cloudinary';
 import { KYC, createKYC } from '@/lib/models/KYC';
+import { getDatabaseName } from '@/lib/mongodb';
 
 // Configure Cloudinary
 console.log('KYC API - Cloudinary config check:', {
@@ -27,7 +28,7 @@ const getClient = () => {
   }
   return client;
 };
-const getDb = () => getClient().db('secure-rise');
+const getDb = () => getClient().db(getDatabaseName());
 
 async function uploadToCloudinary(file: File, folder: string = 'kyc-documents'): Promise<string> {
   const buffer = await file.arrayBuffer();

@@ -31,7 +31,6 @@ export const createDefaultAlertSettings = (): Omit<AlertSettings, '_id' | 'creat
       { key: 'users',       label: 'New User Registration', emoji: '👤', enabled: true, sound: 'Notification Bell' },
       { key: 'kyc',         label: 'New KYC Submission',    emoji: '🛡️', enabled: true, sound: 'Soft Ping' },
       { key: 'investments', label: 'New Investment',        emoji: '📈', enabled: true, sound: 'Success Tone' },
-      { key: 'giftcards',   label: 'New Gift Card',         emoji: '🎁', enabled: true, sound: 'Double Beep' },
       { key: 'paystack',    label: 'New Paystack Txn',      emoji: '💳', enabled: true, sound: 'Notification Bell' },
     ],
   };

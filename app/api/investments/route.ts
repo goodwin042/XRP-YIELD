@@ -2,111 +2,74 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
-import { Investment, createInvestment } from '@/lib/models/Investment';
+import { Investment, createInvestment, dailyProfitFor } from '@/lib/models/Investment';
 import { User } from '@/lib/models/User';
 import { sendInvestmentConfirmationEmail } from '@/lib/email';
 import { notifyUser } from '@/lib/notifications';
 
-// Investment plans data — keep min/max/roiPerDay in sync with
-// app/user-dashboard/invest/page.tsx and app/landing-page/investment-plan/page.tsx
+// Investment plans — 4 fixed-term XRP plans.
+// Keep min/max/roiPerDay in sync with app/user-dashboard/invest/page.tsx.
+// roiPerDay holds the plan APY (%) and roiType 'apy' makes payouts pro-rata daily.
 const investmentPlans = [
   {
     id: 1,
-    name: "Starter Rise",
-    min: 300,
-    max: 499,
-    roiPerDay: 40,
-    duration: 14,
+    name: "30-Day Plan",
+    min: 100,
+    max: 1_000_000,
+    roiPerDay: 5,
+    roiType: 'apy' as const,
+    duration: 30,
     icon: "Zap",
-    color: "from-yellow-500/20 to-yellow-500/5",
-    accent: "text-yellow-500",
-    border: "border-yellow-500/30",
+    color: "from-sky-500/20 to-sky-500/5",
+    accent: "text-sky-500",
+    border: "border-sky-500/30",
     badge: null,
-    perks: ["Daily ROI payouts", "Email support", "Basic analytics"],
+    perks: ["Term: 30 Days", "Rewards: 5% APY", "Fixed-term XRP custody"],
   },
   {
     id: 2,
-    name: "Basic Growth",
-    min: 500,
-    max: 799,
-    roiPerDay: 50,
-    duration: 14,
+    name: "90-Day Plan",
+    min: 1_000,
+    max: 5_000_000,
+    roiPerDay: 8,
+    roiType: 'apy' as const,
+    duration: 90,
     icon: "TrendingUp",
-    color: "from-green-500/20 to-green-500/5",
-    accent: "text-green-500",
-    border: "border-green-500/30",
-    badge: null,
-    perks: ["Daily ROI payouts", "Priority support", "Growth dashboard"],
-  },
-  {
-    id: 3,
-    name: "Pro Trader",
-    min: 800,
-    max: 999,
-    roiPerDay: 60,
-    duration: 14,
-    icon: "ShieldCheck",
-    color: "from-blue-500/20 to-blue-500/5",
-    accent: "text-blue-500",
-    border: "border-blue-500/30",
-    badge: "Popular",
-    perks: ["Daily ROI payouts", "24/7 support", "Advanced analytics", "Fast withdrawals"],
-  },
-  {
-    id: 4,
-    name: "Advanced Wealth",
-    min: 1000,
-    max: 1999,
-    roiPerDay: 70,
-    duration: 14,
-    icon: "Bot",
     color: "from-purple-500/20 to-purple-500/5",
     accent: "text-purple-500",
     border: "border-purple-500/30",
+    badge: "Popular",
+    perks: ["Term: 90 Days", "Rewards: 8% APY", "Fixed-term XRP custody"],
+  },
+  {
+    id: 3,
+    name: "180-Day Plan",
+    min: 10_000,
+    max: 50_000_000,
+    roiPerDay: 12,
+    roiType: 'apy' as const,
+    duration: 180,
+    icon: "ShieldCheck",
+    color: "from-emerald-500/20 to-emerald-500/5",
+    accent: "text-emerald-500",
+    border: "border-emerald-500/30",
     badge: null,
-    perks: ["Daily ROI payouts", "AI trading bot", "Dedicated manager", "Instant withdrawals"],
+    perks: ["Term: 180 Days", "Rewards: 12% APY", "Fixed-term XRP custody"],
   },
   {
-    id: 5,
-    name: "Master Trader",
-    min: 2000,
-    max: 4999,
-    roiPerDay: 80,
-    duration: 14,
-    icon: "Crown",
-    color: "from-rose-500/20 to-rose-500/5",
-    accent: "text-rose-500",
-    border: "border-rose-500/30",
-    badge: null,
-    perks: ["Daily ROI payouts", "Custom risk configurations", "Priority support", "Fast withdrawals"],
-  },
-  {
-    id: 6,
-    name: "Elite Investor",
-    min: 5000,
-    max: 9999,
-    roiPerDay: 90,
-    duration: 14,
-    icon: "Users",
-    color: "from-orange-500/20 to-orange-500/5",
-    accent: "text-orange-500",
-    border: "border-orange-500/30",
-    badge: "Top Tier",
-    perks: ["Daily ROI payouts", "Copy trading", "VIP support", "Bonus rewards", "Instant withdrawals"],
-  },
-  {
-    id: 7,
-    name: "Secure Partner",
-    min: 10000,
-    max: null,
-    roiPerDay: 100,
-    duration: 14,
-    icon: "Building",
-    color: "from-cyan-500/20 to-cyan-500/5",
-    accent: "text-cyan-500",
-    border: "border-cyan-500/30",
-    badge: "Exclusive",
-    perks: ["Daily ROI payouts", "Funded account access", "Personal broker", "Corporate benefits", "Priority everything"],
+    id: 4,
+    name: "365-Day Plan",
+    min: 100_000,
+    max: 100_000_000,
+    roiPerDay: 20,
+    roiType: 'apy' as const,
+    duration: 365,
+    icon: "Bot",
+    color: "from-amber-500/20 to-amber-500/5",
+    accent: "text-amber-500",
+    border: "border-amber-500/30",
+    badge: "Highest APY",
+    perks: ["Term: 365 Days", "Rewards: 20% APY", "Fixed-term XRP custody"],
   },
 ];
 
@@ -130,7 +93,7 @@ export async function POST(request: NextRequest) {
 
     if (amount < plan.min || (plan.max && amount > plan.max)) {
       return NextResponse.json({ 
-        error: `Investment amount must be between $${plan.min} and $${plan.max || 'unlimited'}` 
+        error: `Investment amount must be between ${plan.min.toLocaleString()} and ${(plan.max ?? 'unlimited').toLocaleString()} XRP` 
       }, { status: 400 });
     }
 
@@ -143,8 +106,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    if (user.accountBalance < amount) {
-      return NextResponse.json({ error: 'Insufficient balance' }, { status: 400 });
+    if ((user.totalXrpBalance || 0) < amount) {
+      return NextResponse.json({ error: 'Insufficient XRP balance' }, { status: 400 });
     }
 
     // Create investment
@@ -155,7 +118,7 @@ export async function POST(request: NextRequest) {
     await db.collection<User>('users').updateOne(
       { _id: user._id },
       { 
-        $inc: { accountBalance: -amount },
+        $inc: { totalXrpBalance: -amount, activePlans: 1 },
         $set: { updatedAt: new Date() }
       }
     );
@@ -167,13 +130,17 @@ export async function POST(request: NextRequest) {
       user._id,
       'investment',
       'Investment Started',
-      `Your investment of $${amount.toFixed(2)} in the ${plan.name} plan is now active. Funds are actively generating returns per the plan terms.`,
+      `Your investment of ${amount.toLocaleString()} XRP in the ${plan.name} plan is now active. Rewards accrue daily per the plan terms.`,
       { investmentId: result.insertedId.toString(), planId: plan.id, planName: plan.name, amount, status: 'active' }
     );
 
     // Send investment confirmation email
     try {
-      const dailyEarnings = amount * (plan.roiPerDay / 100);
+      const dailyEarnings = dailyProfitFor({
+        investmentAmount: amount,
+        roiRate: plan.roiPerDay,
+        roiType: plan.roiType,
+      });
       const totalProfit = dailyEarnings * plan.duration;
       const totalReturn = amount + totalProfit;
       
@@ -278,7 +245,7 @@ async function processDailyROI(investmentId: string, force = false) {
     }
 
     const daysPassed = investment.daysPassed || 0;
-    const dailyProfit = (investment.investmentAmount * investment.roiRate) / 100;
+    const dailyProfit = dailyProfitFor(investment);
     const profitHistoryEntry = {
       date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       rate: investment.roiRate,
@@ -303,13 +270,13 @@ async function processDailyROI(investmentId: string, force = false) {
       }
     );
 
-    // Update user's total profits and account balance
+    // Credit the user's XRP balance and total rewards
     await db.collection<User>('users').updateOne(
       { _id: investment.userId },
       {
         $inc: {
-          totalProfits: dailyProfit,
-          accountBalance: dailyProfit
+          totalXrpBalance: dailyProfit,
+          totalReward: dailyProfit
         },
         $set: { updatedAt: now }
       }
@@ -318,8 +285,8 @@ async function processDailyROI(investmentId: string, force = false) {
     await notifyUser(
       investment.userId,
       'roi',
-      'ROI Credited',
-      `Daily ROI of $${dailyProfit.toFixed(2)} from the ${investment.planName} plan at ${investment.roiRate}% has been credited to your balance.`,
+      'XRP Rewards Credited',
+      `Daily XRP rewards of ${dailyProfit.toFixed(6)} from the ${investment.planName} plan (${investment.roiRate}% APY) have been credited to your balance.`,
       { investmentId: investmentId, planName: investment.planName, amount: dailyProfit, rate: investment.roiRate, timestamp: now }
     );
 
@@ -331,12 +298,17 @@ async function processDailyROI(investmentId: string, force = false) {
     if (updatedInvestment && (updatedInvestment.daysPassed || 0) >= updatedInvestment.durationDays) {
       await db.collection<Investment>('investments').updateOne(
         { _id: new ObjectId(investmentId) },
-        { 
-          $set: { 
+        {
+          $set: {
             status: 'completed',
             updatedAt: now
           }
         }
+      );
+
+      await db.collection<User>('users').updateOne(
+        { _id: updatedInvestment.userId },
+        { $inc: { activePlans: -1 }, $set: { updatedAt: now } }
       );
     }
 

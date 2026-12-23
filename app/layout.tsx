@@ -18,28 +18,39 @@ const geistMono = Geist_Mono({
   weight: "variable",
 });
 
+
 export const metadata = {
-  title: "Secure Rise - Investment Broker Platform",
-  description: "You Investment Broker Platform",
+  title: "XRP Yield Update - XRP Market & Yield Insights",
+  description:
+    "Stay updated with XRP market movements, yield insights, price trends, and the latest XRP ecosystem developments.",
+
+  applicationName: "XRP Yield Update",
+
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Secure Rise",
+    title: "XRP Yield Update",
   },
+
   formatDetection: {
     telephone: false,
   },
+
   openGraph: {
     type: "website",
-    siteName: "Secure Rise",
-    title: "Secure Rise - Investment Platform",
-    description: "You Invest, We Trade - Professional investment platform",
+    siteName: "XRP Yield Update",
+    title: "XRP Yield Update - XRP Market & Yield Insights",
+    description:
+      "Your destination for XRP market updates, yield insights, price movements, and ecosystem developments.",
   },
+
   twitter: {
-    card: "summary",
-    title: "Secure Rise - Investment Platform",
-    description: "You Invest, We Trade - Professional investment platform",
+    card: "summary_large_image",
+    title: "XRP Yield Update - XRP Market & Yield Insights",
+    description:
+      "Follow XRP market trends, yield insights, price updates, and ecosystem developments.",
   },
+
   icons: {
     icon: [
       { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },

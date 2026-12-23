@@ -17,26 +17,17 @@ require('dotenv').config({ path: '.env.local' });
 const APPLY = process.argv.includes('--apply');
 
 // Collections holding per-user data + the fields referencing a user.
-// userId is ObjectId in most collections, hex string in chat/activity/bot ones.
+// userId is ObjectId in most collections, hex string in activity ones.
 const USER_SCOPED = [
   { name: 'deposits', fields: ['userId'] },
   { name: 'withdrawals', fields: ['userId'] },
-  { name: 'otherWithdrawals', fields: ['userId'] },
   { name: 'investments', fields: ['userId'] },
-  { name: 'giftcards', fields: ['userId'] },
-  { name: 'gifts', fields: ['senderId', 'receiverId'] },
   { name: 'kyc', fields: ['userId'] },
   { name: 'notifications', fields: ['userId'] },
   { name: 'predictions', fields: ['userId'] },
   { name: 'referrals', fields: ['userId', 'referredUserId'] },
-  { name: 'userachievements', fields: ['userId'] },
   { name: 'userxp', fields: ['userId'] },
-  { name: 'xpredemptions', fields: ['userId'] },
-  { name: 'chatConversations', fields: ['userId'] },
   { name: 'userActivity', fields: ['userId'] },
-  { name: 'bot_configs', fields: ['userId'] },
-  { name: 'bot_activity_logs', fields: ['userId'] },
-  { name: 'bot_transactions', fields: ['userId'] },
 ];
 
 const toHex = (v) => {

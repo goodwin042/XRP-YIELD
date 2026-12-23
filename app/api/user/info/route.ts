@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { getAuthUser } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 import { User } from '@/lib/models/User';
 
 export async function GET(request: NextRequest) {
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
     // Connect to database and fetch user
     const client = await clientPromise;
-    const db = client.db('secure-rise');
+    const db = client.db(getDatabaseName());
     const usersCollection = db.collection('users');
     
     const user = await usersCollection.findOne({ _id: new ObjectId(authUser.userId) }) as User;
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
         role: user.role,
         isActive: user.isActive,
         createdAt: user.createdAt,
-        accountBalance: user.accountBalance || 0
+        totalXrpBalance: user.totalXrpBalance || 0
       }
     });
 

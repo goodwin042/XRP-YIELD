@@ -64,8 +64,8 @@ export async function GET(request: NextRequest) {
       username: user.username,
       fullName: user.fullName,
       status: user.isActive ? 'Active' : 'Blocked',
-      balance: user.accountBalance.toString(),
-      profit: user.totalProfits.toString(),
+      balance: (user.totalXrpBalance || 0).toString(),
+      profit: (user.totalReward || 0).toString(),
       totalDeposit: user.totalDeposit,
       totalWithdrawal: user.totalWithdrawal,
       roles: user.role,
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
       profileImage: user.profileImage,
       phone: user.phone,
       country: user.country,
-      totalProfits: user.totalProfits,
+      totalProfits: user.totalReward || 0,
       welcomeBonus: user.welcomeBonus
     }));
 
@@ -138,8 +138,8 @@ export async function PUT(request: NextRequest) {
       { _id: new ObjectId(userId) },
       { 
         $set: {
-          accountBalance: accountBalance,
-          totalProfits: totalProfit,
+          totalXrpBalance: accountBalance,
+          totalReward: totalProfit,
           totalWithdrawal: totalWithdrawal,
           totalDeposit: totalDeposit,
           updatedAt: new Date()

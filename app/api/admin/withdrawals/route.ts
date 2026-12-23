@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
         { _id: withdrawal.userId },
         {
           $inc: { 
-            accountBalance: -withdrawal.amount,
+            totalXrpBalance: -withdrawal.amount,
             totalWithdrawal: withdrawal.amount
           },
           $set: { updatedAt: new Date() }
@@ -173,8 +173,8 @@ export async function POST(request: NextRequest) {
       'withdrawal',
       `Withdrawal ${newStatus.charAt(0).toUpperCase() + newStatus.slice(1)}`,
       newStatus === 'approved'
-        ? `Your withdrawal of $${withdrawal.amount.toFixed(2)} via ${withdrawal.crypto?.name || 'crypto'} has been approved. Funds are being transferred to your wallet.`
-        : `Your withdrawal of $${withdrawal.amount.toFixed(2)} via ${withdrawal.crypto?.name || 'crypto'} was rejected.${rejectionReason ? ` Reason: ${rejectionReason}` : ''}`,
+        ? `Your withdrawal of ${withdrawal.amount.toLocaleString()} XRP via ${withdrawal.crypto?.name || 'XRP'} has been approved. Funds are being transferred to your wallet.`
+        : `Your withdrawal of ${withdrawal.amount.toLocaleString()} XRP via ${withdrawal.crypto?.name || 'XRP'} was rejected.${rejectionReason ? ` Reason: ${rejectionReason}` : ''}`,
       { withdrawalId, amount: withdrawal.amount, crypto: withdrawal.crypto, status: newStatus, rejectionReason }
     );
 

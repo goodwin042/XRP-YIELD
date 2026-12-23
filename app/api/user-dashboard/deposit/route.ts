@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       new ObjectId(userId),
       'deposit',
       'Deposit Submitted',
-      `Your deposit of $${amount.toFixed(2)} via ${paymentMethod} has been submitted and is pending verification.`,
+      `Your deposit of ${amount.toLocaleString()} XRP via ${paymentMethod} has been submitted and is pending verification.`,
       { depositId: result.insertedId.toString(), amount, paymentMethod, status: 'pending', transactionId: depositData.transactionId }
     );
 

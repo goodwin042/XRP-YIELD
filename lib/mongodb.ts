@@ -38,8 +38,22 @@ const clientPromise = {
 
 export default clientPromise;
 
+// Database name is taken from the MONGODB_URI path (e.g. .../XRP_YIELD),
+// falling back to XRP_YIELD when the URI has no db segment.
+export const getDatabaseName = (): string => {
+  try {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) return 'XRP_YIELD';
+    const pathname = new URL(uri).pathname;
+    const name = pathname.replace(/^\//, '').split('/')[0];
+    return name || 'XRP_YIELD';
+  } catch {
+    return 'XRP_YIELD';
+  }
+};
+
 export const connectToDatabase = async () => {
   const client = await getClientPromise();
-  const db = client.db('secure-rise');
+  const db = client.db(getDatabaseName());
   return db;
 };

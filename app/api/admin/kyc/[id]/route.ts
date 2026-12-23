@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MongoClient, ObjectId } from 'mongodb';
-import clientPromise from '@/lib/mongodb';
+import clientPromise, { getDatabaseName } from '@/lib/mongodb';
 import { sendKYCStatusEmail } from '@/lib/email';
 
 export async function PUT(
@@ -20,7 +20,7 @@ export async function PUT(
     }
 
     const client = await clientPromise;
-    const db = client.db('secure-rise');
+    const db = client.db(getDatabaseName());
     const kycCollection = db.collection('kyc');
 
     // Update KYC status

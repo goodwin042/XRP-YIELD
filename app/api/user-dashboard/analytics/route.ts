@@ -32,8 +32,8 @@ export async function GET(request: NextRequest) {
       { _id: new ObjectId(userId) },
       { 
         projection: {
-          accountBalance: 1,
-          totalProfits: 1,
+          totalXrpBalance: 1,
+          totalReward: 1,
           totalDeposit: 1,
           totalWithdrawal: 1,
           username: 1,
@@ -310,7 +310,7 @@ export async function GET(request: NextRequest) {
         totalWithdrawals: totalWithdrawalsAmount,
         activePlans: activeInvestments,
         roiPercentage,
-        accountBalance: user.accountBalance || 0,
+        totalXrpBalance: user.totalXrpBalance || 0,
         welcomeBonus: user.welcomeBonus || 0
       },
       investmentBreakdown: breakdownArray,

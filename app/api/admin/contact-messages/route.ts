@@ -1,6 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authenticateAdmin } from '@/lib/admin-auth';
 import { ObjectId } from 'mongodb';
+import { authenticateAdmin } from '@/lib/admin-auth';
+
+interface ContactReplyDoc {
+  adminEmail: string;
+  message: string;
+  sentAt: Date;
+}
+
+interface ContactMessageDoc {
+  _id: ObjectId;
+  firstName: string;
+  lastName: string;
+  email: string;
+  contactReason: string;
+  message: string;
+  status?: string;
+  attachmentUrl?: string | null;
+  replies?: ContactReplyDoc[];
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,14 +32,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const contactMessagesCollection = auth.db.collection('contactMessages');
+    const contactMessagesCollection = auth.db.collection<ContactMessageDoc>('contactMessages');
 
     const messages = await contactMessagesCollection
       .find({})
       .sort({ createdAt: -1 })
       .toArray();
 
-    const formatted = messages.map((msg: any) => ({
+    const formatted = messages.map((msg) => ({
       id: msg._id.toString(),
       firstName: msg.firstName,
       lastName: msg.lastName,
@@ -27,7 +47,8 @@ export async function GET(request: NextRequest) {
       contactReason: msg.contactReason,
       message: msg.message,
       status: msg.status || 'new',
-      replies: (msg.replies || []).map((r: any) => ({
+      attachmentUrl: msg.attachmentUrl || null,
+      replies: (msg.replies || []).map((r) => ({
         adminEmail: r.adminEmail,
         message: r.message,
         sentAt: r.sentAt,
