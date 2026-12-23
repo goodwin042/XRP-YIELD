@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import {
-  Mail,
   MailOpen,
   Send,
   Loader2,
@@ -14,9 +13,16 @@ import {
   Clock,
 } from "lucide-react";
 import { toast } from "sonner";
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
+import {
+  CARD,
+  GREEN_TILE,
+  ACCENT,
+  DIVIDER,
+  PRIMARY_BTN,
+  SECONDARY_BTN,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 interface ContactReply {
   adminEmail: string;
@@ -53,7 +59,6 @@ const statusLabels: Record<ContactMessage["status"], string> = {
 };
 
 export default function AdminContactMessagesPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -177,21 +182,13 @@ export default function AdminContactMessagesPage() {
     });
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-25">
+    <>
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">
-              Contact Messages
-            </h1>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-              <Mail className="w-3 h-3 text-primary" />
-              Inbox from the Contact Us page
-            </p>
+            <h1 className={PAGE_TITLE}>Contact Messages</h1>
+            <div className="flex items-center gap-4 mt-2">
+              <p className={PAGE_SUBTITLE}>Inbox from the Contact Us page</p>
+              <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07]" />
+            </div>
           </div>
 
           {loading ? (
@@ -215,15 +212,15 @@ export default function AdminContactMessagesPage() {
                     <button
                       key={msg.id}
                       onClick={() => handleSelect(msg)}
-                      className={`w-full text-left bg-card border rounded-2xl p-4 transition-all cursor-pointer ${
+                      className={`${CARD} w-full text-left p-4 transition-all cursor-pointer ${
                         active
-                          ? "border-primary shadow-md"
-                          : "border-border hover:border-primary/40"
+                          ? "border-emerald-400/40"
+                          : "hover:border-emerald-400/30"
                       } ${msg.status === "new" ? "ring-1 ring-amber-500/30" : ""}`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-sm font-black truncate">
+                          <p className="text-sm font-bold truncate">
                             {msg.firstName} {msg.lastName}
                           </p>
                           <p className="text-xs text-muted-foreground truncate">
@@ -231,12 +228,12 @@ export default function AdminContactMessagesPage() {
                           </p>
                         </div>
                         <span
-                          className={`shrink-0 text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-full border ${statusStyles[msg.status]}`}
+                          className={`shrink-0 text-[10px] font-semibold px-2 py-1 rounded-full border ${statusStyles[msg.status]}`}
                         >
                           {statusLabels[msg.status]}
                         </span>
                       </div>
-                      <p className="text-xs font-bold text-primary/80 uppercase tracking-wider mt-2 truncate">
+                      <p className={`text-xs font-semibold mt-2 truncate ${ACCENT}`}>
                         {msg.contactReason}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
@@ -254,19 +251,21 @@ export default function AdminContactMessagesPage() {
               {/* ─── Detail / reply panel ─── */}
               <div className="flex-1 min-w-0">
                 {!selected ? (
-                  <div className="bg-card border border-border rounded-2xl p-12 text-center text-muted-foreground">
-                    <MailOpen className="h-12 w-12 mx-auto mb-4 opacity-40" />
-                    <p className="text-sm font-bold uppercase tracking-widest">
+                  <div className={`${CARD} p-12 text-center text-muted-foreground`}>
+                    <div className={`mx-auto mb-4 w-11 h-11 rounded-xl ${GREEN_TILE} flex items-center justify-center`}>
+                      <MailOpen className={`w-5 h-5 ${ACCENT}`} />
+                    </div>
+                    <p className="text-sm font-semibold">
                       Select a message to view
                     </p>
                   </div>
                 ) : (
-                  <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+                  <div className={`${CARD} overflow-hidden`}>
                     {/* Header */}
-                    <div className="p-6 md:p-8 border-b border-border">
+                    <div className={`p-6 md:p-8 border-b ${DIVIDER}`}>
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                          <h2 className="text-xl font-black uppercase tracking-tight">
+                          <h2 className="text-xl font-extrabold tracking-tight">
                             {selected.firstName} {selected.lastName}
                           </h2>
                           <p className="text-sm text-muted-foreground mt-1">
@@ -275,7 +274,7 @@ export default function AdminContactMessagesPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border ${statusStyles[selected.status]}`}
+                            className={`text-[10px] font-semibold px-3 py-1.5 rounded-full border ${statusStyles[selected.status]}`}
                           >
                             {statusLabels[selected.status]}
                           </span>
@@ -285,7 +284,7 @@ export default function AdminContactMessagesPage() {
                                 updateStatus(selected.id, "resolved")
                               }
                               disabled={updatingStatus}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-secondary text-foreground hover:bg-secondary/70 transition-colors cursor-pointer disabled:opacity-50"
+                              className={`${SECONDARY_BTN} px-4 py-1.5 text-[11px]`}
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               Resolve
@@ -296,7 +295,7 @@ export default function AdminContactMessagesPage() {
                                 updateStatus(selected.id, "new")
                               }
                               disabled={updatingStatus}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-secondary text-foreground hover:bg-secondary/70 transition-colors cursor-pointer disabled:opacity-50"
+                              className={`${SECONDARY_BTN} px-4 py-1.5 text-[11px]`}
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               Reopen
@@ -318,8 +317,8 @@ export default function AdminContactMessagesPage() {
                     </div>
 
                     {/* Original message */}
-                    <div className="p-6 md:p-8 border-b border-border">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-1.5">
+                    <div className={`p-6 md:p-8 border-b ${DIVIDER}`}>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-1.5">
                         <Tag className="w-3 h-3" />
                         Their message
                       </p>
@@ -345,8 +344,8 @@ export default function AdminContactMessagesPage() {
 
                     {/* Reply history */}
                     {selected.replies.length > 0 && (
-                      <div className="p-6 md:p-8 border-b border-border">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3">
+                      <div className={`p-6 md:p-8 border-b ${DIVIDER}`}>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
                           Replies sent ({selected.replies.length})
                         </p>
                         <div className="space-y-3">
@@ -355,7 +354,7 @@ export default function AdminContactMessagesPage() {
                               key={i}
                               className="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-4"
                             >
-                              <p className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-2">
+                              <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 ${ACCENT}`}>
                                 {reply.adminEmail} · {formatDate(reply.sentAt)}
                               </p>
                               <p className="text-sm leading-relaxed whitespace-pre-wrap">
@@ -369,7 +368,7 @@ export default function AdminContactMessagesPage() {
 
                     {/* Reply form */}
                     <div className="p-6 md:p-8">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
                         Send email reply to {selected.email}
                       </p>
                       <textarea
@@ -377,13 +376,13 @@ export default function AdminContactMessagesPage() {
                         onChange={(e) => setReplyText(e.target.value)}
                         rows={5}
                         placeholder="Type your reply..."
-                        className="w-full px-4 py-3 text-sm rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+                        className="w-full px-4 py-3 text-sm rounded-2xl border border-border bg-muted/30 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 resize-y"
                       />
                       <div className="flex justify-end mt-4">
                         <button
                           onClick={handleSendReply}
                           disabled={sending || !replyText.trim()}
-                          className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-black uppercase tracking-widest bg-gradient-to-r from-emerald-600 to-emerald-800 hover:from-emerald-500 hover:to-emerald-700 text-white shadow-lg shadow-emerald-950/30 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          className={`${PRIMARY_BTN} px-6 py-3 text-xs`}
                         >
                           {sending ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -399,10 +398,6 @@ export default function AdminContactMessagesPage() {
               </div>
             </div>
           )}
-        </main>
-
-        <AdminNav />
-      </div>
-    </div>
+    </>
   );
 }

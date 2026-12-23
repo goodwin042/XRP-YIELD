@@ -10,25 +10,14 @@ import {
   Filter,
   Trash2,
   Ban,
-  MoreVertical,
   Mail,
   Loader2,
   DollarSign,
-  ChevronDown,
   Eye,
   XCircle,
   Phone,
-  Globe,
-  CreditCard,
-  TrendingUp,
-  ArrowDownUp,
-  FileText,
-  Shield,
   Wallet,
   User,
-  MapPin,
-  Building,
-  Clock,
   AlertTriangle,
 } from "lucide-react";
 import { toast, Toaster } from "sonner";
@@ -39,10 +28,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
 import UserManagementSkeleton from "@/components/LoadingSkeleton/UserManagementSkeleton";
+import {
+  CARD,
+  GREEN_TILE,
+  ACCENT,
+  DIVIDER,
+  INPUT,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 // Types
 interface User {
@@ -179,7 +174,6 @@ export default function AdminUsersPage() {
   // Default profile image constant
   const defaultProfileImage = "https://github.com/shadcn.png";
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -194,8 +188,8 @@ export default function AdminUsersPage() {
       label: "Total Users",
       value: "0",
       icon: Users,
-      color: "text-primary",
-      bg: "bg-primary/10",
+      color: "text-emerald-600 dark:text-emerald-300",
+      bg: "bg-emerald-500/10",
     },
     {
       label: "Active Users",
@@ -246,8 +240,8 @@ export default function AdminUsersPage() {
             label: "Total Users",
             value: fetchedUsers.length.toString(),
             icon: Users,
-            color: "text-primary",
-            bg: "bg-primary/10",
+            color: "text-emerald-600 dark:text-emerald-300",
+            bg: "bg-emerald-500/10",
           },
           {
             label: "Active Users",
@@ -430,11 +424,10 @@ export default function AdminUsersPage() {
   // Format currency
   const formatCurrency = (amount: string | number) => {
     const num = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
+    return `${new Intl.NumberFormat("en-US", {
       minimumFractionDigits: 2,
-    }).format(num);
+      maximumFractionDigits: 2,
+    }).format(num)} XRP`;
   };
 
   // Format date
@@ -447,72 +440,35 @@ export default function AdminUsersPage() {
   };
 
   if (loading && users.length === 0) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-background">
-        <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader
-            sidebarOpen={sidebarOpen}
-            setSidebarOpen={setSidebarOpen}
-          />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
-            <UserManagementSkeleton />
-          </main>
-          <AdminNav />
-        </div>
-      </div>
-    );
+    return <UserManagementSkeleton />;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
-        />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
+    <>
           {/* Header */}
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">
-                User Management
-              </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-                <Users className="w-3 h-3 text-primary" />
-                Community Control
-              </p>
+            <div className="flex-1">
+              <h1 className={PAGE_TITLE}>User Management</h1>
+              <div className="flex items-center gap-4 mt-2">
+                <p className={PAGE_SUBTITLE}>Community control</p>
+                <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07]" />
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="relative flex-1 md:flex-none">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
 
                 <input
                   type="text"
-                  placeholder="Search by /email/username"
+                  placeholder="Search by name/email/username"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="
-      bg-card
-      border border-border
-      rounded-xl
-      py-3 pl-10 pr-4
-      text-sm
-      text-foreground
-      placeholder:text-gray-400
-      dark:placeholder:text-gray-300
-      focus:ring-2 focus:ring-primary/50
-      w-full md:w-64
-      shadow-sm
-    "
+                  className={`${INPUT} py-2 pl-10 pr-4 w-full md:w-64`}
                 />
               </div>
-              <button className="p-3 bg-card border border-border rounded-xl text-primary shadow-sm">
-                <Filter className="w-5 h-5" />
+              <button className="p-2.5 bg-muted/30 border border-border rounded-full text-muted-foreground hover:border-emerald-400/40 transition-all">
+                <Filter className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -522,17 +478,17 @@ export default function AdminUsersPage() {
             {stats.map((stat, i) => (
               <div
                 key={i}
-                className="bg-card p-4 md:p-5 md:py-4 rounded-2xl border border-border shadow-sm"
+                className={`${CARD} px-5 py-3 hover:border-emerald-400/40 transition-colors group`}
               >
                 <div
-                  className={`w-10 h-10 rounded-xl ${stat.bg} flex items-center justify-center mb-3`}
+                  className={`inline-flex w-fit p-2 rounded-xl ${GREEN_TILE} transition-colors group-hover:border-emerald-400/50`}
                 >
-                  <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                  <stat.icon className={`w-5 h-5 ${ACCENT}`} />
                 </div>
-                <p className="text-lg md:text-xl font-bold text-foreground">
+                <p className="text-xl font-extrabold tracking-tight text-foreground mt-1">
                   {stat.value}
                 </p>
-                <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-wider">
+                <p className="text-xs font-medium text-muted-foreground">
                   {stat.label}
                 </p>
               </div>
@@ -540,7 +496,7 @@ export default function AdminUsersPage() {
           </div>
 
           {/* User Table */}
-          <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div className={`${CARD} overflow-hidden`}>
             {filteredUsers.length === 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
@@ -550,10 +506,10 @@ export default function AdminUsersPage() {
                         <div className="flex items-center justify-center py-20">
                           <div className="text-center">
                             <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                            <p className="text-sm font-black uppercase tracking-tighter mb-2">
+                            <p className="text-sm font-bold text-foreground mb-1">
                               {searchTerm ? "No users found" : "No users found"}
                             </p>
-                            <p className="text-[10px] text-muted-foreground uppercase mb-6">
+                            <p className="text-xs text-muted-foreground">
                               {searchTerm
                                 ? "Try adjusting your search terms"
                                 : "When users register, they will appear here"}
@@ -568,18 +524,18 @@ export default function AdminUsersPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-muted text-muted-foreground text-[10px] uppercase tracking-widest font-bold">
-                    <tr>
-                      <th className="px-6 py-4">User</th>
-                      <th className="px-6 py-4 hidden md:table-cell">Joined</th>
-                      <th className="px-6 py-4">Status</th>
-                      <th className="px-6 py-4 hidden sm:table-cell">
+                  <thead>
+                    <tr className={`border-b ${DIVIDER}`}>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">User</th>
+                      <th className="px-6 py-4 hidden md:table-cell text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Joined</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="px-6 py-4 hidden sm:table-cell text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         Account Balance
                       </th>
-                      <th className="px-6 py-4 text-right">Actions</th>
+                      <th className="px-6 py-4 text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border text-sm">
+                  <tbody className={`divide-y ${DIVIDER} text-sm`}>
                     {filteredUsers.map((user) => (
                       <tr
                         key={user.id}
@@ -601,7 +557,7 @@ export default function AdminUsersPage() {
                               }}
                             />
                             <div
-                              className={`w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hidden`}
+                              className={`w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-300 font-bold text-xs hidden`}
                             >
                               {user.name.charAt(0)}
                             </div>
@@ -694,11 +650,6 @@ export default function AdminUsersPage() {
               </div>
             )}
           </div>
-        </main>
-
-        <AdminNav />
-      </div>
-
       {/* User Details Modal */}
       {selectedUser && (
   <div className="fixed inset-0 z-100 flex items-center justify-center bg-background/10 backdrop-blur-sm px-4">
@@ -1042,7 +993,7 @@ export default function AdminUsersPage() {
             </div>
 
             {/* Title */}
-            <h2 className="text-xl font-black text-center uppercase tracking-tight mb-2">
+            <h2 className="text-xl font-bold text-center uppercase tracking-tight mb-2">
               {confirmModal.action === 'delete' ? 'Delete User' : confirmModal.action === 'suspend' ? 'Suspend User' : 'Activate User'}
             </h2>
 
@@ -1077,14 +1028,14 @@ export default function AdminUsersPage() {
               <button
                 onClick={closeConfirmModal}
                 disabled={updatingUserId === confirmModal.userId}
-                className="flex-1 px-4 py-3 cursor-pointer bg-muted text-foreground rounded-lg text-xs font-black uppercase tracking-wider hover:bg-muted/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-3 cursor-pointer bg-muted text-foreground rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-muted/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmAction}
                 disabled={updatingUserId === confirmModal.userId}
-                className={`flex-1 px-4 py-3 cursor-pointer rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
+                className={`flex-1 px-4 py-3 cursor-pointer rounded-lg text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
                   confirmModal.action === 'delete'
                     ? 'bg-red-500 text-white hover:bg-red-600'
                     : confirmModal.action === 'suspend'
@@ -1114,6 +1065,6 @@ export default function AdminUsersPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

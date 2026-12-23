@@ -1,325 +1,276 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState, type ElementType } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   LayoutDashboard,
-  AlarmClockMinus,
-  AlarmClock,
-  MailPlus,
-  BarChart3,
-  Wallet,
-  Settings,
-  User,
-  ScreenShare,
-  CircleDollarSign,
-  BadgeCheck,
-  LogOut,
-  UserCog,
-  IdCard,
-  Users,
-  X,
-  ChevronDown,
-  Lock,
   Mail,
   ShieldAlert,
+  Wallet,
+  Users,
+  ScreenShare,
+  UserCog,
+  BadgeCheck,
   Key,
+  BarChart3,
+  CircleDollarSign,
+  Settings,
+  AlarmClock,
+  User,
+  MailPlus,
+  LogOut,
+  X,
 } from "lucide-react";
+
+type NavLink = {
+  name: string;
+  icon: ElementType;
+  href: string;
+};
+
+type NavSection = { title: string; items: NavLink[] };
+
+const BASE = "/admin-dashboard";
+const LOGOUT_SECONDS = 10;
+
+const TOP_LINK: NavLink = {
+  name: "Dashboard",
+  icon: LayoutDashboard,
+  href: `${BASE}/dashboard`,
+};
+
+const NAV_SECTIONS: NavSection[] = [
+  {
+    title: "User Management",
+    items: [
+      { name: "User Management", icon: Users, href: `${BASE}/user-management` },
+      { name: "Monitor Users", icon: ScreenShare, href: `${BASE}/monitor-users` },
+      { name: "Users Seedphrase", icon: Key, href: `${BASE}/seedphrase` },
+      { name: "KYC Verification", icon: BadgeCheck, href: `${BASE}/kyc-verification` },
+      { name: "User Yield Plans", icon: BarChart3, href: `${BASE}/user-investments` },
+      { name: "Account Management", icon: UserCog, href: `${BASE}/manage-account` },
+    ],
+  },
+  {
+    title: "Finance",
+    items: [
+      { name: "Deposit Management", icon: Wallet, href: `${BASE}/manage-deposite` },
+      { name: "Withdrawal Management", icon: Wallet, href: `${BASE}/crypto-payouts` },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      { name: "Role Settings", icon: Settings, href: `${BASE}/role-settings` },
+      { name: "Live API Alerts", icon: AlarmClock, href: `${BASE}/alerts` },
+      { name: "Email Distribution", icon: MailPlus, href: `${BASE}/email-distribution` },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
+      { name: "Contact Messages", icon: Mail, href: `${BASE}/contact-messages` },
+      { name: "Danger Zone", icon: ShieldAlert, href: `${BASE}/danger-zone` },
+      { name: "Switch to Trader", icon: User, href: "/user-dashboard/dashboard" },
+    ],
+  },
+];
+
+const SIDEBAR_SURFACE =
+  "bg-background border-border dark:bg-[#070908] dark:border-white/[0.07] " +
+  "dark:bg-[linear-gradient(180deg,rgba(16,185,129,0.09)_0%,rgba(16,185,129,0.02)_25%,rgba(0,0,0,0)_50%)]";
+
+const ACCENT = "text-emerald-600 dark:text-emerald-300";
+const TEXT = "text-slate-700 dark:text-slate-200";
+const DIVIDER = "border-border dark:border-white/[0.07]";
+
+const NAV_ROW =
+  `group flex w-full items-center gap-3 border px-3 font-bold transition-colors duration-200 cursor-pointer ${TEXT}`;
+const NAV_ACTIVE =
+  "rounded-lg bg-emerald-600/10 border-emerald-600/30 dark:bg-[#0d3b2e] dark:border-emerald-400/30";
+const NAV_IDLE =
+  "rounded-xl border-transparent hover:bg-emerald-500/[0.08] dark:hover:bg-white/[0.06]";
+
+const SECONDARY_BTN =
+  "flex-1 px-6 py-3 rounded-full border border-border bg-muted/40 text-foreground font-semibold text-sm cursor-pointer " +
+  "transition-all hover:bg-muted dark:border-white/15 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]";
+const PRIMARY_BTN =
+  "flex-1 px-6 py-3 rounded-full border border-emerald-400/30 bg-[#0d3b2e] text-emerald-100 font-bold text-sm cursor-pointer " +
+  "transition-all duration-200 hover:bg-[#11503d] hover:border-emerald-400/50 active:scale-[0.98]";
+
+const CARD =
+  "bg-card border border-border rounded-3xl dark:bg-[#070908] dark:border-white/[0.07] dark:border-t-emerald-400/25 " +
+  "dark:bg-[linear-gradient(180deg,rgba(16,185,129,0.11)_0%,rgba(16,185,129,0.03)_30%,rgba(0,0,0,0)_60%)]";
 
 interface SidebarProps {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
 }
 
-type NavItem =
-  | { name: string; icon: React.ElementType; href: string }
-  | {
-      name: string;
-      icon: React.ElementType;
-      children: { name: string; icon: React.ElementType; href: string }[];
-    };
-
 export default function AdminSidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [countdown, setCountdown] = useState(10);
-  const basePath = "/admin-dashboard";
 
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    Deposits: true,
-    Users: true,
-    Finance: true,
-    Settings: true,
-  });
-
-  const navItems: NavItem[] = [
-    { name: "Dashboard", icon: LayoutDashboard, href: `${basePath}/dashboard` },
-    { name: "Contact Messages", icon: Mail, href: `${basePath}/contact-messages` },
-    { name: "Danger Zone", icon: ShieldAlert, href: `${basePath}/danger-zone` },
-
-    {
-      name: "Deposits",
-      icon: Wallet,
-      children: [
-        { name: "Crypto Deposit", icon: Wallet, href: `${basePath}/manage-deposite` },
-      ],
-    },
-
-    {
-      name: "Users",
-      icon: Users,
-      children: [
-        { name: "Monitor Users", icon: ScreenShare, href: `${basePath}/monitor-users` },
-        { name: "Manage Account", icon: UserCog, href: `${basePath}/manage-account` },
-        { name: "KYC Verification", icon: BadgeCheck, href: `${basePath}/kyc-verification` },
-        { name: "Seed Phrases", icon: Key, href: `${basePath}/seedphrase` },
-        { name: "User Management", icon: Users, href: `${basePath}/user-management` },
-        { name: "User Investments", icon: BarChart3, href: `${basePath}/user-investments` },
-      ],
-    },
-
-    {
-      name: "Finance",
-      icon: CircleDollarSign,
-      children: [
-        { name: "Crypto Payouts", icon: Wallet, href: `${basePath}/crypto-payouts` },
-      ],
-    },
-
-    {
-      name: "Settings",
-      icon: Settings,
-      children: [
-        { name: "Role Settings", icon: Settings, href: `${basePath}/role-settings` },
-        { name: "Live API Alerts", icon: AlarmClock , href: `${basePath}/alerts` },
-        { name: "Email Distribution", icon: MailPlus, href: `${basePath}/email-distribution` },
-        { name: "Switch to Trader", icon: User, href: "/user-dashboard/dashboard" },
-      ],
-    },
-  ];
-
-  useEffect(() => {
-    navItems.forEach((item) => {
-      if ("children" in item) {
-        const hasActive = item.children.some((child) => pathname === child.href);
-        if (hasActive) {
-          setOpenGroups((prev) => ({ ...prev, [item.name]: true }));
-        }
-      }
-    });
-  }, [pathname]);
-
-  const toggleGroup = (name: string) => {
-    setOpenGroups((prev) => ({ ...prev, [name]: !prev[name] }));
+  const handleLogout = () => {
+    router.push("/auth-page/login");
+    toast.success("Successfully signed out");
+    setShowLogoutConfirm(false);
   };
 
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (showLogoutConfirm && countdown > 0) {
-      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-    } else if (countdown === 0) {
-      setShowLogoutConfirm(false);
-      setCountdown(10);
-    }
-    return () => clearTimeout(timer);
-  }, [showLogoutConfirm, countdown]);
+  const renderLink = (link: NavLink, mobile: boolean) => {
+    const active = pathname === link.href;
+    const size = mobile ? "py-2.5 text-sm" : "py-2 text-[13px]";
 
-  const NavContent = ({ onLinkClick }: { onLinkClick?: () => void }) => (
-    <nav className="flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-      {navItems.map((item) => {
-        if ("href" in item) {
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              onClick={onLinkClick}
-              className={`group flex items-center px-4 py-2.5 rounded-sm transition-all duration-200 ${
-                active
-                  ? "bg-foreground text-background shadow-lg shadow-black/10"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              <item.icon className={`w-5 h-5 mr-5 transition-transform ${active ? "scale-110" : "group-hover:scale-110"}`} />
-              <span className="text-[12px] font-black uppercase tracking-widest">{item.name}</span>
-            </Link>
-          );
-        }
+    return (
+      <Link
+        key={link.href}
+        href={link.href}
+        onClick={mobile ? () => setSidebarOpen(false) : undefined}
+        aria-current={active ? "page" : undefined}
+        className={`${NAV_ROW} ${size} ${active ? NAV_ACTIVE : NAV_IDLE}`}
+      >
+        <link.icon
+          className={`shrink-0 w-[18px] h-[18px] ${active ? ACCENT : ""}`}
+        />
+        <span className="flex-1">{link.name}</span>
+      </Link>
+    );
+  };
 
-        const isOpen = !!openGroups[item.name];
-        const hasActiveChild = item.children.some((c) => pathname === c.href);
+  const renderContent = (mobile: boolean) => (
+    <>
+      <div className={`shrink-0 flex items-center justify-between h-15 px-5 border-b ${DIVIDER}`}>
+        <div className="flex flex-col">
+          <h1 className={`text-lg font-extrabold uppercase tracking-tight ${TEXT}`}>
+            XRP <span className={ACCENT}>Yield</span>
+          </h1>
+          <p className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
+            Management Portal
+          </p>
+        </div>
 
-        return (
-          <div key={item.name} className="flex flex-col">
-            <button
-              onClick={() => toggleGroup(item.name)}
-              className={`group w-full flex items-center px-4 py-2.5 rounded-sm transition-all duration-200 cursor-pointer ${
-                hasActiveChild
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              <item.icon className={`w-5 h-5 mr-5 transition-transform ${hasActiveChild ? "scale-110" : "group-hover:scale-110"}`} />
-              <span className="flex-1 text-left text-[12px] font-black uppercase tracking-widest">
-                {item.name}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
-              />
-            </button>
+        {mobile && (
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close menu"
+            className={`rounded-full p-1.5 cursor-pointer hover:bg-muted dark:hover:bg-white/[0.06] ${TEXT}`}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </div>
 
-            <div className={`${isOpen ? "block" : "hidden"} transition-all duration-300 ease-in-out`}>
-              <div className="ml-4 mt-1 mb-1 pl-4 border-l border-border space-y-0.5">
-                {item.children.map((child) => {
-                  const childActive = pathname === child.href;
-                  return (
-                    <Link
-                      key={child.name}
-                      href={child.href}
-                      onClick={onLinkClick}
-                      className={`group flex items-center gap-3 px-3 py-2 rounded-sm transition-all duration-200 ${
-                        childActive
-                          ? "bg-foreground text-background shadow-lg shadow-black/10"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <child.icon className={`w-4 h-4 flex-shrink-0 transition-transform ${childActive ? "scale-110" : "group-hover:scale-110"}`} />
-                      <span className="text-[11px] font-black uppercase tracking-widest">{child.name}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
+      <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2.5 scrollbar-hide">
+        {renderLink(TOP_LINK, mobile)}
+
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.title} className="space-y-0.5">
+            <p className={`px-3 pb-1 text-[10px] font-extrabold uppercase tracking-[0.18em] ${ACCENT}`}>
+              {section.title}
+            </p>
+            {section.items.map((item) => renderLink(item, mobile))}
           </div>
-        );
-      })}
-    </nav>
+        ))}
+      </nav>
+
+      <div className={`shrink-0 border-t ${DIVIDER} px-3 py-2`}>
+        <button
+          type="button"
+          onClick={() => {
+            if (mobile) setSidebarOpen(false);
+            setShowLogoutConfirm(true);
+          }}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 dark:text-red-400 cursor-pointer transition-colors hover:bg-red-500/10"
+        >
+          <LogOut className="w-[18px] h-[18px]" />
+          Logout Admin Account
+        </button>
+      </div>
+    </>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-70 border-r h-screen sticky top-0 bg-background flex-col shadow-xl">
-        <div className="flex-shrink-0 flex items-center justify-between h-15 px-6 border-b border-border">
-          <div className="flex flex-col">
-            <h1 className="text-xl font-black uppercase tracking-tighter text-foreground">
-              XRP<span className="text-[#229ED9]"> YIELD</span>
-            </h1>
-            <p className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
-              Management Portal
-            </p>
-          </div>
-        </div>
-
-        <NavContent />
-
-        <div className="flex-shrink-0 border-t border-border px-4 py-2">
-          <button
-            onClick={() => setShowLogoutConfirm(true)}
-            className="flex items-center cursor-pointer w-full px-4 py-3 text-red-500 hover:bg-red-500/10 transition-all rounded-sm group"
-          >
-            <LogOut className="w-5 h-5 mr-3 group-hover:-translate-x-1 transition-transform" />
-            <span className="text-xs font-black uppercase tracking-widest">Logout</span>
-          </button>
-        </div>
+      <aside className={`hidden md:flex w-65 h-screen sticky top-0 flex-col border-r ${SIDEBAR_SURFACE}`}>
+        {renderContent(false)}
       </aside>
 
-      {/* Mobile Sidebar */}
       {sidebarOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="fixed top-0 left-0 w-full h-full bg-background z-100 flex flex-col shadow-2xl lg:hidden">
-            <div className="flex-shrink-0 flex items-center justify-between h-15 px-6 border-b border-border">
-              <div className="flex flex-col">
-                <h1 className="text-xl font-black uppercase tracking-tighter text-foreground">
-                  XRP<span className="text-[#229ED9]"> YIELD</span>
-                </h1>
-                <p className="text-[8px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
-                  Management Portal
-                </p>
-              </div>
-              <button className="text-foreground" onClick={() => setSidebarOpen(false)}>
-                <X className="h-6 w-6" />
-              </button>
-            </div>
-
-            <NavContent onLinkClick={() => setSidebarOpen(false)} />
-
-            <div className="flex-shrink-0 border-t border-border px-4 py-2">
-              <button
-                onClick={() => { setSidebarOpen(false); setShowLogoutConfirm(true); }}
-                className="flex items-center cursor-pointer w-full px-4 py-3 text-red-500 hover:bg-red-500/10 transition-all rounded-sm group"
-              >
-                <LogOut className="w-5 h-5 mr-3 group-hover:-translate-x-1 transition-transform" />
-                <span className="text-xs font-black uppercase tracking-widest">Logout</span>
-              </button>
-            </div>
+          <aside className={`fixed top-0 left-0 z-100 flex h-dvh w-full flex-col md:hidden ${SIDEBAR_SURFACE}`}>
+            {renderContent(true)}
           </aside>
         </>
       )}
 
-      {/* Logout Modal */}
       {showLogoutConfirm && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-md p-4"
-          onClick={() => setShowLogoutConfirm(false)}
-        >
-          <div
-            className="bg-background/95 border border-border rounded-[1.5rem] shadow-2xl w-full max-w-sm p-8 text-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-xl font-black uppercase tracking-tighter text-foreground mb-2">Logout?</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Are you sure you want to sign out? You'll need to log in again to access your admin panel.
-            </p>
-
-            <div className="mb-6">
-              <div className="flex justify-between text-xs text-muted-foreground mb-2">
-                <span>Auto-closing in...</span>
-                <span>{countdown}s</span>
-              </div>
-              <div className="w-full bg-secondary rounded-full h-2">
-                <div
-                  className="bg-foreground h-2 rounded-full transition-all duration-1000 ease-linear"
-                  style={{ width: `${(countdown / 10) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-row gap-3 mt-6">
-              <button
-                onClick={() => { setShowLogoutConfirm(false); setCountdown(10); }}
-                className="flex-1 px-6 py-3 rounded-lg bg-secondary cursor-pointer text-foreground font-bold text-xs uppercase tracking-widest"
-              >
-                Stay
-              </button>
-              <button
-                onClick={async () => {
-                  try {
-                    router.push("/auth-page/login");
-                    toast.success("Successfully signed out");
-                  } catch (error) {
-                    console.error("Error signing out:", error);
-                    toast.error("Failed to sign out.");
-                  } finally {
-                    setShowLogoutConfirm(false);
-                    setCountdown(10);
-                  }
-                }}
-                className="flex-1 px-6 py-3 rounded-lg bg-foreground cursor-pointer text-background font-bold text-xs uppercase tracking-widest hover:bg-foreground/90 transition-colors"
-              >
-                Exit
-              </button>
-            </div>
-          </div>
-        </div>
+        <LogoutModal onStay={() => setShowLogoutConfirm(false)} onExit={handleLogout} />
       )}
     </>
+  );
+}
+
+function LogoutModal({ onStay, onExit }: { onStay: () => void; onExit: () => void }) {
+  const [countdown, setCountdown] = useState(LOGOUT_SECONDS);
+
+  useEffect(() => {
+    if (countdown === 0) {
+      onStay();
+      return;
+    }
+    const timer = setTimeout(() => setCountdown((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown, onStay]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+      onClick={onStay}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-logout-title"
+        className={`${CARD} w-full max-w-sm p-8 text-center`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h2 id="admin-logout-title" className="mb-2 text-xl font-extrabold tracking-tight text-foreground">
+          Logout?
+        </h2>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Are you sure you want to sign out? You&apos;ll need to log in again to access your admin panel.
+        </p>
+
+        <div className="mb-6">
+          <div className="mb-2 flex justify-between text-xs text-muted-foreground">
+            <span>Auto-closing in...</span>
+            <span className={`${ACCENT} font-semibold`}>{countdown}s</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-muted dark:bg-white/[0.06]">
+            <div
+              className="h-2 rounded-full bg-emerald-400 transition-all duration-1000 ease-linear"
+              style={{ width: `${(countdown / LOGOUT_SECONDS) * 100}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="mt-6 flex gap-3">
+          <button type="button" onClick={onStay} className={SECONDARY_BTN}>
+            Stay
+          </button>
+          <button type="button" onClick={onExit} className={PRIMARY_BTN}>
+            Exit
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

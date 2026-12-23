@@ -2,27 +2,30 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  X,
   Trash2,
   Clock,
   Search,
   History,
   TrendingUp,
   CheckCircle2,
-  XCircle,
   Loader2,
   Copy,
   Layers,
   DollarSign,
-  Calendar,
   Percent,
   AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
 import InvestmentPayoutsSkeleton from "@/components/LoadingSkeleton/InvestmentPayoutsSkeleton";
+import {
+  CARD,
+  GREEN_TILE,
+  ACCENT,
+  DIVIDER,
+  INPUT,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 type InvestmentStatus = "active" | "completed" | "cancelled";
 
@@ -58,10 +61,16 @@ interface Investment {
   updatedAt: string;
 }
 
+const SELECT_CLASSES =
+  `${INPUT} h-10 w-full sm:w-auto min-w-[150px] px-3.5 py-2 text-sm font-medium ` +
+  "bg-white text-neutral-900 border-border " +
+  "dark:bg-[#0b0d0c] dark:text-neutral-100 dark:border-white/15 " +
+  "[&>option]:bg-white [&>option]:text-neutral-900 " +
+  "dark:[&>option]:bg-[#0b0d0c] dark:[&>option]:text-neutral-100 cursor-pointer";
+
 export default function AdminInvestmentsPage() {
   const defaultProfileImage = "https://github.com/shadcn.png";
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -121,33 +130,57 @@ export default function AdminInvestmentsPage() {
 
     try {
       setIsDeleting(true);
-      const response = await fetch('/api/admin/investments', {
-        method: 'DELETE',
+      const response = await fetch("/api/admin/investments", {
+        method: "DELETE",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ investmentId: deleteInvestment._id }),
       });
 
       if (response.ok) {
-        toast.success('Investment deleted successfully');
+        toast.success("Investment deleted successfully");
         setDeleteInvestment(null);
         fetchInvestments();
       } else {
-        toast.error('Failed to delete investment');
+        toast.error("Failed to delete investment");
       }
     } catch (error) {
-      toast.error('Failed to delete investment');
+      toast.error("Failed to delete investment");
     } finally {
       setIsDeleting(false);
     }
   };
 
   const statsData = [
-    { label: "Total Investments", value: stats.total.toString(), icon: History, color: "text-primary", bg: "bg-primary/10" },
-    { label: "Active", value: stats.active.toString(), icon: Clock, color: "text-orange-500", bg: "bg-orange-500/10" },
-    { label: "Completed", value: stats.completed.toString(), icon: CheckCircle2, color: "text-teal-500", bg: "bg-teal-500/10" },
-    { label: "Total Payout", value: `$${stats.totalProfitPaid.toLocaleString()}`, icon: DollarSign, color: "text-green-500", bg: "bg-green-500/10" },
+    {
+      label: "Total Investments",
+      value: stats.total.toString(),
+      icon: History,
+      color: "text-emerald-600 dark:text-emerald-300",
+      bg: "bg-emerald-500/10",
+    },
+    {
+      label: "Active",
+      value: stats.active.toString(),
+      icon: Clock,
+      color: "text-orange-500",
+      bg: "bg-orange-500/10",
+    },
+    {
+      label: "Completed",
+      value: stats.completed.toString(),
+      icon: CheckCircle2,
+      color: "text-teal-500",
+      bg: "bg-teal-500/10",
+    },
+    {
+      label: "Total Payout",
+      value: `${stats.totalProfitPaid.toLocaleString()} XRP`,
+      icon: DollarSign,
+      color: "text-green-500",
+      bg: "bg-green-500/10",
+    },
   ];
 
   const plans = Array.from(new Set(investments.map((i) => i.planName))).filter(Boolean);
@@ -163,7 +196,7 @@ export default function AdminInvestmentsPage() {
     return matchesSearch && matchesPlan;
   });
 
-  const formatAmount = (amount: number) => `$${amount.toLocaleString()}`;
+  const formatAmount = (amount: number) => `${amount.toLocaleString()} XRP`;
   const formatDate = (dateString: string) => {
     if (!dateString) return "—";
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -184,263 +217,290 @@ export default function AdminInvestmentsPage() {
   };
 
   if (loading && investments.length === 0) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-background">
-        <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
-            <InvestmentPayoutsSkeleton />
-          </main>
-          <AdminNav />
-        </div>
-      </div>
-    );
+    return <InvestmentPayoutsSkeleton />;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+    <div className="min-w-0 w-full space-y-6 pb-8">
+      {/* Header */}
+      <div>
+        <h1 className={PAGE_TITLE}>Investments</h1>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <p className={`${PAGE_SUBTITLE} min-w-0 break-words`}>
+            Investment tracking &amp; overview
+          </p>
+          <div className="hidden h-[1px] flex-1 bg-border dark:bg-white/[0.07] sm:block" />
+        </div>
+      </div>
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
-          <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">
-                Investments
-              </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-                <TrendingUp className="w-3 h-3 text-primary" />
-                Investment Tracking &amp; Overview
-              </p>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {statsData.map((stat, i) => (
+          <div
+            key={i}
+            className={`${CARD} group px-5 py-4 transition-colors hover:border-emerald-400/40`}
+          >
+            <div
+              className={`inline-flex w-fit rounded-xl p-2 ${GREEN_TILE} transition-colors group-hover:border-emerald-400/50`}
+            >
+              <stat.icon className={`h-5 w-5 ${ACCENT}`} />
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search investor or plan..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-card border border-border rounded-xl py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary/50 w-full md:w-64"
-                />
-              </div>
-              <select
-                value={planFilter}
-                onChange={(e) => setPlanFilter(e.target.value)}
-                className="bg-card border border-border rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-primary/50"
-              >
-                <option value="all">All Plans</option>
-                {plans.map((plan) => (
-                  <option key={plan} value={plan}>
-                    {plan}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-card border border-border rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-primary/50"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-            </div>
+            <p className="mt-2 text-xl font-extrabold tracking-tight text-foreground">
+              {stat.value}
+            </p>
+            <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
           </div>
+        ))}
+      </div>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {statsData.map((stat, i) => (
-              <div key={i} className="bg-card px-5 py-3 rounded-2xl border border-border shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                  <div className={`p-2 rounded-xl ${stat.bg}`}>
-                    <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                  </div>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Live</span>
-                </div>
-                <p className="text-xl font-bold text-foreground">{stat.value}</p>
-                <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-wider">{stat.label}</p>
-              </div>
+      {/* Filters */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-sm">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search investor or plan..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={`${INPUT} h-10 w-full py-2 pl-10 pr-4 text-sm`}
+          />
+        </div>
+
+        {/* 2 Dropdowns flexed together on big screens */}
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto lg:flex-nowrap">
+          <select
+            value={planFilter}
+            onChange={(e) => setPlanFilter(e.target.value)}
+            aria-label="Filter by plan"
+            className={SELECT_CLASSES}
+          >
+            <option value="all">All Plans</option>
+            {plans.map((plan) => (
+              <option key={plan} value={plan}>
+                {plan}
+              </option>
             ))}
-          </div>
+          </select>
 
-          {/* Total invested banner */}
-          <div className="bg-card border border-border rounded-2xl px-6 py-4 mb-8 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-primary/10">
-                <Layers className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-                  Total Capital Invested
-                </p>
-                <p className="text-lg font-black text-foreground">{formatAmount(stats.totalInvested)}</p>
-              </div>
-            </div>
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              Across {stats.total} investment{stats.total === 1 ? "" : "s"}
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter by status"
+            className={SELECT_CLASSES}
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Total invested banner */}
+      <div
+        className={`${CARD} flex flex-wrap items-center justify-between gap-4 px-6 py-4`}
+      >
+        <div className="flex items-center gap-3">
+          <div className={`rounded-xl p-2 ${GREEN_TILE}`}>
+            <Layers className={`h-5 w-5 ${ACCENT}`} />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground">
+              Total Capital Invested
+            </p>
+            <p className="text-lg font-extrabold tracking-tight text-foreground">
+              {formatAmount(stats.totalInvested)}
             </p>
           </div>
+        </div>
+        <p className="text-xs font-medium text-muted-foreground">
+          Across {stats.total} investment{stats.total === 1 ? "" : "s"}
+        </p>
+      </div>
 
-          {/* Investments Table */}
-          <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead className="bg-muted text-muted-foreground text-[10px] uppercase tracking-widest font-bold">
-                  <tr>
-                    <th className="px-6 py-4">Investor</th>
-                    <th className="px-6 py-4">Plan</th>
-                    <th className="px-6 py-4">Amount</th>
-                    <th className="px-6 py-4">ROI Rate</th>
-                    <th className="px-6 py-4">Progress</th>
-                    <th className="px-6 py-4">Profit Earned</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Start Date</th>
-                    <th className="px-6 py-4 text-right">Delete</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filteredInvestments.length === 0 ? (
-                    <tr>
-                      <td colSpan={9} className="px-6 py-8">
-                        <div className="flex items-center justify-center py-12">
-                          <div className="text-center">
-                            <TrendingUp className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                            <p className="text-sm font-black uppercase tracking-tighter mb-2">
-                              No investments found
-                            </p>
-                            <p className="text-[10px] text-muted-foreground uppercase mb-6">
-                              When users invest, their plans will appear here
-                            </p>
-                          </div>
+      {/* Investments Table */}
+      <div className={`${CARD} overflow-hidden`}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className={`border-b ${DIVIDER}`}>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Investor
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Plan
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Amount
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  ROI Rate
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Progress
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Profit Earned
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Status
+                </th>
+                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Start Date
+                </th>
+                <th className="px-6 py-4 text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Delete
+                </th>
+              </tr>
+            </thead>
+            <tbody className={`divide-y ${DIVIDER}`}>
+              {filteredInvestments.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="px-6 py-8">
+                    <div className="flex items-center justify-center py-12">
+                      <div className="text-center">
+                        <TrendingUp className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+                        <p className="mb-1 text-sm font-bold text-foreground">
+                          No investments found
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          When users invest, their plans will appear here
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredInvestments.map((investment) => (
+                  <tr
+                    key={investment._id}
+                    className="group transition-colors hover:bg-muted/50 dark:hover:bg-white/[0.03]"
+                  >
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={investment.userInfo?.profileImage || defaultProfileImage}
+                          alt={investment.userInfo?.fullName || "Unknown User"}
+                          className="h-10 w-10 cursor-pointer rounded-lg object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = "none";
+                            target.nextElementSibling?.classList.remove("hidden");
+                          }}
+                        />
+                        <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-bold text-emerald-600 dark:text-emerald-300">
+                          {investment.userInfo?.fullName?.charAt(0) || "U"}
                         </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredInvestments.map((investment) => (
-                      <tr key={investment._id} className="group hover:bg-muted/50 transition-colors">
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={investment.userInfo?.profileImage || defaultProfileImage}
-                              alt={investment.userInfo?.fullName || "Unknown User"}
-                              className="w-10 h-10 rounded-lg object-cover cursor-pointer"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = "none";
-                                target.nextElementSibling?.classList.remove("hidden");
-                              }}
-                            />
-                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hidden">
-                              {investment.userInfo?.fullName?.charAt(0) || "U"}
-                            </div>
-                            <div className="flex flex-col">
-                              <span className="text-sm font-bold text-foreground">
-                                {investment.userInfo?.fullName || investment.userInfo?.username || "Unknown User"}
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] text-muted-foreground">
-                                  {investment.userInfo?.email || "No email"}
-                                </span>
-                                <button
-                                  onClick={() =>
-                                    copyToClipboard(investment.userInfo?.email || "", "Email")
-                                  }
-                                  className="p-1 hover:bg-muted rounded-md cursor-pointer transition-colors"
-                                  title="Copy email"
-                                >
-                                  <Copy className="w-3 h-3 text-muted-foreground hover:text-foreground" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex flex-col">
-                            <span className="text-sm font-bold text-foreground">{investment.planName}</span>
-                            <span className="text-[10px] text-muted-foreground">Plan #{investment.planId}</span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm font-bold text-foreground">
-                            {formatAmount(investment.investmentAmount)}
+                        <div className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm font-bold text-foreground">
+                            {investment.userInfo?.fullName ||
+                              investment.userInfo?.username ||
+                              "Unknown User"}
                           </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-                            <Percent className="w-3 h-3" />
-                            {investment.roiRate}%
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex flex-col gap-1.5 min-w-[110px]">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-muted-foreground">
-                                {investment.daysPassed}/{investment.durationDays}d
-                              </span>
-                              <span className="text-[10px] font-bold text-foreground">
-                                {investment.completionPercentage}%
-                              </span>
-                            </div>
-                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${
-                                  investment.status === "completed" ? "bg-teal-500" : "bg-primary"
-                                }`}
-                                style={{ width: `${Math.min(investment.completionPercentage, 100)}%` }}
-                              />
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm font-bold text-green-500">
-                            {formatAmount(investment.profitEarned)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div
-                            className={`flex items-center w-fit px-3 py-1 text-[10px] font-bold uppercase rounded-full border ${
-                              investment.status === "completed"
-                                ? "bg-teal-500/10 text-teal-600 border-teal-500/20"
-                                : investment.status === "cancelled"
-                                ? "bg-red-500/10 text-red-600 border-red-500/20"
-                                : "bg-amber-700/10 text-amber-700 border-amber-700/20"
-                            }`}
-                          >
-                            {investment.status}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
-                            {formatDate(investment.startDate)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex justify-end">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-[11px] text-muted-foreground">
+                              {investment.userInfo?.email || "No email"}
+                            </span>
                             <button
-                              onClick={() => setDeleteInvestment(investment)}
-                              className="p-3 bg-red-500/10 text-red-500 cursor-pointer rounded-lg hover:bg-red-500 hover:text-white transition-all shadow-sm"
-                              title="Delete Investment"
+                              type="button"
+                              onClick={() =>
+                                copyToClipboard(investment.userInfo?.email || "", "Email")
+                              }
+                              className="cursor-pointer rounded-md p-1 transition-colors hover:bg-muted"
+                              title="Copy email"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Copy className="h-3 w-3 text-muted-foreground hover:text-foreground" />
                             </button>
                           </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </main>
-
-        <AdminNav />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold text-foreground">
+                          {investment.planName}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          Plan #{investment.planId}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="whitespace-nowrap text-sm font-bold text-foreground">
+                        {formatAmount(investment.investmentAmount)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-300">
+                        <Percent className="h-3 w-3" />
+                        {investment.roiRate}%
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex min-w-[110px] flex-col gap-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-bold text-muted-foreground">
+                            {investment.daysPassed}/{investment.durationDays}d
+                          </span>
+                          <span className="text-[10px] font-bold text-foreground">
+                            {investment.completionPercentage}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                          <div
+                            className={`h-full rounded-full ${
+                              investment.status === "completed"
+                                ? "bg-teal-500"
+                                : "bg-emerald-600"
+                            }`}
+                            style={{
+                              width: `${Math.min(investment.completionPercentage, 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="whitespace-nowrap text-sm font-bold text-green-500">
+                        {formatAmount(investment.profitEarned)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div
+                        className={`flex w-fit items-center rounded-full border px-3 py-1 text-[10px] font-bold uppercase ${
+                          investment.status === "completed"
+                            ? "border-teal-500/20 bg-teal-500/10 text-teal-600 dark:text-teal-300"
+                            : investment.status === "cancelled"
+                            ? "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400"
+                            : "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                        }`}
+                      >
+                        {investment.status}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
+                        {formatDate(investment.startDate)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setDeleteInvestment(investment)}
+                          className="cursor-pointer rounded-lg bg-red-500/10 p-3 text-red-500 shadow-sm transition-all hover:bg-red-500 hover:text-white"
+                          title="Delete Investment"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Delete Confirmation Modal */}
@@ -451,60 +511,77 @@ export default function AdminInvestmentsPage() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
           />
 
-          <div className="relative bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
+          <div className="relative flex w-full max-w-md flex-col rounded-2xl border border-border bg-card shadow-2xl">
             <div className="p-6">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="p-3 rounded-xl bg-red-500/10">
-                  <AlertTriangle className="w-6 h-6 text-red-500" />
+              <div className="mb-4 flex items-center gap-4">
+                <div className="rounded-xl bg-red-500/10 p-3">
+                  <AlertTriangle className="h-6 w-6 text-red-500" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-foreground">Delete Investment</h2>
-                  <p className="text-sm text-muted-foreground">This action cannot be undone</p>
+                  <h2 className="text-lg font-bold text-foreground">Delete Investment</h2>
+                  <p className="text-sm text-muted-foreground">
+                    This action cannot be undone
+                  </p>
                 </div>
               </div>
 
-              <div className="bg-muted/30 rounded-xl p-4 mb-6 space-y-2">
+              <div className="mb-6 space-y-2 rounded-xl bg-muted/30 p-4">
                 <div className="flex justify-between">
-                  <span className="text-[10px] font-black uppercase text-muted-foreground">Plan</span>
-                  <span className="text-sm font-bold text-foreground">{deleteInvestment.planName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[10px] font-black uppercase text-muted-foreground">Amount</span>
-                  <span className="text-sm font-bold text-foreground">{formatAmount(deleteInvestment.investmentAmount)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[10px] font-black uppercase text-muted-foreground">Investor</span>
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                    Plan
+                  </span>
                   <span className="text-sm font-bold text-foreground">
-                    {deleteInvestment.userInfo?.fullName || deleteInvestment.userInfo?.username || 'Unknown'}
+                    {deleteInvestment.planName}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                    Amount
+                  </span>
+                  <span className="text-sm font-bold text-foreground">
+                    {formatAmount(deleteInvestment.investmentAmount)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                    Investor
+                  </span>
+                  <span className="text-sm font-bold text-foreground">
+                    {deleteInvestment.userInfo?.fullName ||
+                      deleteInvestment.userInfo?.username ||
+                      "Unknown"}
                   </span>
                 </div>
               </div>
 
-              <p className="text-sm text-muted-foreground mb-6">
-                Are you sure you want to permanently delete this investment? This will remove all associated data including profit history.
+              <p className="mb-6 text-sm text-muted-foreground">
+                Are you sure you want to permanently delete this investment? This will remove
+                all associated data including profit history.
               </p>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={() => setDeleteInvestment(null)}
                   disabled={isDeleting}
-                  className="flex-1 px-4 py-2 cursor-pointer bg-muted text-foreground font-bold rounded-xl hover:bg-muted/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 cursor-pointer rounded-xl bg-muted px-4 py-2 font-bold text-foreground transition-colors hover:bg-muted/80 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="flex-1 px-4 py-2 cursor-pointer bg-red-500 text-white font-bold rounded-xl hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-2 font-bold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isDeleting ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       Deleting...
                     </>
                   ) : (
                     <>
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="h-4 w-4" />
                       Delete
                     </>
                   )}

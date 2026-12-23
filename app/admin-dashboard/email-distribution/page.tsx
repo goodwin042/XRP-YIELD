@@ -18,14 +18,19 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-  DropdownMenuCheckboxItem,
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
+import {
+  CARD,
+  GREEN_TILE,
+  ACCENT,
+  INPUT,
+  PRIMARY_BTN,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 interface SiteUser {
   _id: string;
@@ -38,7 +43,6 @@ interface SiteUser {
 export default function AdminEmailDistributionPage() {
   const defaultProfileImage = "https://github.com/shadcn.png";
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [users, setUsers] = useState<SiteUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [userSearch, setUserSearch] = useState("");
@@ -162,30 +166,22 @@ export default function AdminEmailDistributionPage() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-25">
+    <>
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">
-              Email Distribution
-            </h1>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-              <Mail className="w-3 h-3 text-primary" />
-              Compose &amp; Broadcast to Users
-            </p>
+            <h1 className={PAGE_TITLE}>Email Distribution</h1>
+            <div className="flex items-center gap-4 mt-2">
+              <p className={PAGE_SUBTITLE}>Compose &amp; broadcast to users</p>
+              <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07]" />
+            </div>
           </div>
 
           <div className="flex flex-col lg:flex-row gap-8 max-w-6xl">
             {/* Left: Compose */}
             <div className="flex-1 space-y-6">
-              <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+              <div className={`${CARD} p-6 md:p-8 space-y-6`}>
                 {/* Recipients */}
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                     01. Recipients
                   </label>
 
@@ -193,17 +189,17 @@ export default function AdminEmailDistributionPage() {
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
-                        className="w-full flex cursor-pointer items-center justify-between gap-3 bg-muted/30 border-2 border-border rounded-lg px-5 py-3 hover:border-foreground/50 transition-all"
+                        className="w-full flex cursor-pointer items-center justify-between gap-3 bg-muted/30 border border-border rounded-lg px-5 py-3 hover:border-foreground/50 transition-all"
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg bg-background border flex items-center justify-center">
                             {sendToAll ? (
-                              <Users className="w-4 h-4 text-primary" />
+                              <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-300" />
                             ) : (
-                              <UserCheck className="w-4 h-4 text-primary" />
+                              <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-300" />
                             )}
                           </div>
-                          <span className="text-xs font-black uppercase tracking-tight">
+                          <span className="text-xs font-bold uppercase tracking-tight">
                             {recipientLabel}
                           </span>
                         </div>
@@ -212,7 +208,7 @@ export default function AdminEmailDistributionPage() {
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent className="w-[320px] bg-card border-border rounded-xl p-0 max-h-[420px] overflow-hidden flex flex-col">
-                      <DropdownMenuLabel className="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                      <DropdownMenuLabel className="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                         Select Recipients
                       </DropdownMenuLabel>
 
@@ -226,17 +222,17 @@ export default function AdminEmailDistributionPage() {
                             onClick={(e) => e.stopPropagation()}
                             onKeyDown={(e) => e.stopPropagation()}
                             placeholder="Search users..."
-                            className="w-full bg-muted/30 border border-border rounded-lg py-2 pl-8 pr-3 text-xs focus:outline-none focus:border-foreground/50"
+                            className={`${INPUT} py-2 pl-8 pr-3 text-xs`}
                           />
                         </div>
                       </div>
 
                       <div
                         onClick={handleSelectAll}
-                        className={`mx-2 rounded-lg font-black text-[11px] uppercase tracking-tight cursor-pointer focus:bg-muted/50 px-3 py-2 flex items-center gap-2 ${sendToAll ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'}`}
+                        className={`mx-2 rounded-lg font-bold text-[11px] uppercase tracking-tight cursor-pointer focus:bg-muted/50 px-3 py-2 flex items-center gap-2 ${sendToAll ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' : 'hover:bg-muted/50'}`}
                       >
-                        <div className={`w-4 h-4 rounded border flex items-center justify-center ${sendToAll ? 'bg-primary border-primary' : 'border-border'}`}>
-                          {sendToAll && <Check className="w-3 h-3 text-primary-foreground" />}
+                        <div className={`w-4 h-4 rounded border flex items-center justify-center ${sendToAll ? 'bg-emerald-600 border-emerald-400/50' : 'border-border'}`}>
+                          {sendToAll && <Check className="w-3 h-3 text-white" />}
                         </div>
                         All Users ({users.length})
                       </div>
@@ -260,10 +256,10 @@ export default function AdminEmailDistributionPage() {
                                 if (sendToAll) setSendToAll(false);
                                 toggleUser(u._id);
                               }}
-                              className={`rounded-lg cursor-pointer focus:bg-muted/50 py-2 px-2 flex items-center gap-2.5 ${!sendToAll && selectedUserIds.includes(u._id) ? 'bg-primary/10' : 'hover:bg-muted/50'}`}
+                              className={`rounded-lg cursor-pointer focus:bg-muted/50 py-2 px-2 flex items-center gap-2.5 ${!sendToAll && selectedUserIds.includes(u._id) ? 'bg-emerald-500/10' : 'hover:bg-muted/50'}`}
                             >
-                              <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${!sendToAll && selectedUserIds.includes(u._id) ? 'bg-primary border-primary' : 'border-border'}`}>
-                                {!sendToAll && selectedUserIds.includes(u._id) && <Check className="w-3 h-3 text-primary-foreground" />}
+                              <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${!sendToAll && selectedUserIds.includes(u._id) ? 'bg-emerald-600 border-emerald-400/50' : 'border-border'}`}>
+                                {!sendToAll && selectedUserIds.includes(u._id) && <Check className="w-3 h-3 text-white" />}
                               </div>
                               <img
                                 src={u.profileImage || defaultProfileImage}
@@ -288,7 +284,7 @@ export default function AdminEmailDistributionPage() {
                           <DropdownMenuSeparator />
                           <button
                             onClick={handleClearSelection}
-                            className="mx-3 mb-3 mt-1 text-[10px] font-black uppercase text-red-500 hover:opacity-80 cursor-pointer text-left"
+                            className="mx-3 mb-3 mt-1 text-[10px] font-bold uppercase text-red-500 hover:opacity-80 cursor-pointer text-left"
                           >
                             Clear Selection
                           </button>
@@ -320,7 +316,7 @@ export default function AdminEmailDistributionPage() {
                         );
                       })}
                       {selectedUserIds.length > 6 && (
-                        <span className="text-[9px] font-black uppercase text-muted-foreground self-center">
+                        <span className="text-[9px] font-bold uppercase text-muted-foreground self-center">
                           +{selectedUserIds.length - 6} more
                         </span>
                       )}
@@ -330,7 +326,7 @@ export default function AdminEmailDistributionPage() {
 
                 {/* Subject */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                     02. Subject
                   </label>
                   <input
@@ -338,13 +334,13 @@ export default function AdminEmailDistributionPage() {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="e.g. Important update about your account"
-                    className="w-full bg-muted/30 border-2 border-border rounded-lg p-3 text-sm font-bold focus:border-foreground focus:outline-none transition-all"
+                    className={`${INPUT} p-3 font-semibold`}
                   />
                 </div>
 
                 {/* Body */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                     03. Message
                   </label>
                   <textarea
@@ -352,7 +348,7 @@ export default function AdminEmailDistributionPage() {
                     onChange={(e) => setBody(e.target.value)}
                     placeholder="Write your message here..."
                     rows={10}
-                    className="w-full bg-muted/30 border-2 border-border rounded-lg p-3 text-sm leading-relaxed focus:border-foreground focus:outline-none transition-all resize-none"
+                    className={`${INPUT} p-3 leading-relaxed resize-none`}
                   />
                   <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest px-1">
                     {body.length} characters
@@ -362,7 +358,7 @@ export default function AdminEmailDistributionPage() {
                 <button
                   onClick={handleSendClick}
                   disabled={!isFormValid()}
-                  className="w-full bg-foreground cursor-pointer text-background py-4 rounded-xl font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:opacity-90 transition-all shadow-xl disabled:opacity-20"
+                  className={`${PRIMARY_BTN} w-full py-4 text-xs`}
                 >
                   Send Email <Send className="w-4 h-4" />
                 </button>
@@ -371,24 +367,24 @@ export default function AdminEmailDistributionPage() {
 
             {/* Right: Summary */}
             <div className="w-full lg:w-[320px] space-y-4">
-              <div className="bg-card border border-border rounded-2xl p-5 space-y-4 sticky top-4">
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              <div className={`${CARD} p-5 space-y-4 sticky top-4`}>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   Broadcast Summary
                 </p>
 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-black uppercase text-muted-foreground">Recipients</span>
-                    <span className="text-xs font-black">{recipientCount}</span>
+                    <span className="text-[11px] font-bold uppercase text-muted-foreground">Recipients</span>
+                    <span className="text-xs font-bold">{recipientCount}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-black uppercase text-muted-foreground">Type</span>
-                    <span className="text-xs font-black uppercase">
+                    <span className="text-[11px] font-bold uppercase text-muted-foreground">Type</span>
+                    <span className="text-xs font-bold uppercase">
                       {sendToAll ? "All Users" : "Selected Users"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-black uppercase text-muted-foreground">Subject</span>
+                    <span className="text-[11px] font-bold uppercase text-muted-foreground">Subject</span>
                     <span className="text-xs font-bold truncate max-w-[140px] text-right">
                       {subject || "—"}
                     </span>
@@ -403,22 +399,17 @@ export default function AdminEmailDistributionPage() {
                 </div>
               </div>
 
-              <div className="bg-card border border-border rounded-2xl p-5 flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-primary/10">
-                  <History className="w-4 h-4 text-primary" />
+              <div className={`${CARD} p-5 flex items-center gap-3`}>
+                <div className={`p-2 rounded-xl ${GREEN_TILE}`}>
+                  <History className={`w-4 h-4 ${ACCENT}`} />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black uppercase text-muted-foreground">Total Site Users</p>
-                  <p className="text-sm font-black">{loadingUsers ? "—" : users.length}</p>
+                  <p className="text-[10px] font-bold uppercase text-muted-foreground">Total Site Users</p>
+                  <p className="text-sm font-bold">{loadingUsers ? "—" : users.length}</p>
                 </div>
               </div>
             </div>
           </div>
-        </main>
-
-        <AdminNav />
-      </div>
-
       {/* Confirmation Modal */}
       {showConfirm && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
@@ -428,11 +419,11 @@ export default function AdminEmailDistributionPage() {
           />
 
           <div className="relative bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md p-6">
-            <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-primary/10">
-              <Mail className="w-8 h-8 text-primary" />
+            <div className="mx-auto w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-emerald-500/10">
+              <Mail className="w-8 h-8 text-emerald-600 dark:text-emerald-300" />
             </div>
 
-            <h2 className="text-xl font-black text-center uppercase tracking-tight mb-2">
+            <h2 className="text-xl font-bold text-center uppercase tracking-tight mb-2">
               Confirm Broadcast
             </h2>
 
@@ -465,14 +456,14 @@ export default function AdminEmailDistributionPage() {
               <button
                 onClick={() => setShowConfirm(false)}
                 disabled={isSending}
-                className="flex-1 px-4 py-3 cursor-pointer bg-muted text-foreground rounded-lg text-xs font-black uppercase tracking-wider hover:bg-muted/80 transition-all disabled:opacity-50"
+                className="flex-1 px-4 py-3 cursor-pointer bg-muted text-foreground rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-muted/80 transition-all disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmSend}
                 disabled={isSending}
-                className="flex-1 px-4 py-3 cursor-pointer bg-primary text-primary-foreground rounded-lg text-xs font-black uppercase tracking-wider hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-3 cursor-pointer bg-emerald-600 text-white rounded-lg text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSending ? (
                   <>
@@ -488,6 +479,6 @@ export default function AdminEmailDistributionPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

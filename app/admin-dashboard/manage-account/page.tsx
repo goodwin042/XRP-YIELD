@@ -4,10 +4,14 @@ import React, { useState, useEffect } from "react";
 import { Save, Search, Filter, Mail, RefreshCw, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
 import ManageAccountSkeleton from "@/components/LoadingSkeleton/ManageAccountSkeleton";
+import {
+  CARD,
+  DIVIDER,
+  INPUT,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 interface User {
   id: string;
   name: string;
@@ -33,7 +37,6 @@ export default function AdminManageUsersPage() {
   // Default profile image constant
   const defaultProfileImage = "https://github.com/shadcn.png";
   
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -122,38 +125,19 @@ export default function AdminManageUsersPage() {
   );
 
   if (loading && users.length === 0) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-background">
-        <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
-            <ManageAccountSkeleton />
-          </main>
-          <AdminNav />
-        </div>
-      </div>
-    );
+    return <ManageAccountSkeleton />;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
+    <>
           {/* Page Header */}
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">
-                Manage Users
-              </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-                <Users className="w-3 h-3 text-primary" />
-                Account Control
-              </p>
+            <div className="flex-1">
+              <h1 className={PAGE_TITLE}>Manage Users</h1>
+              <div className="flex items-center gap-4 mt-2">
+                <p className={PAGE_SUBTITLE}>Account control</p>
+                <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07]" />
+              </div>
             </div>
 
             {/* Search and Refresh */}
@@ -161,56 +145,56 @@ export default function AdminManageUsersPage() {
               <button
                 onClick={fetchUsers}
                 disabled={loading}
-                className="p-3 bg-card border border-border rounded-xl text-primary shadow-sm hover:bg-muted disabled:opacity-50"
+                className="p-2.5 bg-muted/30 border border-border rounded-full text-muted-foreground hover:border-emerald-400/40 transition-all disabled:opacity-50"
                 title="Refresh users"
               >
-                <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
-              
+
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder="Search user..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-card border border-border rounded-xl py-3 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary/50 w-full md:w-64 shadow-sm"
+                  className={`${INPUT} py-2 pl-10 pr-4 w-full md:w-64`}
                 />
               </div>
 
-              <button className="p-3 bg-card border border-border rounded-xl text-primary shadow-sm">
-                <Filter className="w-5 h-5" />
+              <button className="p-2.5 bg-muted/30 border border-border rounded-full text-muted-foreground hover:border-emerald-400/40 transition-all">
+                <Filter className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           {/* Table */}
-          <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div className={`${CARD} overflow-hidden`}>
             <div className="overflow-x-auto">
               <table className="w-full text-left min-w-[700px]">
-                <thead className="bg-muted text-muted-foreground text-[10px] uppercase tracking-widest font-bold">
-                  <tr>
-                    <th className="px-6 py-4">User</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Account Balance</th>
-                    <th className="px-6 py-4">Total Profit</th>
-                    <th className="px-6 py-4">Total Withdrawals</th>
-                    <th className="px-6 py-4">Total Deposits</th>
-                    <th className="px-6 py-4 text-right">Action</th>
+                <thead>
+                  <tr className={`border-b ${DIVIDER}`}>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">User</th>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Account Balance</th>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total Profit</th>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total Withdrawals</th>
+                    <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total Deposits</th>
+                    <th className="px-6 py-4 text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Action</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-border text-sm">
+                <tbody className={`divide-y ${DIVIDER} text-sm`}>
                   {filteredUsers.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-6 py-8">
                         <div className="flex items-center justify-center py-12">
                           <div className="text-center">
                             <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                            <p className="text-sm font-black uppercase tracking-tighter mb-2">
+                            <p className="text-sm font-bold text-foreground mb-1">
                               {searchTerm ? 'No users found' : 'No users found'}
                             </p>
-                            <p className="text-[10px] text-muted-foreground uppercase mb-6">
+                            <p className="text-xs text-muted-foreground">
                               {searchTerm ? 'Try adjusting your search terms' : 'When users register, they will appear here'}
                             </p>
                           </div>
@@ -234,7 +218,7 @@ export default function AdminManageUsersPage() {
                                 target.nextElementSibling?.classList.remove('hidden');
                               }}
                             />
-                            <div className={`w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hidden`}>
+                            <div className={`w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-300 font-bold text-xs hidden`}>
                               {user.name.charAt(0)}
                             </div>
 
@@ -272,7 +256,7 @@ export default function AdminManageUsersPage() {
                             onChange={(e) =>
                               handleChange(user.id, "balance", e.target.value)
                             }
-                            className="w-32 bg-muted border border-border rounded-lg px-3 py-2 text-sm font-semibold text-foreground focus:ring-2 focus:ring-primary/50"
+                            className="w-32 bg-muted/30 border border-border rounded-xl px-3 py-2 text-sm font-semibold text-foreground focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 outline-none transition-all"
                             min="0"
                             step="0.01"
                           />
@@ -286,7 +270,7 @@ export default function AdminManageUsersPage() {
                             onChange={(e) =>
                               handleChange(user.id, "profit", e.target.value)
                             }
-                            className="w-32 bg-muted border border-border rounded-lg px-3 py-2 text-sm font-semibold text-foreground focus:ring-2 focus:ring-primary/50"
+                            className="w-32 bg-muted/30 border border-border rounded-xl px-3 py-2 text-sm font-semibold text-foreground focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 outline-none transition-all"
                             min="0"
                             step="0.01"
                           />
@@ -300,7 +284,7 @@ export default function AdminManageUsersPage() {
                             onChange={(e) =>
                               handleChange(user.id, "totalWithdrawal", e.target.value)
                             }
-                            className="w-32 bg-muted border border-border rounded-lg px-3 py-2 text-sm font-semibold text-foreground focus:ring-2 focus:ring-primary/50"
+                            className="w-32 bg-muted/30 border border-border rounded-xl px-3 py-2 text-sm font-semibold text-foreground focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 outline-none transition-all"
                             min="0"
                             step="0.01"
                             placeholder="0"
@@ -315,7 +299,7 @@ export default function AdminManageUsersPage() {
                             onChange={(e) =>
                               handleChange(user.id, "totalDeposit", e.target.value)
                             }
-                            className="w-32 bg-muted border border-border rounded-lg px-3 py-2 text-sm font-semibold text-foreground focus:ring-2 focus:ring-primary/50"
+                            className="w-32 bg-muted/30 border border-border rounded-xl px-3 py-2 text-sm font-semibold text-foreground focus:border-emerald-400/40 focus:ring-2 focus:ring-emerald-400/10 outline-none transition-all"
                             min="0"
                             step="0.01"
                             placeholder="0"
@@ -327,7 +311,7 @@ export default function AdminManageUsersPage() {
                           <button
                             onClick={() => handleSave(user)}
                             disabled={saving === user.id}
-                            className="inline-flex items-center cursor-pointer gap-1 px-3 py-3 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center cursor-pointer gap-1.5 px-4 py-2 text-xs font-bold bg-[#0d3b2e] border border-emerald-400/30 text-emerald-100 rounded-full hover:bg-[#11503d] hover:border-emerald-400/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             {saving === user.id ? (
                               <>
@@ -349,10 +333,6 @@ export default function AdminManageUsersPage() {
               </table>
             </div>
           </div>
-        </main>
-
-        <AdminNav />
-      </div>
-    </div>
+    </>
   );
 }

@@ -41,6 +41,7 @@ const formatNumber = (num: number): string => {
 
 export default function UserOverviewPage() {
   const [loading, setLoading] = useState(true);
+  const [xrpPrice, setXrpPrice] = useState<number | null>(null);
 
   const [userData, setUserData] = useState({
     name: "Investor",
@@ -90,7 +91,23 @@ export default function UserOverviewPage() {
       }
     };
 
+    const fetchXrpPrice = async () => {
+      try {
+        const response = await fetch(
+          process.env.NEXT_PUBLIC_COINGECKO_API_URL ||
+            "https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd"
+        );
+        const result = await response.json();
+        if (typeof result?.ripple?.usd === "number") {
+          setXrpPrice(result.ripple.usd);
+        }
+      } catch (error) {
+        console.error("Error fetching XRP price:", error);
+      }
+    };
+
     fetchUserData();
+    fetchXrpPrice();
   }, []);
 
   const moneyStats: {
@@ -118,16 +135,16 @@ export default function UserOverviewPage() {
       label: "Total Referral",
       value: financialData.totalReferral,
       icon: Users,
-      link: "/user-dashboard/FREE_USD/referrals",
+      link: "/user-dashboard/referrals",
       suffix: " XRP",
     },
-    {
-      label: "Active Plans",
-      value: financialData.activePlans,
-      icon: Layers,
-      link: "/user-dashboard/my-investments",
-      suffix: "",
-    },
+    // {
+    //   label: "Active Plans",
+    //   value: financialData.activePlans,
+    //   icon: Layers,
+    //   link: "/user-dashboard/my-investments",
+    //   suffix: "",
+    // },
     {
       label: "Total Deposits",
       value: financialData.totalDeposit,
@@ -160,41 +177,68 @@ export default function UserOverviewPage() {
             Here&apos;s your portfolio at a glance.
           </p>
         </div>
-       {/* <Link
+       <Link
   href="/user-dashboard/invest"
   className={`bg-emerald-600 hover:bg-emerald-500 rounded-full hidden md:block px-5 py-2.5 text-sm font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl`}
 >
-  Start Investing
-</Link> */}
+  See Plans
+</Link>
       </section>
 
 
       {/* Stats Grid */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        {moneyStats.map((stat) => (
-          <Link
-            key={stat.label}
-            href={stat.link}
-            className={`${CARD} p-4 group hover:border-emerald-500/40 transition-all`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className={`${GREEN_TILE} w-9 h-9`}>
-                <stat.icon className={`w-4 h-4 ${ACCENT}`} />
-              </div>
-            </div>
-            <p className="text-lg font-extrabold tracking-tight">
-              {loading ? (
-                <span className="block h-6 w-16 bg-muted rounded animate-pulse"></span>
-              ) : (
-                `${formatNumber(stat.value)}${stat.suffix}`
-              )}
+    {/* Stats Grid */}
+<section className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+  {moneyStats.map((stat) => {
+    const isXrp = stat.suffix === " XRP";
+    const usdtValue =
+      isXrp && xrpPrice !== null ? stat.value * xrpPrice : null;
+
+    return (
+      <Link
+        key={stat.label}
+        href={stat.link}
+        className={`${CARD} min-w-0 p-4 flex flex-col gap-3 group hover:border-emerald-500/40 transition-all`}
+      >
+        {/* Icon + label */}
+        <div className="flex items-center justify-between gap-2">
+          <div className={`${GREEN_TILE} w-9 h-9 shrink-0`}>
+            <stat.icon className={`w-4 h-4 ${ACCENT}`} />
+          </div>
+          <p className="text-xs text-muted-foreground font-medium text-right truncate">
+            {stat.label}
+          </p>
+        </div>
+
+        {/* Value block */}
+        {loading ? (
+          <div className="space-y-1.5">
+            <span className="block h-6 w-20 bg-muted rounded animate-pulse" />
+            {isXrp && (
+              <span className="block h-4 w-14 bg-muted rounded animate-pulse" />
+            )}
+          </div>
+        ) : (
+          <div className="flex items-end justify-between gap-2 min-w-0">
+            <p className="text-lg font-extrabold tracking-tight truncate">
+              {`${formatNumber(stat.value)}${stat.suffix}`}
             </p>
-            <p className="text-xs text-muted-foreground font-medium">
-              {stat.label}
-            </p>
-          </Link>
-        ))}
-      </section>
+
+            {isXrp && (
+              <span
+                className={`${GREEN_TILE} shrink-0 px-2 py-1 text-[11px] font-bold ${ACCENT} whitespace-nowrap`}
+              >
+                {usdtValue !== null
+                  ? `≈ ${formatNumber(usdtValue)} USDT`
+                  : "≈ — USDT"}
+              </span>
+            )}
+          </div>
+        )}
+      </Link>
+    );
+  })}
+</section>
 
 
       {/* Promo / Info Row */}
@@ -237,7 +281,7 @@ export default function UserOverviewPage() {
 
         {/* Full width on mobile, fits its text from sm up */}
         <Link
-          href="/user-dashboard/FUND_ACCOUNT/deposit"
+          href="/user-dashboard/deposit"
           className="mt-5 flex w-full items-center justify-center rounded-full border border-white/70 px-6 py-2.5 text-sm font-bold transition-colors hover:border-emerald-300 hover:bg-emerald-400/10 hover:text-emerald-100 sm:inline-flex sm:w-auto"
         >
           Deposit XRP

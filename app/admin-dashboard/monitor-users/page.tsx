@@ -9,9 +9,6 @@ import {
 } from "lucide-react";
 import { toast, Toaster } from "sonner";
 
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
 
 import LiveGlobalConnections from "@/components/admin-dashboard/Monitoring/LiveGlobalConnections";
 import TrafficOverview from "@/components/admin-dashboard/Monitoring/TrafficOverview";
@@ -19,6 +16,14 @@ import DeviceAnalytics from "@/components/admin-dashboard/Monitoring/DeviceAnaly
 import TopActiveUsersAndHeatMap from "@/components/admin-dashboard/Monitoring/TopActiveUsersAndHeatMap";
 import LiveUserActivity from "@/components/admin-dashboard/Monitoring/LiveUserActivity";
 import { LiveUser, UserStatus, ActivityEvent, ModalTab, DeviceType } from "@/types/monitoring";
+import {
+  CARD,
+  GREEN_TILE,
+  ACCENT,
+  INPUT,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 
 // ─── Helper Components ────────────────────────────────────────────────────────
@@ -112,28 +117,28 @@ function LiveStats() {
     <div className="space-y-3">
       {/* Column Headers */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 px-2">
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Status</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Status</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Status</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Location</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Sessions</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Activity</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Pages</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground text-center">Security</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Status</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Status</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Status</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Location</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Sessions</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Activity</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Pages</div>
+        <div className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground text-center">Security</div>
       </div>
       
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         {statsArray.map((s, i) => (
-          <div key={i} className={`bg-card border ${s.border} rounded-xl px-4 py-3 hover:scale-[1.02] transition-all group relative overflow-hidden`}>
+          <div key={i} className={`${CARD} px-4 py-3 hover:border-emerald-400/40 transition-colors group relative overflow-hidden`}>
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: "radial-gradient(ellipse at top left, rgba(255,255,255,0.02), transparent 70%)" }} />
-            <div className={`w-8 h-8 rounded-lg ${s.bg} flex items-center justify-center mb-2`}>
-              <s.icon className={`w-4 h-4 ${s.color}`} />
+            <div className={`w-8 h-8 rounded-lg ${GREEN_TILE} flex items-center justify-center mb-2 transition-colors group-hover:border-emerald-400/50`}>
+              <s.icon className={`w-4 h-4 ${ACCENT}`} />
             </div>
-            <p className={`text-xl font-black tracking-tighter ${s.color}`}>
+            <p className="text-xl font-extrabold tracking-tight text-foreground">
               <AnimatedCounter target={s.value} suffix={(s as any).suffix || ""} />
             </p>
-            <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground mt-0.5">{s.label}</p>
+            <p className="text-[10px] font-medium text-muted-foreground mt-0.5">{s.label}</p>
           </div>
         ))}
       </div>
@@ -197,15 +202,15 @@ function QuickFilters({ active, onToggle, onReset }: { active: string[]; onToggl
     <div className="flex flex-wrap items-center gap-3">
       {groups.map(({ label, chips }) => (
         <div key={label} className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{label}:</span>
+          <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">{label}:</span>
           {chips.map(chip => (
             <button
               key={chip}
               onClick={() => onToggle(chip)}
-              className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider border transition-all cursor-pointer ${
                 active.includes(chip)
-                  ? "bg-primary/20 border-primary/40 text-primary"
-                  : "bg-muted/20 border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-600 dark:text-emerald-300"
+                  : "bg-muted/20 border-border text-muted-foreground hover:border-emerald-400/30 hover:text-foreground"
               }`}
             >
               {chip}
@@ -216,7 +221,7 @@ function QuickFilters({ active, onToggle, onReset }: { active: string[]; onToggl
       {active.length > 0 && (
         <button
           onClick={onReset}
-          className="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer"
+          className="px-3 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer"
         >
           Reset
         </button>
@@ -303,8 +308,8 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
     return (
       <div className="grid grid-cols-2 gap-2">
         {items.map(({ l, v }) => (
-          <div key={l} className="p-3 bg-muted/20 rounded-xl border border-border hover:border-primary/20 transition-all">
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{l}</p>
+          <div key={l} className="p-3 bg-muted/20 rounded-xl border border-border hover:border-emerald-400/20 transition-all">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">{l}</p>
             <p className="text-xs font-bold text-foreground mt-0.5 truncate">{v}</p>
           </div>
         ))}
@@ -387,14 +392,14 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
             <div key={label} className={`flex items-center gap-3 p-3 rounded-xl border ${value ? "border-rose-500/30 bg-rose-500/5" : "border-emerald-500/20 bg-emerald-500/5"}`}>
               <Icon className={`w-4 h-4 ${value ? "text-rose-400" : "text-emerald-400"}`} />
               <div>
-                <p className="text-[10px] font-black uppercase tracking-wider text-foreground">{label}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-foreground">{label}</p>
                 <p className={`text-[9px] font-bold ${value ? "text-rose-400" : "text-emerald-400"}`}>{value ? "Detected" : "Clear"}</p>
               </div>
             </div>
           ))}
         </div>
         <div className="p-3 bg-muted/20 rounded-xl border border-border">
-          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-2">IP Address</p>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-2">IP Address</p>
           <p className="text-sm font-mono font-bold text-foreground">{currentUser.ipAddress}</p>
           <p className="text-[9px] text-muted-foreground mt-1">Geolocation: {currentUser.city}, {currentUser.country}</p>
         </div>
@@ -405,18 +410,18 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
   function DevicesTab() {
     return (
       <div className="space-y-3">
-        <div className="p-4 bg-muted/20 rounded-xl border border-primary/20 flex items-start gap-4">
-          {currentUser.device === "mobile" ? <Smartphone className="w-8 h-8 text-primary" /> : <Laptop className="w-8 h-8 text-primary" />}
+        <div className="p-4 bg-muted/20 rounded-xl border border-emerald-400/20 flex items-start gap-4">
+          {currentUser.device === "mobile" ? <Smartphone className="w-8 h-8 text-emerald-600 dark:text-emerald-300" /> : <Laptop className="w-8 h-8 text-emerald-600 dark:text-emerald-300" />}
           <div>
-            <p className="text-xs font-black text-foreground uppercase tracking-tight">Current Device</p>
-            <p className="text-sm font-bold text-primary">{currentUser.device.charAt(0).toUpperCase() + currentUser.device.slice(1)}</p>
+            <p className="text-xs font-bold text-foreground uppercase tracking-tight">Current Device</p>
+            <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300">{currentUser.device.charAt(0).toUpperCase() + currentUser.device.slice(1)}</p>
             <p className="text-[10px] text-muted-foreground mt-1">{currentUser.os} · {currentUser.browser}</p>
             <p className="text-[9px] font-mono text-muted-foreground mt-0.5">{currentUser.ipAddress}</p>
-            {currentUser.newDevice && <span className="inline-block mt-1.5 px-2 py-0.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[8px] font-black uppercase rounded">New Device</span>}
+            {currentUser.newDevice && <span className="inline-block mt-1.5 px-2 py-0.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[8px] font-bold uppercase rounded">New Device</span>}
           </div>
         </div>
         <div className="p-3 bg-muted/20 rounded-xl border border-border">
-          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-2">Session Info</p>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Session Info</p>
           <div className="grid grid-cols-2 gap-2">
             {[["Login Time", currentUser.loginTime], ["Duration", currentUser.sessionDuration], ["Browser", currentUser.browser], ["OS", currentUser.os]].map(([l, v]) => (
               <div key={l}><p className="text-[9px] text-muted-foreground">{l}</p><p className="text-xs font-bold text-foreground">{v}</p></div>
@@ -430,24 +435,24 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
   function NavigationTab() {
     return (
       <div className="space-y-3">
-        <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Pages Visited This Session</p>
+        <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Pages Visited This Session</p>
         <div className="space-y-2">
           {currentUser.pagesVisited.map((page, i) => {
             return (
-              <div key={page} className="flex items-center gap-3 p-3 bg-muted/20 rounded-xl border border-border hover:border-primary/20 transition-all">
+              <div key={page} className="flex items-center gap-3 p-3 bg-muted/20 rounded-xl border border-border hover:border-emerald-400/20 transition-all">
                 <span className="text-[9px] text-muted-foreground font-mono w-4">{i + 1}</span>
-                <div className="p-1.5 bg-primary/10 rounded-lg"><Globe className="w-3.5 h-3.5 text-primary" /></div>
-                <span className="text-xs font-black uppercase tracking-tight text-foreground">{page}</span>
-                {i === 0 && <span className="ml-auto text-[8px] font-black uppercase text-muted-foreground">current</span>}
+                <div className="p-1.5 bg-emerald-500/10 rounded-lg"><Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" /></div>
+                <span className="text-xs font-bold uppercase tracking-tight text-foreground">{page}</span>
+                {i === 0 && <span className="ml-auto text-[8px] font-bold uppercase text-muted-foreground">current</span>}
               </div>
             );
           })}
         </div>
         <div className="p-3 bg-muted/20 rounded-xl border border-border">
-          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-2">Navigation Stats</p>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Navigation Stats</p>
           <div className="grid grid-cols-2 gap-2">
             {[["Pages Today", currentUser.pageVisitsToday], ["Current", currentUser.currentPage]].map(([l, v]) => (
-              <div key={l as string}><p className="text-[9px] text-muted-foreground">{l}</p><p className="text-sm font-black text-foreground">{v}</p></div>
+              <div key={l as string}><p className="text-[9px] text-muted-foreground">{l}</p><p className="text-sm font-bold text-foreground">{v}</p></div>
             ))}
           </div>
         </div>
@@ -462,12 +467,12 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
         {currentUser.activityFeed.map((ev, i) => {
           return (
             <div key={i} className="relative mb-4 last:mb-0">
-              <div className="absolute -left-3 w-3 h-3 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+              <div className="absolute -left-3 w-3 h-3 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
               </div>
-              <div className="ml-3 p-3 bg-muted/20 rounded-xl border border-border hover:border-primary/20 transition-all">
+              <div className="ml-3 p-3 bg-muted/20 rounded-xl border border-border hover:border-emerald-400/20 transition-all">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-black text-foreground">{ev.action}</span>
+                  <span className="text-[10px] font-bold text-foreground">{ev.action}</span>
                 </div>
                 <p className="text-[9px] font-mono text-muted-foreground">{ev.time}</p>
               </div>
@@ -487,8 +492,8 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
       <div className="grid grid-cols-2 gap-3">
         {stats.map(({ label, value, max, color, suffix }) => (
           <div key={label} className="p-3 bg-muted/20 rounded-xl border border-border">
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-1">{label}</p>
-            <p className="text-xl font-black tracking-tighter" style={{ color }}>{value}{suffix || ""}</p>
+            <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground mb-1">{label}</p>
+            <p className="text-xl font-bold tracking-tighter" style={{ color }}>{value}{suffix || ""}</p>
             <div className="mt-2 h-1.5 bg-muted/40 rounded-full overflow-hidden">
               <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${(value / max) * 100}%`, background: color }} />
             </div>
@@ -517,7 +522,7 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
         onClick={(e) => e.stopPropagation()}
       >
         {/* Glow top line */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-700/60 to-transparent" />
 
         {/* Header */}
         <div className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-border bg-black/20">
@@ -527,15 +532,15 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
               <span className="absolute -bottom-1 -right-1"><UserStatusBadge status={user.status} /></span>
             </div>
             <div>
-              <p className="text-sm font-black tracking-tight text-foreground">{user.fullName}</p>
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">@{user.username} · {user.country}</p>
+              <p className="text-sm font-bold tracking-tight text-foreground">{user.fullName}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">@{user.username} · {user.country}</p>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 bg-muted/30 border border-border rounded-lg">
-              <Globe className="w-3.5 h-3.5 text-primary" />
-              <span className="text-[10px] font-black uppercase tracking-wider text-foreground">{user.currentPage}</span>
+              <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-foreground">{user.currentPage}</span>
             </div>
             {user.vpnDetected && (
-              <span className="px-2 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[8px] font-black uppercase rounded-lg flex items-center gap-1">
+              <span className="px-2 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[8px] font-bold uppercase rounded-lg flex items-center gap-1">
                 <EyeOff className="w-3 h-3" />VPN
               </span>
             )}
@@ -551,8 +556,8 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
-                tab === key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
+                tab === key ? "bg-[#0d3b2e] text-emerald-100 border border-emerald-400/40" : "text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-transparent"
               }`}
             >
               <Icon className="w-3 h-3" />
@@ -570,8 +575,8 @@ function LiveMonitorModal({ user, onClose }: { user: LiveUser; onClose: () => vo
         <div className="flex-shrink-0 flex items-center justify-between px-6 py-3 border-t border-border bg-black/10">
           <p className="text-[9px] font-mono text-muted-foreground">Session: {user.sessionDuration} · IP: {user.ipAddress} · {user.browser}</p>
           <div className="flex gap-2">
-            <button className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:opacity-80 transition-opacity cursor-pointer">Flag User</button>
-            <button className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:opacity-80 transition-opacity cursor-pointer">Terminate Session</button>
+            <button className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:opacity-80 transition-opacity cursor-pointer">Flag User</button>
+            <button className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:opacity-80 transition-opacity cursor-pointer">Terminate Session</button>
           </div>
         </div>
       </div>
@@ -596,13 +601,11 @@ function SOCHeader({ searchTerm, setSearchTerm, onRefresh, isRefreshing, activeF
         <div>
           <div className="flex items-center gap-3">
             <div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none">
-                SOC Dashboard
-              </h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-0.5">
-                <Terminal className="w-3 h-3 text-primary" />
-                Security Operations Center — Rise Platform
-              </p>
+              <h1 className={PAGE_TITLE}>SOC Dashboard</h1>
+              <div className="flex items-center gap-4 mt-2">
+                <p className={PAGE_SUBTITLE}>Security operations center — Rise platform</p>
+                <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07] hidden md:block" />
+              </div>
             </div>
           </div>
         </div>
@@ -615,13 +618,13 @@ function SOCHeader({ searchTerm, setSearchTerm, onRefresh, isRefreshing, activeF
               placeholder="Search user, IP, country, page..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-muted/30 border-2 border-border rounded-xl py-2.5 pl-10 pr-4 text-xs font-black italic tracking-tight focus:border-foreground focus:outline-none transition-all w-full md:w-72"
+              className={`${INPUT} py-2.5 pl-10 pr-4 w-full md:w-72`}
             />
           </div>
-          <button onClick={onRefresh} className="p-2.5 bg-muted/30 border-2 border-border rounded-xl text-muted-foreground hover:border-foreground/40 hover:text-foreground transition-all cursor-pointer">
+          <button onClick={onRefresh} className="p-2.5 bg-muted/30 border border-border rounded-full text-muted-foreground hover:border-emerald-400/40 hover:text-foreground transition-all cursor-pointer">
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
           </button>
-          <button className="p-2.5 bg-muted/30 border-2 border-border rounded-xl text-muted-foreground hover:border-foreground/40 transition-all cursor-pointer">
+          <button className="p-2.5 bg-muted/30 border border-border rounded-full text-muted-foreground hover:border-emerald-400/40 transition-all cursor-pointer">
             <SlidersHorizontal className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-1.5 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
@@ -629,7 +632,7 @@ function SOCHeader({ searchTerm, setSearchTerm, onRefresh, isRefreshing, activeF
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">Live</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Live</span>
           </div>
         </div>
       </div>
@@ -640,7 +643,6 @@ function SOCHeader({ searchTerm, setSearchTerm, onRefresh, isRefreshing, activeF
 
 // ─── MAIN PAGE ─────────────────────────────────────────────────────────────────
 export default function AdminSOCPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | UserStatus>("all");
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
@@ -763,14 +765,8 @@ export default function AdminSOCPage() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background font-sans">
+    <>
       <Toaster position="top-center" richColors />
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden text-foreground">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-32">
           <div className="max-w-[1600px] mx-auto space-y-8">
 
             {/* SOC Header */}
@@ -808,11 +804,6 @@ export default function AdminSOCPage() {
             />
 
           </div>
-        </main>
-
-        <AdminNav />
-      </div>
-
       {/* Monitor Modal */}
       {selectedUser && <LiveMonitorModal user={selectedUser} onClose={() => setSelectedUser(null)} />}
 
@@ -825,6 +816,6 @@ export default function AdminSOCPage() {
           to { transform: translateX(0); opacity: 1; }
         }
       `}</style>
-    </div>
+    </>
   );
 }

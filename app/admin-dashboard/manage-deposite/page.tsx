@@ -1,13 +1,17 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Check, X, Clock, DollarSign, Search, Filter, ExternalLink, Loader2, AlertTriangle } from "lucide-react";
+import { Check, X, Clock, DollarSign, Search, ExternalLink, Loader2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
 import DepositsSkeleton from "@/components/LoadingSkeleton/DepositsSkeleton";
+import {
+  CARD,
+  DIVIDER,
+  INPUT,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 interface Deposit {
   _id: string;
@@ -55,7 +59,6 @@ export default function AdminPaymentsPage() {
   // Default profile image constant
   const defaultProfileImage = "https://github.com/shadcn.png";
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [deposits, setDeposits] = useState<Deposit[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -192,52 +195,35 @@ export default function AdminPaymentsPage() {
   );
 
   if (loading && deposits.length === 0) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-background">
-        <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
-            <DepositsSkeleton />
-          </main>
-          <AdminNav />
-        </div>
-      </div>
-    );
+    return <DepositsSkeleton />;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
+    <>
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">Payments Review</h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-                <DollarSign className="w-3 h-3 text-primary" />
-                Finance Management
-              </p>
+            <div className="flex-1">
+              <h1 className={PAGE_TITLE}>Payments Review</h1>
+              <div className="flex items-center gap-4 mt-2">
+                <p className={PAGE_SUBTITLE}>Finance management</p>
+                <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07]" />
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input 
-                  type="text" 
-                  placeholder="Search users..." 
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search users..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-card border border-border rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 w-full md:w-64 shadow-sm"
+                  className={`${INPUT} py-2 pl-10 pr-4 w-full md:w-64`}
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-card border border-border rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 shadow-sm"
+                className={`${INPUT} py-2 px-4 w-auto`}
               >
                 <option value="">All Status</option>
                 <option value="pending">Pending</option>
@@ -247,10 +233,10 @@ export default function AdminPaymentsPage() {
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
-            <div className="p-6 border-b border-border flex items-center justify-between">
-              <h2 className="text-foreground font-bold text-sm uppercase tracking-wider">Transaction History</h2>
-              <DollarSign className="w-5 h-5 text-primary" />
+          <div className={`${CARD} overflow-hidden`}>
+            <div className={`p-6 border-b ${DIVIDER} flex items-center justify-between`}>
+              <h2 className="text-base font-bold tracking-tight text-foreground">Transaction History</h2>
+              <DollarSign className="w-5 h-5 text-emerald-600 dark:text-emerald-300" />
             </div>
 
             <div className="overflow-x-auto">
@@ -258,28 +244,28 @@ export default function AdminPaymentsPage() {
                 <DepositsSkeleton />
               ) : (
                 <table className="w-full text-left">
-                  <thead className="bg-muted text-muted-foreground text-[10px] uppercase tracking-widest font-bold">
-                    <tr>
-                      <th className="px-6 py-4">User Details</th>
-                      <th className="px-6 py-4">Amount</th>
-                      <th className="px-6 py-4">Payment Method</th>
-                      <th className="px-6 py-4">Proof</th>
-                      <th className="px-6 py-4">Submission Date</th>
-                      <th className="px-6 py-4">Status</th>
-                      <th className="px-6 py-4 text-right">Actions</th>
+                  <thead>
+                    <tr className={`border-b ${DIVIDER}`}>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">User Details</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Amount</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Payment Method</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Proof</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Submission Date</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="px-6 py-4 text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className={`divide-y ${DIVIDER}`}>
                     {filteredDeposits.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="px-6 py-12">
                           <div className="flex items-center justify-center py-20">
                             <div className="text-center">
                               <DollarSign className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                              <p className="text-sm font-black uppercase tracking-tighter mb-2">
+                              <p className="text-sm font-bold text-foreground mb-1">
                                 {searchTerm || statusFilter ? 'No deposits found' : 'No deposits found'}
                               </p>
-                              <p className="text-[10px] text-muted-foreground uppercase mb-6">
+                              <p className="text-xs text-muted-foreground">
                                 {searchTerm || statusFilter ? 'Try adjusting your filters' : 'When deposits are made, they will appear here'}
                               </p>
                             </div>
@@ -302,7 +288,7 @@ export default function AdminPaymentsPage() {
                                   target.nextElementSibling?.classList.remove('hidden');
                                 }}
                               />
-                              <div className={`w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hidden`}>
+                              <div className={`w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-300 font-bold text-xs hidden`}>
                                 {deposit.userId?.fullName?.charAt(0) || 'U'}
                               </div>
                               <div className="flex flex-col">
@@ -324,7 +310,7 @@ export default function AdminPaymentsPage() {
                               href={deposit.proofImageUrl} 
                               target="_blank" 
                               rel="noopener noreferrer"
-                              className="text-primary hover:text-foreground text-xs font-medium underline flex items-center gap-1 transition-colors"
+                              className="text-emerald-600 dark:text-emerald-300 hover:text-foreground text-xs font-medium underline flex items-center gap-1 transition-colors"
                             >
                               <ExternalLink className="w-3 h-3" />
                               View Proof
@@ -368,11 +354,6 @@ export default function AdminPaymentsPage() {
               )}
             </div>
           </div>
-        </main>
-
-        <AdminNav />
-      </div>
-
       {/* Confirmation Modal */}
       {confirmModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
@@ -398,7 +379,7 @@ export default function AdminPaymentsPage() {
             </div>
 
             {/* Title */}
-            <h2 className="text-xl font-black text-center uppercase tracking-tight mb-2">
+            <h2 className="text-xl font-bold text-center uppercase tracking-tight mb-2">
               {confirmModal.action === 'approve' ? 'Confirm Deposit' : 'Reject Deposit'}
             </h2>
 
@@ -437,14 +418,14 @@ export default function AdminPaymentsPage() {
               <button
                 onClick={closeConfirmModal}
                 disabled={actionLoading === confirmModal.depositId}
-                className="flex-1 px-4 py-3 cursor-pointer bg-muted text-foreground rounded-lg text-xs font-black uppercase tracking-wider hover:bg-muted/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-3 cursor-pointer bg-muted text-foreground rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-muted/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmAction}
                 disabled={actionLoading === confirmModal.depositId}
-                className={`flex-1 px-4 py-3 cursor-pointer rounded-lg text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
+                className={`flex-1 px-4 py-3 cursor-pointer rounded-lg text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
                   confirmModal.action === 'approve'
                     ? 'bg-teal-500 text-white hover:bg-teal-600'
                     : 'bg-red-500 text-white hover:bg-red-600'
@@ -470,6 +451,6 @@ export default function AdminPaymentsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

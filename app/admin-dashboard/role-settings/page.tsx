@@ -1,12 +1,16 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Users, UserCheck, UserMinus, Mail, MoreVertical, ChevronDown, DollarSign, Loader2 } from "lucide-react";
+import { Users, Mail, MoreVertical, ChevronDown, DollarSign, Loader2 } from "lucide-react";
 import { toast, Toaster } from "sonner";
-import AdminHeader from "@/components/admin-dashboard/AdminHeader";
-import AdminSidebar from "@/components/admin-dashboard/AdminSidebar";
-import AdminNav from "@/components/admin-dashboard/AdminNav";
 import RoleSettingsSkeleton from "@/components/LoadingSkeleton/RoleSettingsSkeleton";
+import {
+  CARD,
+  DIVIDER,
+  INPUT,
+  PAGE_TITLE,
+  PAGE_SUBTITLE,
+} from "@/components/admin-dashboard/ui";
 
 // Shadcn UI Imports
 import {
@@ -41,7 +45,6 @@ export default function AdminRolesPage() {
   // Default profile image constant
   const defaultProfileImage = "https://github.com/shadcn.png";
   
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -114,11 +117,10 @@ export default function AdminRolesPage() {
   // Format currency
   const formatCurrency = (amount: string | number) => {
     const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2
-    }).format(num);
+    return `${new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(num)} XRP`;
   };
 
   // Get display role
@@ -127,53 +129,36 @@ export default function AdminRolesPage() {
   };
 
   if (loading && users.length === 0) {
-    return (
-      <div className="flex h-screen overflow-hidden bg-background">
-        <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-          <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
-            <RoleSettingsSkeleton />
-          </main>
-          <AdminNav />
-        </div>
-      </div>
-    );
+    return <RoleSettingsSkeleton />;
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <AdminHeader sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-24">
+    <>
           {/* Header */}
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none flex items-center gap-4">Role Management</h1>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2 mt-1">
-                <UserCheck className="w-3 h-3 text-primary" />
-                Permissions Control
-              </p>
+            <div className="flex-1">
+              <h1 className={PAGE_TITLE}>Role Management</h1>
+              <div className="flex items-center gap-4 mt-2">
+                <p className={PAGE_SUBTITLE}>Permissions control</p>
+                <div className="h-[1px] flex-1 bg-border dark:bg-white/[0.07]" />
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="relative">
-                <input 
-                  type="text" 
-                  placeholder="Search by name/email/username" 
+                <input
+                  type="text"
+                  placeholder="Search by name/email/username"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-card border border-border rounded-xl py-2 pl-4 pr-4 text-sm focus:ring-2 focus:ring-primary/50 w-full md:w-64 shadow-sm" 
+                  className={`${INPUT} py-2 pl-4 pr-4 w-full md:w-64`}
                 />
               </div>
             </div>
           </div>
 
           {/* Users Table */}
-          <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
+          <div className={`${CARD} overflow-hidden`}>
             {filteredUsers.length === 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
@@ -183,10 +168,10 @@ export default function AdminRolesPage() {
                         <div className="flex items-center justify-center py-20">
                           <div className="text-center">
                             <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                            <p className="text-sm font-black uppercase tracking-tighter mb-2">
+                            <p className="text-sm font-bold text-foreground mb-1">
                               {searchTerm ? 'No users found' : 'No users found'}
                             </p>
-                            <p className="text-[10px] text-muted-foreground uppercase mb-6">
+                            <p className="text-xs text-muted-foreground">
                               {searchTerm ? 'Try adjusting your search terms' : 'When users register, they will appear here'}
                             </p>
                           </div>
@@ -199,17 +184,17 @@ export default function AdminRolesPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="bg-muted text-muted-foreground text-[10px] uppercase tracking-widest font-bold">
-                    <tr>
-                      <th className="px-6 py-4">User</th>
-                      <th className="px-6 py-4">Email</th>
-                      <th className="px-6 py-4">Account Balance</th>
-                      <th className="px-6 py-4">Status</th>
-                      <th className="px-6 py-4">Role</th>
-                      <th className="px-6 py-4 text-right">Actions</th>
+                  <thead>
+                    <tr className={`border-b ${DIVIDER}`}>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">User</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Email</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Account Balance</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Role</th>
+                      <th className="px-6 py-4 text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border text-sm">
+                  <tbody className={`divide-y ${DIVIDER} text-sm`}>
                     {filteredUsers.map(user => (
                       <tr key={user.id} className="group hover:bg-muted/50 transition-colors">
                         <td className="px-6 py-4">
@@ -225,7 +210,7 @@ export default function AdminRolesPage() {
                                 target.nextElementSibling?.classList.remove('hidden');
                               }}
                             />
-                            <div className={`w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs hidden`}>
+                            <div className={`w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-300 font-bold text-xs hidden`}>
                               {user.name.charAt(0)}
                             </div>
                             <div>
@@ -253,7 +238,7 @@ export default function AdminRolesPage() {
                         <td className="px-6 py-4">
                           {/* Shadcn Role Dropdown */}
                           <DropdownMenu>
-                            <DropdownMenuTrigger disabled={updatingUserId === user.id} className="flex items-center gap-2 bg-card border border-border cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                            <DropdownMenuTrigger disabled={updatingUserId === user.id} className="flex items-center gap-2 bg-muted/30 border border-border cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-foreground hover:border-emerald-400/40 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/10 disabled:opacity-50 disabled:cursor-not-allowed">
                               {updatingUserId === user.id ? (
                                 <>
                                   <Loader2 className="w-3 h-3 animate-spin" />
@@ -309,10 +294,6 @@ export default function AdminRolesPage() {
               </div>
             )}
           </div>
-        </main>
-
-        <AdminNav />
-      </div>
-    </div>
+    </>
   );
 }
