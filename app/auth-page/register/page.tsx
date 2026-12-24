@@ -107,12 +107,12 @@ export default function SignupPage() {
       <div className="relative flex min-h-screen flex-col px-6 py-10 sm:px-10">
         {/* Logo */}
         <Link href="/" className="mx-auto inline-flex items-center gap-2.5">
-          <img
+          {/* <img
             src="/logo.png"
             alt="XRP Yield Platform"
             className="h-9 w-9 rounded-full object-contain"
-          />
-          <span className={`${montserrat.className} text-xl font-black italic tracking-tight uppercase`}>
+          /> */}
+          <span className={`${montserrat.className} text-lg font-black italic tracking-tight uppercase`}>
             XRP<span className="text-emerald-500 not-italic ml-1">YIELD</span>
           </span>
         </Link>

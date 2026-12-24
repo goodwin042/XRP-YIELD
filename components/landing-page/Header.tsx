@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
+import {
+  fetchYieldscopeRates,
+  flattenOffers,
+  formatRatePercent,
+} from "@/lib/yieldscope-rates";
 import {
   Menu,
   Moon,
@@ -19,74 +25,76 @@ const plexMono = IBM_Plex_Mono({
 });
 
 const primaryNavLinks = [
-  { name: "Earn", href: "/rates/earn" },
-  { name: "Banks", href: "/cards/bank-savings" },
-  { name: "Crypto cards", href: "/cards/crypto-cards" },
-  { name: "Watchlist", href: "/tools/watchlist" },
-  { name: "Stablecoins", href: "/stablecoins" },
-  { name: "DeFi pools", href: "/rates/defi-pools" },
-  { name: "Portfolio", href: "/tools/portfolio" },
-  { name: "This Week", href: "/rates/this-week" },
-  { name: "Ranked by safety", href: "/platforms/ranked-by-safety" },
+  { name: "Earn", href: "/landing-page/earn" },
+  { name: "Banks", href: "/landing-page/banks" },
+  { name: "Crypto cards", href: "/landing-page/crypto-cards" },
+  { name: "Watchlist", href: "/landing-page/watchlist" },
+  { name: "Stablecoins", href: "/landing-page/stablecoins" },
+  { name: "DeFi pools", href: "/landing-page/defi-pools" },
+  { name: "Portfolio", href: "/landing-page/portfolio" },
+  { name: "This Week", href: "/landing-page/this-week" },
+  { name: "Calculator", href: "/landing-page/calculator" },
 ];
 
 const drawerSections = [
   {
     title: "RATES",
     links: [
-      { name: "Earn", href: "/rates/earn" },
-      { name: "Stablecoins", href: "/stablecoins" },
-      { name: "DeFi pools", href: "/rates/defi-pools" },
-      { name: "Landscape", href: "/rates/landscape" },
-      { name: "Borrow", href: "/rates/borrow" },
-      { name: "This Week", href: "/rates/this-week" },
+      { name: "Earn", href: "/landing-page/earn" },
+      { name: "Stablecoins", href: "/landing-page/stablecoins" },
+      { name: "DeFi pools", href: "/landing-page/defi-pools" },
+      { name: "Landscape", href: "/landing-page/landscape" },
+      { name: "Borrow", href: "/landing-page/borrow" },
+      { name: "This Week", href: "/landing-page/this-week" },
     ],
   },
   {
     title: "BANKS & CRYPTO CARDS",
     links: [
-      { name: "Bank savings", href: "/cards/bank-savings" },
-      { name: "Crypto cards", href: "/cards/crypto-cards" },
+      { name: "Bank savings", href: "/landing-page/banks" },
+      { name: "Crypto cards", href: "/landing-page/crypto-cards" },
     ],
   },
   {
     title: "PLATFORMS",
     links: [
-      { name: "Ranked by safety", href: "/platforms/ranked-by-safety" },
-      { name: "Compare", href: "/tools/compare" },
-      { name: "Platform alternatives", href: "/tools/alternatives" },
-      { name: "Find your yield", href: "/tools/find-your-yield" },
+      { name: "Ranked by safety", href: "/landing-page/safety" },
+      { name: "Compare", href: "/landing-page/compare" },
+      { name: "Platform alternatives", href: "/landing-page/alternatives" },
+      // { name: "Find your yield", href: "/landing-page/find-your-yield" },
     ],
   },
   {
     title: "TOOLS",
     links: [
-      { name: "Calculator", href: "/tools/calculator" },
-      { name: "$1,000 · 30 days", href: "/tools/1000-30-days" },
-      { name: "Portfolio", href: "/tools/portfolio" },
-      { name: "Watchlist", href: "/tools/watchlist" },
-      { name: "Embed widget", href: "/tools/embed-widget" },
-      { name: "Developer API", href: "/tools/developer-api" },
+      { name: "Calculator", href: "/landing-page/calculator" },
+      { name: "$1,000 · 30 days", href: "/landing-page/1000-30-days" },
+      { name: "Portfolio", href: "/landing-page/portfolio" },
+      { name: "Watchlist", href: "/landing-page/watchlist" },
+      { name: "Embed widget", href: "/landing-page/embed-widget" },
+      // { name: "Developer API", href: "/landing-page/developer-api" },
     ],
   },
   {
     title: "LEARN & TRUST",
     links: [
-      { name: "Start here", href: "/start-here" },
-      { name: "Learn", href: "/learn" },
-      { name: "Transparency", href: "/trust/transparency" },
-      { name: "Rate Reality Index", href: "/trust/rate-reality-index" },
-      { name: "Monthly Earn rate research", href: "/trust/monthly-earn-rate-research" },
-      { name: "About", href: "/about" },
-      { name: "Terms of Service", href: "/terms" },
-      { name: "Privacy Policy", href: "/privacy" },
-      { name: "Affiliate Disclosure", href: "/affiliate-disclosure" },
-      { name: "Advertise with us", href: "/advertise" },
+      { name: "Start here", href: "/landing-page/start-here" },
+      // { name: "Learn", href: "/learn" },
+      { name: "Transparency", href: "/landing-page/transparency" },
+      { name: "Rate Reality Index", href: "/landing-page/rate-reality" },
+      { name: "Monthly Earn rate research", href: "/landing-page/monthly-earn" },
+      // { name: "About", href: "/about" },
+      { name: "Terms of Service", href: "/landing-page/terms" },
+      { name: "Privacy Policy", href: "/landing-page/privacy" },
+      { name: "Affiliate Disclosure", href: "/landing-page/disclosure" },
+      { name: "Advertise with us", href: "/landing-page/advertise" },
     ],
   },
 ];
 
-const tickerItems = [
+type TickerItem = { asset: string; rate: string; provider: string };
+
+const FALLBACK_TICKER_ITEMS: TickerItem[] = [
   { asset: "SOSO", rate: "16.9 %", provider: "Bitvavo Staking" },
   { asset: "SKYAI", rate: "14.5 %", provider: "Bitget" },
   { asset: "ICNT", rate: "13.7 %", provider: "Bitget" },
@@ -96,24 +104,37 @@ const tickerItems = [
   { asset: "USDC", rate: "3.73 %", provider: "Bitget" },
 ];
 
+function isPathActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export default function Header() {
   const [isDark, setIsDark] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [tickerItems, setTickerItems] =
+    useState<TickerItem[]>(FALLBACK_TICKER_ITEMS);
+  const pathname = usePathname();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setMounted(true);
     const saved = localStorage.getItem("theme");
     const prefersDark =
       saved === "dark" ||
       (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-    setIsDark(prefersDark);
     document.documentElement.classList.toggle("dark", prefersDark);
+
+    const frame = window.requestAnimationFrame(() => {
+      setMounted(true);
+      setIsDark(prefersDark);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const toggleTheme = () => {
@@ -142,6 +163,26 @@ export default function Header() {
       setTimeout(() => searchInputRef.current?.focus(), 40);
     }
   }, [searchOpen]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchYieldscopeRates()
+      .then((payload) => {
+        if (cancelled) return;
+        const items = flattenOffers(payload)
+          .slice(0, 10)
+          .map((offer) => ({
+            asset: offer.asset,
+            rate: `${formatRatePercent(offer.ratePercent)} %`,
+            provider: offer.platformName,
+          }));
+        if (items.length > 0) setTickerItems(items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const locked = drawerOpen || searchOpen;
@@ -181,6 +222,7 @@ export default function Header() {
           <div className="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-4">
             {/* Logo */}
             <Link href="/" className="inline-flex shrink-0 cursor-pointer items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
                 alt="YieldScope"
@@ -255,15 +297,22 @@ export default function Header() {
             aria-label="Primary sections"
             className="flex items-center gap-5 overflow-x-auto border-t border-neutral-200/70 py-2.5 text-[13px] font-medium text-neutral-600 [scrollbar-width:none] dark:border-white/[0.06] dark:text-[#9ca3af] md:gap-6 md:text-[13.5px] [&::-webkit-scrollbar]:hidden"
           >
-            {primaryNavLinks.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="shrink-0 cursor-pointer transition-colors hover:text-neutral-950 dark:hover:text-white"
-              >
-                {item.name}
-              </Link>
-            ))}
+            {primaryNavLinks.map((item) => {
+              const active = isPathActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={`shrink-0 cursor-pointer transition-colors ${
+                    active
+                      ? "font-semibold text-emerald-600 dark:text-[#22c55e]"
+                      : "text-neutral-600 hover:text-neutral-950 dark:text-[#9ca3af] dark:hover:text-white"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
@@ -337,17 +386,24 @@ export default function Header() {
                   {section.title}
                 </h3>
                 <ul className="space-y-2.5">
-                  {section.links.map((item) => (
-                    <li key={item.name}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setDrawerOpen(false)}
-                        className="block cursor-pointer text-[14px] font-medium text-neutral-700 transition-colors hover:text-emerald-600 dark:text-[#e5e7eb] dark:hover:text-[#22c55e]"
-                      >
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
+                  {section.links.map((item) => {
+                    const active = isPathActive(pathname, item.href);
+                    return (
+                      <li key={item.name}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setDrawerOpen(false)}
+                          className={`block cursor-pointer rounded-md px-2 py-1 text-[14px] transition-colors ${
+                            active
+                              ? "bg-emerald-600/10 font-semibold text-emerald-700 dark:bg-[#22c55e]/10 dark:text-[#22c55e]"
+                              : "font-medium text-neutral-700 hover:bg-neutral-100 hover:text-emerald-600 dark:text-[#e5e7eb] dark:hover:bg-white/5 dark:hover:text-[#22c55e]"
+                          }`}
+                        >
+                          {item.name}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}

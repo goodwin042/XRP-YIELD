@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
 import { ArrowUpRight } from "lucide-react";
-import Header from "@/components/landing-page/Header";
-import Footer from "@/components/landing-page/Footer";
 import XrpYieldBoard from "@/components/XrpYieldBoard";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
@@ -40,8 +38,6 @@ const faqs = [
 export default function HomePage() {
   return (
     <>
-      <Header />
-
       <main
         className={`${inter.className} min-h-screen bg-white text-neutral-900 transition-colors dark:bg-[#090b0b] dark:text-[#f3f4f6]`}
       >
@@ -70,11 +66,11 @@ export default function HomePage() {
             <p className="mt-4 text-[16px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
               Unlock the Earning Potential of Your XRP.
 
-Don't let your XRP sit idle while you plan for the future. Put your digital assets to work, and earn additional rewards while maintaining your long-term holding strategy.
+Don&apos;t let your XRP sit idle while you plan for the future. Put your digital assets to work, and earn additional rewards while maintaining your long-term holding strategy.
 
 Hold with purpose. Earn with strategy. Build for the future.
 
-Your XRP journey is about more than price appreciation, it's about understanding the opportunities within the ecosystem. 
+Your XRP journey is about more than price appreciation, it&apos;s about understanding the opportunities within the ecosystem. 
 
 HODL. EARN. BUILD. GROW. {" "}
               <a
@@ -90,7 +86,7 @@ HODL. EARN. BUILD. GROW. {" "}
 
             <div className="mt-4">
               <Link
-                href="/rates/earn"
+                href="/landing-page/compare"
                 className="inline-flex items-center gap-1.5 text-[15px] font-medium text-emerald-600 transition hover:text-emerald-500 dark:text-[#22c55e] dark:hover:text-[#4ade80]"
               >
                 Compare XRP rates and limits →
@@ -141,8 +137,6 @@ HODL. EARN. BUILD. GROW. {" "}
           </div>
         </div>
       </main>
-
-      <Footer />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { Geist, Geist_Mono } from "next/font/google";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import PublicActivityTracker from "@/components/PublicActivityTracker";
+import LandingChrome from "@/components/landing-page/LandingChrome";
 // import ChatAi from "@/components/landing-page/ChatAi";
 
 const geist = Geist({
@@ -92,7 +93,7 @@ export default function RootLayout({
           <GoogleOneTap />
           {/* <ChatAi /> */}
           <div className="min-h-screen transition-colors duration-300">
-            {children}
+            <LandingChrome>{children}</LandingChrome>
 
             <Toaster
               position="top-center"
