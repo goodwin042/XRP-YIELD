@@ -475,7 +475,7 @@ const MakePaymentPage = () => {
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                router.push('/user-dashboard/FUND_ACCOUNT/deposit');
+                router.push('/user-dashboard/deposit');
               }}
               className={`${PRIMARY_BTN} w-full py-3`}
             >

@@ -12,15 +12,29 @@ export async function POST(request: NextRequest) {
     
     const amount = parseFloat(formData.get('amount') as string);
     const paymentMethod = formData.get('paymentMethod') as string;
-    const file = formData.get('proofImage') as File;
+    const file = formData.get('proofImage');
     const userId = formData.get('userId') as string;
     const username = formData.get('username') as string;
     const userEmail = formData.get('userEmail') as string;
 
     // Validate required fields
-    if (!amount || !paymentMethod || !file || !userId || !username || !userEmail) {
+    if (!amount || !paymentMethod || !userId || !username || !userEmail) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      );
+    }
+
+    if (!(file instanceof File) || file.size === 0) {
+      return NextResponse.json(
+        { error: 'Proof image is required' },
+        { status: 400 }
+      );
+    }
+
+    if (!ObjectId.isValid(userId)) {
+      return NextResponse.json(
+        { error: 'Invalid user' },
         { status: 400 }
       );
     }
@@ -58,16 +72,20 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date(),
     });
 
-    // Send email notification to all admins
-    await sendDepositNotificationToAdmins({
-      depositId: result.insertedId.toString(),
-      username,
-      userEmail,
-      amount,
-      paymentMethod,
-      proofImage: cloudinaryResult.secure_url,
-      transactionId: depositData.transactionId!,
-    });
+    // Send email notification to all admins (non-fatal — deposit is already saved)
+    try {
+      await sendDepositNotificationToAdmins({
+        depositId: result.insertedId.toString(),
+        username,
+        userEmail,
+        amount,
+        paymentMethod,
+        proofImage: cloudinaryResult.secure_url,
+        transactionId: depositData.transactionId!,
+      });
+    } catch (emailError) {
+      console.error('Failed to send deposit admin notification:', emailError);
+    }
 
     await notifyUser(
       new ObjectId(userId),
