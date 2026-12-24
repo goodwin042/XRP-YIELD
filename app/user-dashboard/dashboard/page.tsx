@@ -138,13 +138,13 @@ export default function UserOverviewPage() {
       link: "/user-dashboard/referrals",
       suffix: " XRP",
     },
-    // {
-    //   label: "Active Plans",
-    //   value: financialData.activePlans,
-    //   icon: Layers,
-    //   link: "/user-dashboard/my-investments",
-    //   suffix: "",
-    // },
+    {
+      label: "Active Plans",
+      value: financialData.activePlans,
+      icon: Layers,
+      link: "/user-dashboard/my-investments",
+      suffix: "",
+    },
     {
       label: "Total Deposits",
       value: financialData.totalDeposit,
@@ -185,61 +185,65 @@ export default function UserOverviewPage() {
 </Link>
       </section>
 
-
       {/* Stats Grid */}
-    {/* Stats Grid */}
-<section className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-  {moneyStats.map((stat) => {
-    const isXrp = stat.suffix === " XRP";
-    const usdtValue =
-      isXrp && xrpPrice !== null ? stat.value * xrpPrice : null;
+      <section className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+        {moneyStats.map((stat) => {
+          const isXrp = stat.suffix === " XRP";
+          const usdtValue =
+            isXrp && xrpPrice !== null ? stat.value * xrpPrice : null;
 
-    return (
-      <Link
-        key={stat.label}
-        href={stat.link}
-        className={`${CARD} min-w-0 p-4 flex flex-col gap-3 group hover:border-emerald-500/40 transition-all`}
-      >
-        {/* Icon + label */}
-        <div className="flex items-center justify-between gap-2">
-          <div className={`${GREEN_TILE} w-9 h-9 shrink-0`}>
-            <stat.icon className={`w-4 h-4 ${ACCENT}`} />
-          </div>
-          <p className="text-xs text-muted-foreground font-medium text-right truncate">
-            {stat.label}
-          </p>
-        </div>
+          return (
+            <Link
+              key={stat.label}
+              href={stat.link}
+              className={`${CARD} min-w-0 p-4 flex flex-col gap-2 group hover:border-emerald-500/40 transition-all`}
+            >
+              {/* Label + icon badge */}
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-semibold text-muted-foreground leading-snug">
+                  {stat.label}
+                </p>
+                <div className={`${GREEN_TILE} w-8 h-8 shrink-0 !rounded-full`}>
+                  <stat.icon className={`w-4 h-4 ${ACCENT}`} />
+                </div>
+              </div>
 
-        {/* Value block */}
-        {loading ? (
-          <div className="space-y-1.5">
-            <span className="block h-6 w-20 bg-muted rounded animate-pulse" />
-            {isXrp && (
-              <span className="block h-4 w-14 bg-muted rounded animate-pulse" />
-            )}
-          </div>
-        ) : (
-          <div className="flex items-end justify-between gap-2 min-w-0">
-            <p className="text-lg font-extrabold tracking-tight truncate">
-              {`${formatNumber(stat.value)}${stat.suffix}`}
-            </p>
+              {/* Big value */}
+              {loading ? (
+                <span className="block h-7 w-20 bg-muted rounded animate-pulse" />
+              ) : (
+                <p className="text-xl font-extrabold tracking-tight truncate">
+                  {`${formatNumber(stat.value)}${stat.suffix}`}
+                </p>
+              )}
 
-            {isXrp && (
-              <span
-                className={`${GREEN_TILE} shrink-0 px-2 py-1 text-[11px] font-bold ${ACCENT} whitespace-nowrap`}
-              >
-                {usdtValue !== null
-                  ? `≈ ${formatNumber(usdtValue)} USDT`
-                  : "≈ — USDT"}
-              </span>
-            )}
-          </div>
-        )}
-      </Link>
-    );
-  })}
-</section>
-
+              {/* Bottom accent row */}
+              {loading ? (
+                <span className="block h-4 w-24 bg-muted rounded animate-pulse" />
+              ) : (
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span
+                    className={`${GREEN_TILE} !rounded-full w-4 h-4 shrink-0`}
+                  >
+                    {isXrp ? (
+                      <Wallet className={`w-2.5 h-2.5 ${ACCENT}`} />
+                    ) : (
+                      <Layers className={`w-2.5 h-2.5 ${ACCENT}`} />
+                    )}
+                  </span>
+                  <span className={`text-xs font-bold ${ACCENT} truncate`}>
+                    {isXrp
+                      ? usdtValue !== null
+                        ? `≈ $${formatNumber(usdtValue)}`
+                        : "≈ $—"
+                      : "Live now"}
+                  </span>
+                </div>
+              )}
+            </Link>
+          );
+        })}
+      </section>
 
       {/* Promo / Info Row */}
       <div className="lg:flex lg:items-start grid grid-cols-1 gap-8">
