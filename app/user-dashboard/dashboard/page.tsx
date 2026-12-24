@@ -186,7 +186,7 @@ export default function UserOverviewPage() {
       </section>
 
       {/* Stats Grid */}
-      <section className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+      <section className="grid grid-cols-2 lg:grid-cols-6 md:grid-cols-4 gap-4">
         {moneyStats.map((stat) => {
           const isXrp = stat.suffix === " XRP";
           const usdtValue =

@@ -73,7 +73,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { name: "Contact Messages", icon: Mail, href: `${BASE}/contact-messages` },
       { name: "Danger Zone", icon: ShieldAlert, href: `${BASE}/danger-zone` },
-      { name: "Switch to Trader", icon: User, href: "/user-dashboard/dashboard" },
+      { name: "Switch to User", icon: User, href: "/user-dashboard/dashboard" },
     ],
   },
 ];
