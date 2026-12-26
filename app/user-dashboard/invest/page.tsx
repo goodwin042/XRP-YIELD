@@ -196,26 +196,30 @@ function InvestmentCalculator({
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {/* ── Inputs ── */}
         <div className={`${CARD} space-y-6 p-5 md:p-6`}>
-          {/* Amount Slider */}
+          {/* Amount Input */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className={LABEL}>Investment Amount (XRP)</label>
+              <label className={LABEL} htmlFor="investment-amount">
+                Investment Amount (XRP)
+              </label>
               <span className={`text-sm font-bold tabular-nums ${ACCENT}`}>
                 {amount.toLocaleString()} XRP
               </span>
             </div>
             <input
-              type="range"
+              id="investment-amount"
+              type="number"
               min={100}
               max={100_000_000}
               step={100}
               value={amount}
-              onChange={(e) => setAmount(Number(e.target.value))}
-              className="h-1.5 w-full cursor-pointer rounded-full accent-emerald-500"
+              onChange={(e) => setAmount(Math.max(0, Number(e.target.value) || 0))}
+              placeholder="Enter amount in XRP"
+              className="h-10 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm font-semibold tabular-nums text-foreground outline-none focus:border-emerald-500/50 dark:border-white/10 dark:bg-[#0b0d0c]"
             />
             <div className="mt-1 flex justify-between">
-              <span className="text-[11px] text-muted-foreground">100 XRP</span>
-              <span className="text-[11px] text-muted-foreground">100,000,000 XRP</span>
+              <span className="text-[11px] text-muted-foreground">Min 100 XRP</span>
+              <span className="text-[11px] text-muted-foreground">Max 100,000,000 XRP</span>
             </div>
           </div>
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
 import { ArrowUpRight } from "lucide-react";
-import XrpYieldBoard from "@/components/XrpYieldCalculator";
+import XrpYieldCalculator from "@/components/XrpYieldCalculator";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const plexMono = IBM_Plex_Mono({
