@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
 import { ArrowUpRight } from "lucide-react";
-import XrpYieldBoard from "@/components/XrpYieldBoard";
+import XrpYieldBoard from "@/components/XrpYieldCalculator";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const plexMono = IBM_Plex_Mono({
@@ -84,18 +84,18 @@ HODL. EARN. BUILD. GROW. {" "}
               </a>
             </p>
 
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <Link
                 href="/landing-page/compare"
                 className="inline-flex items-center gap-1.5 text-[15px] font-medium text-emerald-600 transition hover:text-emerald-500 dark:text-[#22c55e] dark:hover:text-[#4ade80]"
               >
                 Compare XRP rates and limits →
               </Link>
-            </div>
+            </div> */}
           </section>
 
           {/* ============ Live XRP yield data ============ */}
-          <XrpYieldBoard />
+          <XrpYieldCalculator />
 
           {/* ============ FAQ Section ============ */}
           <section className="mt-14">
