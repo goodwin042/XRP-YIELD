@@ -104,23 +104,21 @@ const ACTIVITY_COUNTRIES = [
   "se", "no", "lu", "nz", "br", "in", "za",
 ];
 
-const AMOUNT_POOL = [
-  10, 20, 25, 50, 75, 100, 150, 200, 250, 500,
-  1_000, 2_500, 5_000, 10_000, 25_000, 50_000,
-  100_000, 250_000, 500_000, 1_000_000,
-];
+// Round-thousand amounts from 1,000 to 1,000,000 XRP — sampled without
+// replacement so no figure repeats within a generated set.
+const THOUSAND_AMOUNTS = Array.from({ length: 1000 }, (_, i) => (i + 1) * 1_000);
 
 const REAL_USERNAMES = [
-  "sr_xrp", "xrp_maxi", "cobie", "vitalik", "cz_binance", "haydenzad",
-  "ripplexrp", "joebart", "fluffypony", "balajis", "naval", "paulgrillas",
-  "docschum", "btctony", "lunarcrush", "xrp_og", "satoshi_n", "hodlcharts",
-  "whale_alert", "xpring", "ripple_cto", "steveripple", "davidschwartz",
-  "mikeinspace", "bryce", "cryptomike", "thegreatestq", "jaysoncasper",
-  "kovak", "mccullough", "chrislarsen", "scott_nelson", "daniel_brady",
-  "consen_ninja", "gemhunter", "defi_dan", "laurashin", "bankless",
-  "titan_crypto", "guillermo_rou", "jake_gagain", "bitside", "realitycheck",
-  "crypto_banter", "xrp_fan99", "ledger_status", "trezor", "exodus",
-  "toast", "swanbitcoin",
+  "Marcus", "David", "Sarah", "Kyle", "Elena",
+  "Jamal", "Priya", "Lucas", "Hannah", "Omar",
+  "Trent", "Chloe", "Nina", "Derek", "Sofia",
+  "Ryan", "Maya", "Carlos", "Emily", "Tobi",
+  "Jason", "Rachel", "Kevin", "Amara", "Daniel",
+  "Lauren", "Andre", "Fiona", "Ben", "Zara",
+  "Matt", "Olivia", "Tariq", "Grace", "Noah",
+  "Tessa", "Victor", "Isabella", "Ethan", "Chidi",
+  "Adam", "Megan", "Pablo", "Jade", "Liam",
+  "Samantha", "Eric", "Nadia", "Greg", "Claire",
 ];
 
 function shuffled<T>(arr: T[]): T[] {
@@ -138,28 +136,27 @@ const ACTIVITY_VERB: Record<ActivityType, string> = {
   withdraw: "withdrew",
 };
 
-const ACTIVITY_STYLE: Record<ActivityType, string> = {
-  deposit: "text-sky-500 dark:text-sky-400",
-  reward: "text-emerald-600 dark:text-[#22c55e]",
-  withdraw: "text-amber-500 dark:text-amber-400",
-};
+const AMOUNT_COLOR = "text-emerald-600 dark:text-[#22c55e]";
 
 function genActivityItems(count: number): ActivityItem[] {
-  const types: ActivityType[] = ["deposit", "reward", "withdraw"];
+  // Balanced mix: equal deposits, rewards and withdrawals, shuffled
+  const perType = Math.floor(count / 3);
+  const types: ActivityType[] = shuffled([
+    ...Array<ActivityType>(perType).fill("deposit"),
+    ...Array<ActivityType>(perType).fill("reward"),
+    ...Array<ActivityType>(perType).fill("withdraw"),
+  ]);
   // Sample without replacement so no amount or username repeats in a set
-  const amounts = shuffled(AMOUNT_POOL).slice(0, count);
-  const usernames = shuffled(REAL_USERNAMES).slice(0, count);
+  const amounts = shuffled(THOUSAND_AMOUNTS).slice(0, count);
+  const usernames = shuffled(REAL_USERNAMES);
   const countries = shuffled(ACTIVITY_COUNTRIES);
-  return Array.from({ length: count }, (_, i) => {
-    const type = types[Math.floor(Math.random() * types.length)];
-    return {
-      id: Date.now() + i,
-      username: usernames[i % usernames.length],
-      code: countries[i % countries.length],
-      type,
-      amount: amounts[i % amounts.length],
-    };
-  });
+  return Array.from({ length: count }, (_, i) => ({
+    id: Date.now() + i,
+    username: usernames[i % usernames.length],
+    code: countries[i % countries.length],
+    type: types[i % types.length],
+    amount: amounts[i % amounts.length],
+  }));
 }
 
 function isPathActive(pathname: string, href: string) {
@@ -223,10 +220,7 @@ export default function Header() {
   }, [searchOpen]);
 
   useEffect(() => {
-    setTickerItems(genActivityItems(14));
-    // Regenerate periodically so users, amounts and events keep fluctuating
-    const interval = setInterval(() => setTickerItems(genActivityItems(14)), 20_000);
-    return () => clearInterval(interval);
+    setTickerItems(genActivityItems(60));
   }, []);
 
   useEffect(() => {
@@ -385,7 +379,7 @@ export default function Header() {
                     <span className="text-neutral-500 dark:text-[#8b929a]">
                       {ACTIVITY_VERB[item.type]}
                     </span>
-                    <span className={`font-semibold ${ACTIVITY_STYLE[item.type]}`}>
+                    <span className={`font-semibold ${AMOUNT_COLOR}`}>
                       {item.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} XRP
                     </span>
                   </div>
@@ -554,7 +548,7 @@ export default function Header() {
           }
         }
         .ys-ticker-track {
-          animation: ysTickerSlide 60s linear infinite;
+          animation: ysTickerSlide 200s linear infinite;
           will-change: transform;
         }
         .ys-ticker-wrap:hover .ys-ticker-track {
