@@ -46,7 +46,7 @@ const faqs = [
 const stats = [
   { value: "5M+", label: "Users" },
   { value: "$500M+", label: "Deposits" },
-  { value: "$150M+", label: "Withdrawals" },
+  { value: "$150M+", label: "Rewards" },
   { value: "$150M+", label: "Withdrawals" },
 ];
 
