@@ -5,11 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
 import {
-  fetchYieldscopeRates,
-  flattenOffers,
-  formatRatePercent,
-} from "@/lib/yieldscope-rates";
-import {
   Menu,
   Moon,
   Search,
@@ -46,6 +41,7 @@ const drawerSections = [
       { name: "Landscape", href: "/landing-page/landscape" },
       { name: "Borrow", href: "/landing-page/borrow" },
       { name: "This Week", href: "/landing-page/this-week" },
+      { name: "Crypto Earn by country", href: "/landing-page/usd-yield" },
     ],
   },
   {
@@ -83,7 +79,7 @@ const drawerSections = [
       { name: "Transparency", href: "/landing-page/transparency" },
       { name: "Rate Reality Index", href: "/landing-page/rate-reality" },
       { name: "Monthly Earn rate research", href: "/landing-page/monthly-earn" },
-      // { name: "About", href: "/about" },
+      { name: "About", href: "/landing-page/about" },
       { name: "Terms of Service", href: "/landing-page/terms" },
       { name: "Privacy Policy", href: "/landing-page/privacy" },
       { name: "Affiliate Disclosure", href: "/landing-page/disclosure" },
@@ -92,17 +88,79 @@ const drawerSections = [
   },
 ];
 
-type TickerItem = { asset: string; rate: string; provider: string };
+type ActivityType = "deposit" | "reward" | "withdraw";
 
-const FALLBACK_TICKER_ITEMS: TickerItem[] = [
-  { asset: "SOSO", rate: "16.9 %", provider: "Bitvavo Staking" },
-  { asset: "SKYAI", rate: "14.5 %", provider: "Bitget" },
-  { asset: "ICNT", rate: "13.7 %", provider: "Bitget" },
-  { asset: "TRUMP", rate: "10.9 %", provider: "Bitget" },
-  { asset: "KITE", rate: "10 %", provider: "Toobit" },
-  { asset: "USDT", rate: "4.5 %", provider: "Kraken" },
-  { asset: "USDC", rate: "3.73 %", provider: "Bitget" },
+type ActivityItem = {
+  id: number;
+  username: string;
+  code: string;
+  type: ActivityType;
+  amount: number;
+};
+
+const ACTIVITY_COUNTRIES = [
+  "us", "gb", "ae", "ch", "de", "fr", "sa", "jp",
+  "ca", "au", "sg", "nl", "it", "es", "kr", "ie",
+  "se", "no", "lu", "nz", "br", "in", "za",
 ];
+
+const AMOUNT_POOL = [
+  10, 20, 25, 50, 75, 100, 150, 200, 250, 500,
+  1_000, 2_500, 5_000, 10_000, 25_000, 50_000,
+  100_000, 250_000, 500_000, 1_000_000,
+];
+
+const REAL_USERNAMES = [
+  "sr_xrp", "xrp_maxi", "cobie", "vitalik", "cz_binance", "haydenzad",
+  "ripplexrp", "joebart", "fluffypony", "balajis", "naval", "paulgrillas",
+  "docschum", "btctony", "lunarcrush", "xrp_og", "satoshi_n", "hodlcharts",
+  "whale_alert", "xpring", "ripple_cto", "steveripple", "davidschwartz",
+  "mikeinspace", "bryce", "cryptomike", "thegreatestq", "jaysoncasper",
+  "kovak", "mccullough", "chrislarsen", "scott_nelson", "daniel_brady",
+  "consen_ninja", "gemhunter", "defi_dan", "laurashin", "bankless",
+  "titan_crypto", "guillermo_rou", "jake_gagain", "bitside", "realitycheck",
+  "crypto_banter", "xrp_fan99", "ledger_status", "trezor", "exodus",
+  "toast", "swanbitcoin",
+];
+
+function shuffled<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const ACTIVITY_VERB: Record<ActivityType, string> = {
+  deposit: "deposited",
+  reward: "earned",
+  withdraw: "withdrew",
+};
+
+const ACTIVITY_STYLE: Record<ActivityType, string> = {
+  deposit: "text-sky-500 dark:text-sky-400",
+  reward: "text-emerald-600 dark:text-[#22c55e]",
+  withdraw: "text-amber-500 dark:text-amber-400",
+};
+
+function genActivityItems(count: number): ActivityItem[] {
+  const types: ActivityType[] = ["deposit", "reward", "withdraw"];
+  // Sample without replacement so no amount or username repeats in a set
+  const amounts = shuffled(AMOUNT_POOL).slice(0, count);
+  const usernames = shuffled(REAL_USERNAMES).slice(0, count);
+  const countries = shuffled(ACTIVITY_COUNTRIES);
+  return Array.from({ length: count }, (_, i) => {
+    const type = types[Math.floor(Math.random() * types.length)];
+    return {
+      id: Date.now() + i,
+      username: usernames[i % usernames.length],
+      code: countries[i % countries.length],
+      type,
+      amount: amounts[i % amounts.length],
+    };
+  });
+}
 
 function isPathActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -116,7 +174,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [tickerItems, setTickerItems] =
-    useState<TickerItem[]>(FALLBACK_TICKER_ITEMS);
+    useState<ActivityItem[]>([]);
   const pathname = usePathname();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -165,23 +223,10 @@ export default function Header() {
   }, [searchOpen]);
 
   useEffect(() => {
-    let cancelled = false;
-    fetchYieldscopeRates()
-      .then((payload) => {
-        if (cancelled) return;
-        const items = flattenOffers(payload)
-          .slice(0, 10)
-          .map((offer) => ({
-            asset: offer.asset,
-            rate: `${formatRatePercent(offer.ratePercent)} %`,
-            provider: offer.platformName,
-          }));
-        if (items.length > 0) setTickerItems(items);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
+    setTickerItems(genActivityItems(14));
+    // Regenerate periodically so users, amounts and events keep fluctuating
+    const interval = setInterval(() => setTickerItems(genActivityItems(14)), 20_000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -205,7 +250,7 @@ export default function Header() {
 
   const filteredLinks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return allSearchableLinks.slice(0, 8);
+    if (!q) return allSearchableLinks;
     return allSearchableLinks.filter(
       (item) =>
         item.name.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)
@@ -318,24 +363,30 @@ export default function Header() {
 
         {/* Live Ticker Strip — slides continuously from right to left */}
         <div
-          className={`${plexMono.className} group relative flex overflow-hidden border-t border-neutral-200/80 bg-neutral-100/60 py-2 text-[11.5px] dark:border-white/[0.06] dark:bg-[#090b0b] md:text-[12px]`}
+          className={`${plexMono.className} ys-ticker-wrap group relative flex overflow-hidden border-t border-neutral-200/80 bg-neutral-100/60 py-2 text-[11.5px] dark:border-white/[0.06] dark:bg-[#090b0b] md:text-[12px]`}
         >
           <div className="ys-ticker-track flex shrink-0 items-center whitespace-nowrap group-hover:[animation-play-state:paused]">
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center">
                 {tickerItems.map((item, idx) => (
                   <div
-                    key={`${dup}-${item.asset}-${idx}`}
+                    key={`${dup}-${item.id}-${idx}`}
                     className="mx-5 inline-flex items-center gap-1.5 md:mx-6"
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`https://flagcdn.com/w40/${item.code}.png`}
+                      alt=""
+                      className="h-3 w-[18px] shrink-0 rounded-[2px] object-cover"
+                    />
                     <span className="font-medium tracking-wider text-neutral-700 dark:text-[#d1d5db]">
-                      {item.asset}
-                    </span>
-                    <span className="font-semibold text-emerald-600 dark:text-[#22c55e]">
-                      {item.rate}
+                      {item.username}
                     </span>
                     <span className="text-neutral-500 dark:text-[#8b929a]">
-                      {item.provider}
+                      {ACTIVITY_VERB[item.type]}
+                    </span>
+                    <span className={`font-semibold ${ACTIVITY_STYLE[item.type]}`}>
+                      {item.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} XRP
                     </span>
                   </div>
                 ))}
@@ -503,8 +554,11 @@ export default function Header() {
           }
         }
         .ys-ticker-track {
-          animation: ysTickerSlide 32s linear infinite;
+          animation: ysTickerSlide 60s linear infinite;
           will-change: transform;
+        }
+        .ys-ticker-wrap:hover .ys-ticker-track {
+          animation-play-state: paused;
         }
       `}</style>
     </>

@@ -114,45 +114,96 @@ export default function HomePage() {
       >
         <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-8 sm:px-6 md:pt-12 lg:px-8">
           {/* ============ Hero Section ============ */}
-          <section className="max-w-xl">
-            <div
-              className={`${plexMono.className} inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-emerald-600 dark:text-[#22c55e]`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/WALLET_LOGOS/XRP-XRP-1024.png"
-                alt="XRP"
-                className="h-4 w-4 rounded-full object-contain"
-              />
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#22c55e]" />
-              <span>XRP YIELD</span>
-            </div>
+          <section className="w-full">
+  <div
+    className={`${plexMono.className} inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.14em] text-emerald-600 dark:text-[#22c55e]`}
+  >
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img
+      src="/WALLET_LOGOS/XRP-XRP-1024.png"
+      alt="XRP"
+      className="h-6 w-6 rounded-full object-contain"
+    />
+    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#22c55e]" />
+    <span>XRP YIELD</span>
+  </div>
 
-            <h1
-              className={`${instrumentSerif.className} mt-3 text-[48px] leading-[1.06] tracking-tight text-neutral-950 dark:text-white sm:text-[56px]`}
-            >
-              Earn on your XRP
-            </h1>
+  {/* Stacked on mobile, 2-column flex/grid on large screens */}
+  <div className="mt-4 flex flex-col gap-6 lg:mt-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
+    {/* Image: first on mobile, right column on desktop */}
+    <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 dark:border-white/[0.08] lg:order-2 lg:col-span-6">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/xrpbanner.png"
+        alt="XRP digital asset banner"
+        className="h-full w-full object-cover"
+      />
+    </div>
 
-            <p className="mt-4 text-[16px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
-              Unlock the Earning Potential of Your XRP. Don&apos;t let your XRP
-              sit idle while you plan for the future. Put your digital assets to
-              work, and earn additional rewards while maintaining your long-term
-              holding strategy. Hold with purpose. Earn with strategy. Build for
-              the future. Your XRP journey is about more than price
-              appreciation, it&apos;s about understanding the opportunities
-              within the ecosystem. HODL. EARN. BUILD. GROW.{" "}
-              <a
-                href="https://xrpl.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-neutral-900 underline decoration-neutral-400 underline-offset-4 transition hover:text-emerald-600 dark:text-[#e5e7eb] dark:decoration-white/40 dark:hover:text-[#22c55e]"
-              >
-                XRPL
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </p>
-          </section>
+    {/* Pill, Headline, Copy & Buttons: second on mobile, left column on desktop */}
+    <div className="lg:order-1 lg:col-span-6">
+      <div
+        className={`${plexMono.className} inline-flex items-center rounded-full border border-emerald-600/25 bg-emerald-600/10 px-3.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-emerald-700 dark:border-[#22c55e]/25 dark:bg-[#22c55e]/10 dark:text-[#22c55e]`}
+      >
+        THE NEXT GENERATION OF DIGITAL FINANCE
+      </div>
+
+      <h2
+        className={`${instrumentSerif.className} mt-3 text-[36px] leading-[1.08] tracking-tight text-neutral-950 dark:text-white sm:text-[42px] lg:text-[52px]`}
+      >
+        Make Your XRP Work Smarter.
+      </h2>
+
+      <p className="mt-2.5 text-[16px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af] lg:text-[17px]">
+        Explore innovative digital asset opportunities with a platform built
+        around transparency, security and a better XRP experience.
+      </p>
+
+      {/* Sign Up / Sign In buttons */}
+      <div className="mt-6 flex gap-3 sm:flex-row lg:max-w-md">
+        <Link
+          href="/auth-page/register"
+          className="inline-flex flex-1 items-center justify-center rounded-full bg-[#1d8f47] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_0_24px_rgba(29,143,71,0.35)] transition hover:bg-[#22a352]"
+        >
+          Sign Up
+        </Link>
+        <Link
+          href="/auth-page/login"
+          className="inline-flex flex-1 items-center justify-center rounded-full border border-neutral-300 bg-transparent px-6 py-3.5 text-[15px] font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-white/15 dark:text-white dark:hover:bg-white/[0.06]"
+        >
+          Sign In
+        </Link>
+      </div>
+    </div>
+  </div>
+
+  {/* Bottom full-width intro copy */}
+  <div className="mt-8 lg:mt-12">
+    <h1
+      className={`${instrumentSerif.className} text-[48px] leading-[1.06] tracking-tight text-neutral-950 dark:text-white sm:text-[56px]`}
+    >
+      Earn on your XRP
+    </h1>
+
+    <p className="mt-4 text-[16px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
+      Unlock the Earning Potential of Your XRP. Don&apos;t let your XRP sit idle
+      while you plan for the future. Put your digital assets to work, and earn
+      additional rewards while maintaining your long-term holding strategy. Hold
+      with purpose. Earn with strategy. Build for the future. Your XRP journey
+      is about more than price appreciation, it&apos;s about understanding the
+      opportunities within the ecosystem. HODL. EARN. BUILD. GROW.{" "}
+      <a
+        href="https://xrpl.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-0.5 text-neutral-900 underline decoration-neutral-400 underline-offset-4 transition hover:text-emerald-600 dark:text-[#e5e7eb] dark:decoration-white/40 dark:hover:text-[#22c55e]"
+      >
+        XRPL
+        <ArrowUpRight className="h-3.5 w-3.5" />
+      </a>
+    </p>
+  </div>
+</section>
 
           {/* ============ Live XRP yield data ============ */}
           <XrpYieldCalculator />

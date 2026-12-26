@@ -152,7 +152,7 @@ export default function Footer() {
             Links to exchanges, wallets and cards go directly to the provider. YieldScope currently
             earns no referral commissions from these links.{" "}
             <Link
-              href="/methodology"
+              href="#"
               className="text-emerald-600 underline underline-offset-4 hover:text-emerald-500 dark:text-[#22c55e] dark:hover:text-[#4ade80]"
             >
               Full methodology →

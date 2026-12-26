@@ -31,7 +31,7 @@ const PRODUCT = {
 };
 
 const MIN = 100;
-const MAX = 500_000;
+const MAX = 1_000_000;
 const TIMEFRAMES = [30, 90, 180, 365];
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
@@ -68,8 +68,8 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
   ].filter(Boolean) as string[];
 
   return (
-    <div className="mt-8 max-w-[620px] space-y-10">
-      <section>
+    <div className="mt-8 space-y-10">
+      <section className="max-w-[620px]">
         <h2 className="text-lg font-semibold leading-tight tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
           Earn up to {PRODUCT.apy}% Steady APY
         </h2>
@@ -78,7 +78,7 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
         </p>
         <ul className="mt-5 space-y-2.5">
           {points.map((point) => (
-            <li key={point} className="flex items-center gap-2.5 text-[14px] text-neutral-800 dark:text-[#e5e7eb]">
+            <li key={point} className="flex items-center gap-2.5 text-[12px] text-neutral-800 dark:text-[#e5e7eb]">
               <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-[#22c55e]" aria-hidden />
               {point}
             </li>
@@ -86,7 +86,7 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/[0.08] dark:bg-[#0c0f10] sm:p-7">
+      <section className="mx-auto max-w-[620px] rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/[0.08] dark:bg-[#0c0f10] sm:p-7">
         <h3 className="text-[24px] font-semibold text-neutral-900 dark:text-white">
           See how much you could earn
         </h3>
@@ -125,8 +125,8 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
 </div>
         <div className="mt-2 flex justify-between text-[13px] text-neutral-500 dark:text-[#8b929a]">
           <span>$100</span>
-          <span>$250,000</span>
           <span>$500,000</span>
+          <span>$1,000,000</span>
         </div>
 
         <p className="mt-8 text-[18px] font-medium text-neutral-900 dark:text-white">
@@ -178,7 +178,7 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
 
           <Link
             href={PRODUCT.signupHref}
-            className="mt-5 flex items-center justify-between rounded-xl bg-emerald-400 p-2 pl-12 text-[15px] font-semibold text-neutral-950 hover:bg-emerald-300"
+            className="mt-5 flex items-center justify-between rounded-xl bg-[#1d8f47] p-2 pl-12 text-[15px] font-semibold text-white shadow-[0_0_24px_rgba(29,143,71,0.35)] transition hover:bg-[#22a352]"
           >
             <span className="flex-1">Create account</span>
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-950 text-white">
