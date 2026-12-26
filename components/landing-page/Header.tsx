@@ -361,7 +361,7 @@ export default function Header() {
           role="dialog"
           aria-modal="true"
           aria-label="All pages"
-          className={`${inter.className} fixed inset-y-0 right-0 flex w-full max-w-[390px] flex-col border-l border-neutral-200 bg-white text-neutral-900 shadow-2xl transition-transform duration-300 ease-out dark:border-white/10 dark:bg-[#0f1112] dark:text-[#f3f4f6] ${
+          className={`${inter.className} fixed inset-y-0 right-0 flex w-full max-w-[500px] flex-col border-l border-neutral-200 bg-white text-neutral-900 shadow-2xl transition-transform duration-300 ease-out dark:border-white/10 dark:bg-[#0f1112] dark:text-[#f3f4f6] ${
             drawerOpen ? "translate-x-0" : "translate-x-full"
           }`}
         >

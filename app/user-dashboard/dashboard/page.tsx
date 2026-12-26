@@ -24,19 +24,17 @@ const PRIMARY_BTN =
 const SECONDARY_BTN =
   "inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card dark:bg-white/[0.03] text-foreground text-xs font-bold px-5 py-2.5 transition-all hover:border-emerald-500/40 hover:text-emerald-500";
 
-// Helper function to format numbers with K, M, B notation
+// Format numbers in full (no K/M/B abbreviation)
 const formatNumber = (num: number): string => {
   num = num ?? 0;
-  if (num >= 1000000000) {
-    return (num / 1000000000).toFixed(1) + "B";
-  }
-  if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + "M";
-  }
-  if (num >= 1000) {
-    return (num / 1000).toFixed(1) + "K";
-  }
   return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
+};
+
+const formatUsd = (num: number): string => {
+  return `$${num.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 };
 
 export default function UserOverviewPage() {
@@ -108,6 +106,10 @@ export default function UserOverviewPage() {
 
     fetchUserData();
     fetchXrpPrice();
+
+    // Poll the live XRP price so USD equivalents fluctuate in the UI only
+    const priceInterval = setInterval(fetchXrpPrice, 5_000);
+    return () => clearInterval(priceInterval);
   }, []);
 
   const moneyStats: {
@@ -116,6 +118,7 @@ export default function UserOverviewPage() {
     icon: React.ElementType;
     link: string;
     suffix: string;
+    showUsd?: boolean;
   }[] = [
     {
       label: "Total XRP Balance",
@@ -123,6 +126,7 @@ export default function UserOverviewPage() {
       icon: Coins,
       link: "/user-dashboard/transactions",
       suffix: " XRP",
+      showUsd: true,
     },
     {
       label: "Total Rewards",
@@ -130,6 +134,7 @@ export default function UserOverviewPage() {
       icon: Gift,
       link: "/user-dashboard/transactions",
       suffix: " XRP",
+      showUsd: true,
     },
     {
       label: "Total Referral",
@@ -151,6 +156,7 @@ export default function UserOverviewPage() {
       icon: ArrowDownCircle,
       link: "/user-dashboard/transactions",
       suffix: " XRP",
+      showUsd: true,
     },
     {
       label: "Total Withdrawals",
@@ -158,6 +164,7 @@ export default function UserOverviewPage() {
       icon: ArrowUpRight,
       link: "/user-dashboard/transactions",
       suffix: " XRP",
+      showUsd: true,
     },
   ];
 
@@ -190,7 +197,7 @@ export default function UserOverviewPage() {
         {moneyStats.map((stat) => {
           const isXrp = stat.suffix === " XRP";
           const usdtValue =
-            isXrp && xrpPrice !== null ? stat.value * xrpPrice : null;
+            stat.showUsd && xrpPrice !== null ? stat.value * xrpPrice : null;
 
           return (
             <Link
@@ -212,7 +219,7 @@ export default function UserOverviewPage() {
               {loading ? (
                 <span className="block h-7 w-20 bg-muted rounded animate-pulse" />
               ) : (
-                <p className="text-xl font-extrabold tracking-tight truncate">
+                <p className="text-base lg:text-lg font-extrabold tracking-tight truncate">
                   {`${formatNumber(stat.value)}${stat.suffix}`}
                 </p>
               )}
@@ -232,9 +239,9 @@ export default function UserOverviewPage() {
                     )}
                   </span>
                   <span className={`text-xs font-bold ${ACCENT} truncate`}>
-                    {isXrp
+                    {stat.showUsd
                       ? usdtValue !== null
-                        ? `≈ $${formatNumber(usdtValue)}`
+                        ? `≈ ${formatUsd(usdtValue)}`
                         : "≈ $—"
                       : "Live now"}
                   </span>
