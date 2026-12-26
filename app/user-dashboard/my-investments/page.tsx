@@ -17,6 +17,8 @@ import {
   DollarSign,
   Trash2,
   X,
+  Wallet,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -79,13 +81,17 @@ function bannerFor(id: string): string {
 }
 
 // ─── Helper Functions ───────────────────────────────────────────────────────
-function formatCompactNumber(num: number): string {
-  // Trim to 6 decimals so tiny XRP amounts don't render as long floats
-  const trimmed = parseFloat(num.toFixed(6));
-  if (Math.abs(trimmed) < 1000) return trimmed.toString();
-  if (Math.abs(trimmed) < 1000000) return (trimmed / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-  if (Math.abs(trimmed) < 1000000000) return (trimmed / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-  return (trimmed / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
+// Format numbers in full (no k/M/B abbreviation)
+function formatNumber(num: number): string {
+  num = num ?? 0;
+  return num.toLocaleString(undefined, { maximumFractionDigits: 6 });
+}
+
+function formatUsd(num: number): string {
+  return `$${num.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -233,32 +239,28 @@ function InvestmentCard({ inv, onDelete, onRefresh }: { inv: Investment; onDelet
 
       <div className="p-4 md:p-6 space-y-5">
         {/* Core Stats Grid */}
-        <div className={`grid grid-cols-3 gap-4 ${TILE} p-4`}>
-          <div className="space-y-1">
-            <span className={`${LABEL} block`}>
-              Principal
-            </span>
-            <p className="text-lg font-bold tracking-tight text-foreground">
-              {inv.investmentAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
-            </p>
-          </div>
-          <div className="space-y-1 border-x border-border dark:border-white/[0.07] px-4">
-            <span className={`${LABEL} block`}>
-              Profit
-            </span>
-            <p className={`text-lg font-bold tracking-tight ${ACCENT}`}>
-              {inv.profitEarned.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
-            </p>
-          </div>
-          <div className="space-y-1 text-right">
-            <span className={`${LABEL} block`}>
-              Timeline
-            </span>
-            <p className="text-lg font-bold tracking-tight text-foreground">
-              {inv.daysPassed}/{inv.durationDays}d
-            </p>
-          </div>
-        </div>
+        <div className={`grid grid-cols-1 divide-y divide-border dark:divide-white/[0.07] sm:grid-cols-3 sm:divide-x sm:divide-y-0 ${TILE} p-4`}>
+  <div className="flex min-w-0 items-center justify-between gap-3 pb-3 sm:block sm:space-y-1 sm:pb-0 sm:pr-4">
+    <span className={`${LABEL} block`}>Principal</span>
+    <p className="min-w-0 break-words text-right text-sm font-bold tracking-tight text-foreground sm:text-left">
+      {inv.investmentAmount.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
+    </p>
+  </div>
+
+  <div className="flex min-w-0 items-center justify-between gap-3 py-3 sm:block sm:space-y-1 sm:px-4 sm:py-0">
+    <span className={`${LABEL} block`}>Profit</span>
+    <p className={`min-w-0 break-words text-right text-sm font-bold tracking-tight sm:text-left ${ACCENT}`}>
+      {inv.profitEarned.toLocaleString(undefined, { maximumFractionDigits: 6 })} XRP
+    </p>
+  </div>
+
+  <div className="flex min-w-0 items-center justify-between gap-3 pt-3 sm:block sm:space-y-1 sm:pl-4 sm:pt-0 sm:text-right">
+    <span className={`${LABEL} block`}>Timeline</span>
+    <p className="text-sm font-bold tracking-tight text-foreground">
+      {inv.daysPassed}/{inv.durationDays}d
+    </p>
+  </div>
+</div>
 
         {/* Progress Bar */}
         <div className="space-y-2">
@@ -498,9 +500,31 @@ export default function MyInvestmentsPage() {
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showSlidePanel, setShowSlidePanel] = useState(false);
+  const [xrpPrice, setXrpPrice] = useState<number | null>(null);
 
   useEffect(() => {
     fetchInvestments();
+
+    const fetchXrpPrice = async () => {
+      try {
+        const response = await fetch(
+          process.env.NEXT_PUBLIC_COINGECKO_API_URL ||
+            "https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd"
+        );
+        const result = await response.json();
+        if (typeof result?.ripple?.usd === "number") {
+          setXrpPrice(result.ripple.usd);
+        }
+      } catch (error) {
+        console.error("Error fetching XRP price:", error);
+      }
+    };
+
+    fetchXrpPrice();
+
+    // Poll the live XRP price so USD equivalents fluctuate in the UI only
+    const priceInterval = setInterval(fetchXrpPrice, 5_000);
+    return () => clearInterval(priceInterval);
   }, []);
 
   const fetchInvestments = async () => {
@@ -532,27 +556,37 @@ export default function MyInvestmentsPage() {
       })
       : investments.filter((inv) => inv.status === activeTab);
 
-  const stats = [
+  const stats: {
+    label: string;
+    value: number;
+    suffix: string;
+    icon: React.ElementType;
+    showUsd?: boolean;
+  }[] = [
     {
       label: "Total Invested",
-      value: `${formatCompactNumber(investments.reduce((sum, inv) => sum + inv.investmentAmount, 0))} XRP`,
+      value: investments.reduce((sum, inv) => sum + inv.investmentAmount, 0),
+      suffix: " XRP",
       icon: Briefcase,
+      showUsd: true,
     },
     {
       label: "Cumulative Rewards",
-      value: `${formatCompactNumber(investments.reduce((sum, inv) => sum + inv.profitEarned, 0))} XRP`,
+      value: investments.reduce((sum, inv) => sum + inv.profitEarned, 0),
+      suffix: " XRP",
       icon: TrendingUp,
+      showUsd: true,
     },
     {
       label: "Active Nodes",
-      value: investments.filter((i) => i.status === "active").length.toString(),
+      value: investments.filter((i) => i.status === "active").length,
+      suffix: "",
       icon: ShieldCheck,
     },
     {
       label: "Completed",
-      value: investments
-        .filter((i) => i.status === "completed")
-        .length.toString(),
+      value: investments.filter((i) => i.status === "completed").length,
+      suffix: "",
       icon: ArrowUpRight,
     },
   ];
@@ -604,27 +638,63 @@ export default function MyInvestmentsPage() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {stats.map((stat, i) => (
-            <div
-              key={i}
-              className={`${CARD} px-5 py-3 cursor-pointer hover:border-emerald-400/40 transition-colors group`}
-            >
-              {/* Icon container */}
+          {stats.map((stat) => {
+            const isXrp = stat.suffix === " XRP";
+            const usdtValue =
+              stat.showUsd && xrpPrice !== null ? stat.value * xrpPrice : null;
+
+            return (
               <div
-                className={`inline-flex w-fit p-2 rounded-xl ${GREEN_TILE} transition-colors group-hover:border-emerald-400/50`}
+                key={stat.label}
+                className={`${CARD} min-w-0 p-4 flex flex-col gap-1 hover:border-emerald-400/40 transition-all`}
               >
-                <stat.icon className={`w-5 h-5 ${ACCENT}`} />
+                {/* Label + icon badge */}
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold text-muted-foreground leading-snug">
+                    {stat.label}
+                  </p>
+                  <div
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${GREEN_TILE}`}
+                  >
+                    <stat.icon className={`h-4 w-4 ${ACCENT}`} />
+                  </div>
+                </div>
+
+                {/* Big value */}
+                {isLoading ? (
+                  <span className="block h-7 w-20 bg-muted rounded animate-pulse" />
+                ) : (
+                  <p className="text-lg font-extrabold tracking-tight truncate">
+                    {`${formatNumber(stat.value)}${stat.suffix}`}
+                  </p>
+                )}
+
+                {/* Bottom accent row */}
+                {isLoading ? (
+                  <span className="block h-4 w-24 bg-muted rounded animate-pulse" />
+                ) : (
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${GREEN_TILE}`}
+                    >
+                      {isXrp ? (
+                        <Wallet className={`h-2.5 w-2.5 ${ACCENT}`} />
+                      ) : (
+                        <Layers className={`h-2.5 w-2.5 ${ACCENT}`} />
+                      )}
+                    </span>
+                    <span className={`text-xs font-bold ${ACCENT} truncate`}>
+                      {stat.showUsd
+                        ? usdtValue !== null
+                          ? `≈ ${formatUsd(usdtValue)}`
+                          : "≈ $—"
+                        : "Live now"}
+                    </span>
+                  </div>
+                )}
               </div>
-
-              <p className="text-xl font-extrabold tracking-tight text-foreground mt-1">
-                {stat.value}
-              </p>
-
-              <p className="text-xs font-medium text-muted-foreground">
-                {stat.label}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* <TradingView /> */}
