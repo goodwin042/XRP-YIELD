@@ -94,35 +94,35 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
         <label htmlFor="xrp-amount" className="mt-6 block text-[14px] font-medium text-neutral-800 dark:text-[#e5e7eb]">
           Amount
         </label>
-        <div className={`${field} mt-2 overflow-hidden`}>
-          <div className="flex items-center gap-1.5 px-4 pt-3.5">
-            <span>$</span>
-            <input
-              id="xrp-amount"
-              inputMode="numeric"
-              value={amount}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, "");
-                setAmount(digits && Number(digits) > MAX ? String(MAX) : digits);
-              }}
-              onBlur={() => value < MIN && setAmount(String(MIN))}
-              className="w-full bg-transparent outline-none"
-            />
-          </div>
-          <input
-            type="range"
-            aria-label="Amount slider"
-            min={MIN}
-            max={MAX}
-            step={100}
-            value={Math.max(value, MIN)}
-            onChange={(e) => setAmount(e.target.value)}
-            style={{
-              background: `linear-gradient(to right, #059669 ${fill}%, rgba(16,185,129,0.2) ${fill}%)`,
-            }}
-            className="mt-3 block h-2 w-full cursor-pointer appearance-none [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-emerald-600 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-emerald-600 [&::-webkit-slider-thumb]:shadow"
-          />
-        </div>
+        <div className="mt-2">
+  <div className={`${field} flex items-center gap-1.5 px-4 py-3.5`}>
+    <span>$</span>
+    <input
+      id="xrp-amount"
+      inputMode="numeric"
+      value={amount}
+      onChange={(e) => {
+        const digits = e.target.value.replace(/\D/g, "");
+        setAmount(digits && Number(digits) > MAX ? String(MAX) : digits);
+      }}
+      onBlur={() => value < MIN && setAmount(String(MIN))}
+      className="w-full bg-transparent outline-none"
+    />
+  </div>
+  <input
+    type="range"
+    aria-label="Amount slider"
+    min={MIN}
+    max={MAX}
+    step={100}
+    value={Math.max(value, MIN)}
+    onChange={(e) => setAmount(e.target.value)}
+    style={{
+      background: `linear-gradient(to right, #059669 ${fill}%, rgba(16,185,129,0.2) ${fill}%)`,
+    }}
+    className="mt-3 block h-2 w-full cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-emerald-600 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-emerald-600 [&::-webkit-slider-thumb]:shadow"
+  />
+</div>
         <div className="mt-2 flex justify-between text-[13px] text-neutral-500 dark:text-[#8b929a]">
           <span>$100</span>
           <span>$250,000</span>
