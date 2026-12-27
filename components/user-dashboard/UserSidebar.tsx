@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ElementType } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -216,6 +217,8 @@ export default function UserSidebar({ sidebarOpen, setSidebarOpen }: SidebarProp
               .map((item) => renderLink(item, mobile))}
           </div>
         ))}
+
+        <PoweredByXRPL />
       </nav>
 
       {/* Footer */}
@@ -263,7 +266,30 @@ export default function UserSidebar({ sidebarOpen, setSidebarOpen }: SidebarProp
 }
 
 /* ─────────────────────────────────────────────────────────────
-   5. LOGOUT MODAL
+   5. POWERED BY XRPL
+───────────────────────────────────────────────────────────── */
+
+function PoweredByXRPL() {
+  return (
+    <div className="flex flex-col items-center pt-4 pb-2 text-center">
+      {/* Logo sitting on glowing rings */}
+      <div className="relative flex h-32 w-full items-center justify-center">
+        <Image
+          src="/logo.png"
+          alt="XRP logo"
+          width={80}
+          height={80}
+          className="relative h-40 w-40 rounded-full object-contain drop-shadow-[0_0_18px_rgba(16,185,129,0.55)]"
+        />
+      </div>
+
+      <p className={`mt-5 text-base font-extrabold leading-tight ${TEXT}`}>Powered by <span className={ACCENT}>XRPL</span></p>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6. LOGOUT MODAL
 ───────────────────────────────────────────────────────────── */
 
 function LogoutModal({ onStay, onExit }: { onStay: () => void; onExit: () => void }) {
