@@ -137,6 +137,7 @@ export async function POST(request: NextRequest) {
         amount: withdrawal.amount,
         crypto: withdrawal.crypto,
         destinationAddress: withdrawal.destinationAddress,
+        transactionId: withdrawalId,
         status: 'approved'
       });
 
@@ -162,6 +163,7 @@ export async function POST(request: NextRequest) {
         amount: withdrawal.amount,
         crypto: withdrawal.crypto,
         destinationAddress: withdrawal.destinationAddress,
+        transactionId: withdrawalId,
         status: 'rejected',
         rejectionReason: rejectionReason || 'No reason provided'
       });

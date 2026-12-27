@@ -1,4 +1,6 @@
-import { Html, Head, Preview, Body, Container, Text, Img, Section, Hr } from '@react-email/components';
+import { Text, Section, Hr } from '@react-email/components';
+import { BaseEmail } from './components/BaseEmail';
+import { APP_URL } from './components/brand';
 
 interface ContactFormEmailProps {
   firstName: string;
@@ -9,7 +11,7 @@ interface ContactFormEmailProps {
   submittedAt: string;
 }
 
-export const ContactFormEmail: React.FC<ContactFormEmailProps> = ({ 
+export const ContactFormEmail: React.FC<ContactFormEmailProps> = ({
   firstName,
   lastName,
   email,
@@ -18,173 +20,54 @@ export const ContactFormEmail: React.FC<ContactFormEmailProps> = ({
   submittedAt
 }) => {
   const fullName = `${firstName} ${lastName}`;
-  
+
   return (
-    <Html>
-      <Head>
-        <style>
-          {`
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-              margin: 0;
-              padding: 0;
-              background-color: #f9fafb;
-              color: #111827;
-            }
-            .container {
-              max-width: 600px;
-              margin: 0 auto;
-              padding: 40px 32px;
-              background-color: #ffffff;
-              border: 1px solid #e5e7eb;
-              border-radius: 24px;
-            }
-            .logo {
-              display: flex;
-              align-items: center;
-              margin-bottom: 32px;
-            }
-            .header {
-              text-align: center;
-              margin-bottom: 32px;
-            }
-            .title {
-              font-size: 26px;
-              font-weight: 700;
-              margin-bottom: 8px;
-              color: #111827;
-              letter-spacing: -0.025em;
-            }
-            .subtitle {
-              font-size: 15px;
-              color: #6b7280;
-              margin-bottom: 24px;
-            }
-            .info-box {
-              background-color: #f0fdf4;
-              border: 1px solid #e5e7eb;
-              border-radius: 12px;
-              padding: 24px;
-              margin: 24px 0;
-            }
-            .info-label {
-              font-size: 11px;
-              font-weight: 600;
-              text-transform: uppercase;
-              letter-spacing: 0.1em;
-              color: #6b7280;
-              margin-bottom: 4px;
-            }
-            .info-value {
-              font-size: 15px;
-              font-weight: 600;
-              color: #111827;
-              word-break: break-all;
-            }
-            .info-row {
-              margin-bottom: 16px;
-              padding-bottom: 16px;
-              border-bottom: 1px solid #e5e7eb;
-            }
-            .info-row:last-child {
-              margin-bottom: 0;
-              padding-bottom: 0;
-              border-bottom: none;
-            }
-            .message-content {
-              font-size: 15px;
-              line-height: 1.6;
-              color: #111827;
-              white-space: pre-wrap;
-            }
-            .footer {
-              margin-top: 40px;
-              padding-top: 24px;
-              border-top: 1px solid #e5e7eb;
-              text-align: center;
-              font-size: 13px;
-              color: #6b7280;
-            }
-            .reason-badge {
-              display: inline-block;
-              background-color: #059669;
-              color: white;
-              padding: 8px 16px;
-              border-radius: 20px;
-              font-size: 13px;
-              font-weight: 600;
-              text-transform: uppercase;
-              letter-spacing: 0.05em;
-              margin: 16px 0;
-            }
-          `}
-        </style>
-      </Head>
-      <Preview>New Contact Form Submission - {fullName}</Preview>
-      <Body style={{ backgroundColor: '#f9fafb', margin: 0, padding: '40px 16px' }}>
-        <Container className="container">
-          <div className="logo">
-            <Img
-              src={`${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/logo.png`}
-              alt="XRP Yield"
-              width="44"
-              height="44"
-            />
-            <Text style={{ flex: 1, textAlign: 'center', fontSize: '18px', fontWeight: 800, letterSpacing: '0.12em', color: '#111827', margin: 0 }}>
-              XRP YIELD
-            </Text>
-            <div style={{ width: '44px', flexShrink: 0 }} />
-          </div>
-          
-          <div className="header">
-            <Text className="title">New Contact Inquiry</Text>
-            <Text className="subtitle">A user has submitted a contact form on the XRP Yield platform</Text>
-          </div>
-          
-          <div className="info-box">
-            <div className="info-row">
-              <Text className="info-label">Contact Information</Text>
-              <Text className="info-value">{fullName}</Text>
-              <Text className="info-value" style={{ marginTop: '4px' }}>{email}</Text>
-            </div>
-            
-            <div className="info-row">
-              <Text className="info-label">Inquiry Reason</Text>
-              <div style={{ marginTop: '8px' }}>
-                <div className="reason-badge">
-                  {contactReason}
-                </div>
-              </div>
-            </div>
-            
-            <div className="info-row">
-              <Text className="info-label">Message</Text>
-              <Text className="message-content" style={{ marginTop: '8px' }}>{message}</Text>
-            </div>
-            
-            <div className="info-row">
-              <Text className="info-label">Submitted At</Text>
-              <Text className="info-value" style={{ marginTop: '4px' }}>{submittedAt}</Text>
+    <BaseEmail preview={`New Contact Form Submission - ${fullName}`} title="New Contact Inquiry">
+      <Text className="subtitle">
+        A user has submitted a contact form on the XRP Yield Platform.
+      </Text>
+
+      <div className="info-box">
+        <div className="info-row">
+          <Text className="info-label">Contact Information</Text>
+          <Text className="info-value">{fullName}</Text>
+          <Text className="info-value" style={{ marginTop: '4px' }}>{email}</Text>
+        </div>
+
+        <div className="info-row">
+          <Text className="info-label">Inquiry Reason</Text>
+          <div style={{ marginTop: '8px' }}>
+            <div className="reason-badge">
+              {contactReason}
             </div>
           </div>
-          
-          <Hr style={{ margin: '32px 0', border: 'none', borderTop: '1px solid #e5e7eb' }} />
-          
-          <Text style={{ fontSize: '14px', color: '#6b7280', textAlign: 'center' }}>
-            Please review this inquiry and respond to the user as soon as possible.
-          </Text>
-          
-          <Section className="footer">
-            <Text>
-              XRP Yield Contact Form<br />
-              <a href={`${process.env.NEXT_PUBLIC_APP_URL}/landing-page/contact-us`} style={{ color: '#059669', textDecoration: 'none', fontWeight: 600 }}>View Contact Page</a> • <a href={`${process.env.NEXT_PUBLIC_APP_URL}/admin/dashboard`} style={{ color: '#059669', textDecoration: 'none', fontWeight: 600 }}>Admin Dashboard</a>
-            </Text>
-            <Text style={{ marginTop: '16px', fontSize: '11px' }}>
-              &copy; 2026 XRP Yield. All rights reserved.
-            </Text>
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+        </div>
+
+        <div className="info-row">
+          <Text className="info-label">Message</Text>
+          <Text className="message-content" style={{ marginTop: '8px' }}>{message}</Text>
+        </div>
+
+        <div className="info-row">
+          <Text className="info-label">Submitted At</Text>
+          <Text className="info-value" style={{ marginTop: '4px' }}>{submittedAt}</Text>
+        </div>
+      </div>
+
+      <Hr style={{ margin: '32px 0', border: 'none', borderTop: '1px solid #e5e7eb' }} />
+
+      <Text style={{ fontSize: '14px', color: '#6b7280', textAlign: 'center' }}>
+        Please review this inquiry and respond to the user as soon as possible.
+      </Text>
+
+      <Section style={{ textAlign: 'center', marginTop: '24px' }}>
+        <a
+          href={`${APP_URL}/admin/dashboard`}
+          style={{ color: '#059669', textDecoration: 'none', fontWeight: 600, fontSize: '14px' }}
+        >
+          Open Admin Dashboard
+        </a>
+      </Section>
+    </BaseEmail>
   );
 };

@@ -62,7 +62,7 @@ const PAYMENT_METHODS = [
   { name: "XRP", ticker: "XRP" },
 ];
 
-const QUICK_AMOUNTS = [50, 100, 250, 500, 1000];
+const QUICK_AMOUNTS = [5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000];
 
 const LOGO_MAP: Record<string, string> = {
   XRP: "/WALLET_LOGOS/XRP-XRP-1024.png",
@@ -115,7 +115,7 @@ function StepHeader({ n, title, hint }: { n: string; title: string; hint?: strin
 
 const DepositPage = () => {
 
-  const [amount, setAmount] = useState("100");
+  const [amount, setAmount] = useState("5000");
   const [selectedMethod, setSelectedMethod] = useState("XRP");
   const [deposits, setDeposits] = useState<DepositRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -245,7 +245,7 @@ const DepositPage = () => {
             <div className="space-y-4">
               <StepHeader n="02" title="Payment asset" hint="Deposits are made in XRP on the XRP Ledger." />
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1">
                 {PAYMENT_METHODS.map((method) => {
                   const isSelected = selectedMethod === method.name;
                   return (

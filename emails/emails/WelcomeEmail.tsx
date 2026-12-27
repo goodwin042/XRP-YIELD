@@ -16,9 +16,9 @@ interface WelcomeEmailProps {
 
 export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail }) => {
   return (
-    <EmailLayout preview="Welcome to XRP Yield - Your Account is Ready!">
+    <EmailLayout preview="Welcome to XRP Yield Platform - Your Account is Ready!">
       <EmailHeader 
-        title="Welcome to XRP Yield" 
+        title="Welcome to XRP Yield Platform" 
         subtitle="Your account is active and ready for growth." 
       />
       
@@ -27,7 +27,7 @@ export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ username, userEmail 
       </Text>
       
       <Text>
-        We're excited to have you on board! XRP Yield is designed to provide you with a premium, secure, and seamless trading experience.
+        We're excited to have you on board! XRP Yield Platform is designed to provide you with a premium, secure, and seamless trading experience.
       </Text>
 
       <InfoCard

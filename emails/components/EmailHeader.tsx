@@ -18,7 +18,7 @@ export const EmailHeader: React.FC<EmailHeaderProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '16px' }}>
           <Img
             src={LOGO_URL}
-            alt="XRP Yield Logo"
+            alt="XRP Yield Platform Logo"
             width={44}
             height={44}
             style={{ display: 'block' }}
@@ -34,7 +34,7 @@ export const EmailHeader: React.FC<EmailHeaderProps> = ({
               margin: 0,
             }}
           >
-            XRP YIELD
+            XRP YIELD PLATFORM
           </Text>
           <div style={{ width: '44px', flexShrink: 0 }} />
         </div>

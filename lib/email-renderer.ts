@@ -9,6 +9,7 @@ import { KYCStatusEmail } from '../emails/KYCStatusEmail';
 import { InvestmentConfirmationEmail } from '../emails/InvestmentConfirmationEmail';
 import { DailyROIEmail } from '../emails/DailyROIEmail';
 import { WithdrawalOTPEmail } from '../emails/WithdrawalOTPEmail';
+import { WithdrawalStatusEmail } from '../emails/WithdrawalStatusEmail';
 import { DepositNotificationEmail } from '../emails/DepositNotificationEmail';
 import { WithdrawalNotificationEmail } from '../emails/WithdrawalNotificationEmail';
 import { ContactFormEmail } from '../emails/ContactFormEmail';
@@ -85,6 +86,22 @@ export const renderWithdrawalOTPEmail = (props: {
   cryptoName: string;
 }) => {
   return render(React.createElement(WithdrawalOTPEmail, props));
+};
+
+export const renderWithdrawalStatusEmail = (props: {
+  userEmail: string;
+  username: string;
+  amount: number;
+  crypto: {
+    name: string;
+    symbol: string;
+  };
+  destinationAddress: string;
+  transactionId: string;
+  status: 'approved' | 'rejected';
+  rejectionReason?: string;
+}) => {
+  return render(React.createElement(WithdrawalStatusEmail, props));
 };
 
 export const renderDepositNotificationEmail = (props: {

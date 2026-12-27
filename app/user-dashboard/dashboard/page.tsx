@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { getGreeting } from "@/lib/utils";
 import TradingReports from "@/components/user-dashboard/TradingReports";
+import LiveXrpPrice from "@/components/user-dashboard/LiveXrpPrice";
 
 const CARD =
   "relative overflow-hidden rounded-3xl border border-border bg-card dark:bg-[#070908] dark:border-white/[0.07] dark:border-t-emerald-400/25 dark:bg-[linear-gradient(180deg,rgba(16,185,129,0.11)_0%,rgba(16,185,129,0.03)_30%,rgba(0,0,0,0)_60%)]";
@@ -169,7 +170,8 @@ export default function UserOverviewPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pt-4 md:pt-8 mb-5 lg:mb-0">
+    <div className="space-y-8 pt-4 md:pt-8 mb-5 lg:mb-0">
+      <div className="max-w-7xl mx-auto space-y-8">
       {/* Header */}
       <section className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
@@ -191,6 +193,10 @@ export default function UserOverviewPage() {
   See Plans
 </Link>
       </section>
+      </div>
+
+      {/* Live XRP price — full width */}
+      <LiveXrpPrice />
 
       {/* Stats Grid */}
       <section className="grid grid-cols-2 lg:grid-cols-6 md:grid-cols-4 gap-4">
@@ -305,6 +311,6 @@ export default function UserOverviewPage() {
       
       {/* Recent Activity */}
       <TradingReports />
-    </div>
+      </div>
   );
 }
