@@ -55,6 +55,16 @@ const SECONDARY_BTN =
 
 const LABEL = "text-xs font-semibold text-muted-foreground";
 
+interface DepositAddressItem {
+  id: string;
+  coin: string;
+  name: string;
+  label: string;
+  address: string;
+  network: string;
+  isActive: boolean;
+}
+
 // Coin logo shown in the "Pay with" bar, keyed by the deposit route id
 const LOGO_MAP: Record<string, string> = {
   bitcoin: "/WALLET_LOGOS/Bitcoin-BTC-1024.png",
@@ -89,25 +99,65 @@ const MakePaymentPage = () => {
   const [amount, setAmount] = useState("100");
   const [showSuccess, setShowSuccess] = useState(false);
   const [depositData, setDepositData] = useState<any>(null);
-  
+  const [depositAddresses, setDepositAddresses] = useState<DepositAddressItem[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [addressesLoading, setAddressesLoading] = useState(true);
+
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const paymentMethods: Record<string, { name: string; address: string; network: string }> = {
-    xrp: { name: "XRP", address: "r4SmWwMCBBvk5VN4p9HwYsCdDbxMZiUm8E", network: "XRP Ledger" },
-  };
-
-  const currentId = params.id as string;
-  const paymentMethod = paymentMethods[currentId] || paymentMethods.xrp;
+  const currentId = (params.id as string).toLowerCase();
 
   useEffect(() => {
     const urlAmount = searchParams.get('amount');
     if (urlAmount) setAmount(urlAmount);
   }, [searchParams]);
 
+  // Fetch the deposit addresses the admin configured for this coin
+  useEffect(() => {
+    let cancelled = false;
+    const loadAddresses = async () => {
+      setAddressesLoading(true);
+      try {
+        const res = await fetch(`/api/deposit-addresses?coin=${encodeURIComponent(currentId)}`);
+        const data = await res.json();
+        const list: DepositAddressItem[] = res.ok && data.success ? data.addresses || [] : [];
+        if (cancelled) return;
+        setDepositAddresses(list);
+        setSelectedAddressId((prev) =>
+          prev && list.some((a) => a.id === prev) ? prev : list[0]?.id ?? null
+        );
+      } catch {
+        if (!cancelled) setDepositAddresses([]);
+      } finally {
+        if (!cancelled) setAddressesLoading(false);
+      }
+    };
+    loadAddresses();
+    return () => { cancelled = true; };
+  }, [currentId]);
+
+  const selectedAddress =
+    depositAddresses.find((a) => a.id === selectedAddressId) ?? depositAddresses[0] ?? null;
+
+  const paymentMethod = selectedAddress
+    ? {
+        name: selectedAddress.name || currentId.toUpperCase(),
+        address: selectedAddress.address,
+        network: selectedAddress.network,
+      }
+    : null;
+
+  const methodName = paymentMethod?.name ?? currentId.toUpperCase();
+  const networkName = paymentMethod?.network ?? "";
+
   useEffect(() => {
     const generateQRCode = async () => {
+      if (!paymentMethod?.address) {
+        setQrCodeUrl("");
+        return;
+      }
       try {
         const url = await QRCode.toDataURL(paymentMethod.address);
         setQrCodeUrl(url);
@@ -116,9 +166,10 @@ const MakePaymentPage = () => {
       }
     };
     generateQRCode();
-  }, [paymentMethod.address]);
+  }, [paymentMethod?.address]);
 
   const handleCopy = () => {
+    if (!paymentMethod) return;
     navigator.clipboard.writeText(paymentMethod.address);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -131,6 +182,10 @@ const MakePaymentPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!paymentMethod) {
+      toast.error('Deposit address is not available yet');
+      return;
+    }
     if (!selectedFile) {
       toast.error('Please upload proof of transfer');
       return;
@@ -220,7 +275,7 @@ const MakePaymentPage = () => {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={LOGO_MAP[currentId] || LOGO_MAP.xrp}
-                  alt={paymentMethod.name}
+                  alt={methodName}
                   className="h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-white object-contain p-1 shadow-sm"
                 />
                 <div className="min-w-0">
@@ -228,7 +283,7 @@ const MakePaymentPage = () => {
                     Pay with
                   </p>
                   <p className="text-sm sm:text-xl font-extrabold tracking-tight flex items-center gap-1 sm:gap-2 truncate text-foreground dark:text-emerald-50">
-                    {paymentMethod.name}
+                    {methodName}
                     <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4 opacity-40 shrink-0" />
                   </p>
                 </div>
@@ -254,6 +309,8 @@ const MakePaymentPage = () => {
                       <div className="bg-white p-3 rounded-2xl mb-6">
                         {qrCodeUrl ? (
                           <img src={qrCodeUrl} alt="QR Code" className="w-40 h-40" />
+                        ) : addressesLoading ? (
+                          <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
                         ) : (
                           <QrCode className="w-36 h-36 text-black" />
                         )}
@@ -269,25 +326,61 @@ const MakePaymentPage = () => {
                 <div className="space-y-7 lg:space-y-10">
                   <div className="space-y-3">
                     <label className={LABEL}>
-                      Official {paymentMethod.name} address
-                      <span className="ml-2 text-[10px] font-medium text-muted-foreground">(XRP Ledger)</span>
-                    </label>
-                    <div className="group relative">
-                      <div className="w-full rounded-2xl border border-border bg-muted/30 dark:border-white/10 dark:bg-white/[0.03] p-4 pr-14 text-sm font-bold leading-relaxed font-mono text-foreground">
-                        {paymentMethod.address.slice(0, 15)}...{paymentMethod.address.slice(-4)}
-                      </div>
-                      <button
-                        onClick={handleCopy}
-                        className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 rounded-full border border-emerald-400/30 bg-[#0d3b2e] text-emerald-100 p-2 hover:bg-[#11503d] transition-all active:scale-95"
-                      >
-                        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`${GREEN_TILE} ${ACCENT} text-[11px] font-semibold px-2.5 py-1 rounded-full`}>
-                        Network: {paymentMethod.network}
+                      Official {methodName} address
+                      <span className="ml-2 text-[10px] font-medium text-muted-foreground">
+                        ({networkName || "XRP Ledger"})
                       </span>
-                    </div>
+                    </label>
+
+                    {addressesLoading ? (
+                      <div className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-muted/30 dark:border-white/10 dark:bg-white/[0.03] p-6 text-sm text-muted-foreground">
+                        <Loader2 className="h-4 w-4 animate-spin" /> Loading address...
+                      </div>
+                    ) : !selectedAddress ? (
+                      <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 text-sm text-muted-foreground">
+                        No deposit address is configured for {methodName} yet. Please contact support.
+                      </div>
+                    ) : (
+                      <>
+                        {depositAddresses.length > 1 && (
+                          <div className="flex flex-wrap gap-2">
+                            {depositAddresses.map((addr) => {
+                              const isActive = addr.id === selectedAddress.id;
+                              return (
+                                <button
+                                  key={addr.id}
+                                  type="button"
+                                  onClick={() => setSelectedAddressId(addr.id)}
+                                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold font-mono transition-all cursor-pointer ${
+                                    isActive
+                                      ? "border-emerald-400/40 bg-[#0d3b2e] text-emerald-100"
+                                      : "border-border bg-muted/30 text-muted-foreground hover:border-emerald-400/30 dark:border-white/15 dark:bg-white/[0.04]"
+                                  }`}
+                                >
+                                  {addr.label || addr.name} · {addr.address.slice(0, 6)}...{addr.address.slice(-4)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <div className="group relative">
+                          <div className="w-full rounded-2xl border border-border bg-muted/30 dark:border-white/10 dark:bg-white/[0.03] p-4 pr-14 text-sm font-bold leading-relaxed font-mono text-foreground">
+                            {selectedAddress.address.slice(0, 15)}...{selectedAddress.address.slice(-4)}
+                          </div>
+                          <button
+                            onClick={handleCopy}
+                            className="absolute right-3 cursor-pointer top-1/2 -translate-y-1/2 rounded-full border border-emerald-400/30 bg-[#0d3b2e] text-emerald-100 p-2 hover:bg-[#11503d] transition-all active:scale-95"
+                          >
+                            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className={`${GREEN_TILE} ${ACCENT} text-[11px] font-semibold px-2.5 py-1 rounded-full`}>
+                            Network: {networkName}
+                          </span>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-border dark:border-white/[0.07]">
@@ -318,7 +411,7 @@ const MakePaymentPage = () => {
                   <form onSubmit={handleSubmit} className="flex flex-col items-center gap-4">
                     <button
                       type="submit"
-                      disabled={isSubmitting || !selectedFile}
+                      disabled={isSubmitting || !selectedFile || !selectedAddress}
                       className={`${PRIMARY_BTN} w-full px-5 py-3.5`}
                     >
                       {isSubmitting ? (
@@ -378,7 +471,7 @@ const MakePaymentPage = () => {
                     <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
                       Sending on the wrong network will result in loss. Network shown:{" "}
                       <span className="text-red-600 dark:text-red-300 font-bold">
-                        {paymentMethod.network}
+                        {networkName || "—"}
                       </span>
                     </p>
                   </div>

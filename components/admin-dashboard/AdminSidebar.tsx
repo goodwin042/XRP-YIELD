@@ -58,6 +58,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { name: "Deposit Management", icon: Wallet, href: `${BASE}/manage-deposite` },
       { name: "Withdrawal Management", icon: Wallet, href: `${BASE}/crypto-payouts` },
+      { name: "Add Deposit Wallet Address", icon: Wallet, href: `${BASE}/wallet-setting` },
     ],
   },
   {
