@@ -1,136 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import { FaTelegram, FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
 const footerColumns = [
   {
-    title: "RATES",
+    title: "Company",
     links: [
-      { name: "Stablecoins", href: "/landing-page/stablecoins" },
-      { name: "Earn", href: "/landing-page/earn" },
-      { name: "DeFi pools", href: "/landing-page/defi-pools" },
-      { name: "Landscape", href: "/landing-page/landscape" },
-      { name: "Borrow", href: "/landing-page/borrow" },
-      { name: "This Week", href: "/landing-page/this-week" },
-      { name: "Crypto Earn by country", href: "/landing-page/usd-yield" },
-    ],
-  },
-  {
-    title: "BANKS & CRYPTO CARDS",
-    links: [
-      { name: "Bank savings", href: "/landing-page/banks" },
-      { name: "Crypto cards", href: "/landing-page/crypto-cards" },
-    ],
-  },
-  {
-    title: "STABLECOINS",
-    links: [
-      { name: "USDT", href: "/landing-page/stablecoins" },
-      { name: "USDC", href: "/landing-page/stablecoins" },
-    ],
-  },
-  {
-    title: "TOOLS",
-    links: [
-      { name: "Calculator", href: "/landing-page/calculator" },
-      { name: "$1,000 · 30 days", href: "/landing-page/1000-30-days" },
-      { name: "Portfolio", href: "/landing-page/portfolio" },
-      { name: "Compare", href: "/landing-page/compare" },
-      { name: "Watchlist", href: "/landing-page/watchlist" },
-      // { name: "Find your yield", href: "/landing-page/find-your-yield" },
-      { name: "Platform alternatives", href: "/landing-page/alternatives" },
-      { name: "Embed widget", href: "/landing-page/embed-widget" },
-      // { name: "Developer API", href: "/landing-page/developer-api" },
-    ],
-  },
-  {
-    title: "TRUST",
-    links: [
-      { name: "Transparency", href: "/landing-page/transparency" },
-      { name: "Rate Reality Index", href: "/landing-page/rate-reality" },
-      { name: "Monthly Earn rate research", href: "/landing-page/monthly-earn" },
-      { name: "Start here", href: "/landing-page/start-here" },
-      // { name: "Learn", href: "/landing-page/learn" },
       { name: "About", href: "/landing-page/about" },
-      { name: "Terms of Service", href: "/landing-page/terms" },
+      { name: "Contact", href: "/landing-page/contact" },
+      { name: "FAQ", href: "/landing-page/faq" },
+    ],
+  },
+  {
+    title: "Services",
+    links: [
+      { name: "Investment Plans", href: "/landing-page/investment-plans" },
+      { name: "Referral Program", href: "/landing-page/referral-program" },
+      { name: "Support", href: "/landing-page/support" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
       { name: "Privacy Policy", href: "/landing-page/privacy" },
-      { name: "Affiliate Disclosure", href: "/landing-page/disclosure" },
-      { name: "Advertise with us", href: "/landing-page/advertise" },
+      { name: "Terms & Conditions", href: "/landing-page/terms" },
     ],
   },
 ];
+
+// Replace each "#" with your real profile URL
+const socials = [
+  { name: "Telegram", href: "#", Icon: FaTelegram },
+  { name: "Facebook", href: "#", Icon: FaFacebookF },
+  { name: "Instagram", href: "#", Icon: FaInstagram },
+  { name: "X", href: "#", Icon: FaXTwitter },
+];
+
+const heading = "mb-5 text-[18px] font-semibold text-neutral-900 dark:text-[#f3f4f6]";
 
 export default function Footer() {
   return (
     <footer
       className={`${inter.className} w-full border-t border-neutral-200 bg-neutral-50 text-neutral-600 transition-colors dark:border-white/10 dark:bg-[#0b0d0d] dark:text-[#9ca3af]`}
     >
-      <div className="mx-auto max-w-[1500px] px-6 pt-12 pb-7 lg:px-10">
-        {/* Top 6-column grid */}
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.25fr_repeat(5,minmax(0,1fr))] lg:gap-8">
-          {/* Brand column */}
-          <div className="space-y-3">
-            <Link href="/" className="inline-flex cursor-pointer items-center">
-              <img
-                src="/logo.png"
-                alt="YieldScope"
-                className="h-10 w-10 rounded-full object-contain"
-              />
-              <span className="text-[20px] font-semibold tracking-tight text-neutral-900 dark:text-[#f3f4f6]">
-                XRP Yield<span className="text-emerald-600 dark:text-[#22c55e]">PLATFORM</span>
-              </span>
+      <div className="mx-auto max-w-[1700px] px-6 pb-8 pt-16 lg:px-12 lg:pt-24">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-[1.15fr_repeat(4,minmax(0,1fr))] lg:gap-8">
+          {/* Brand */}
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <Link href="/" className="text-[24px] font-bold tracking-tight text-emerald-600 dark:text-[#22c55e]">
+              XRP Yield Platform
             </Link>
-
-            <p className="max-w-[240px] text-[15px] leading-[1.55] text-neutral-500 dark:text-[#8b929a]">
-              XRP YieldPLATFORM · information service · not investment advice
+            <p className="mt-5 max-w-[290px] text-[16px] leading-[1.8]">
+              Secure and trusted platform designed to help XRP holders achieve financial freedom
             </p>
-
-            <div className={`${plexMono.className} space-y-2 pt-2 text-[14px]`}>
-              <div>
-                <a
-                  href="mailto:hello@yieldscope.io"
-                  className="text-neutral-700 transition-colors hover:text-emerald-600 dark:text-[#cbd5e1] dark:hover:text-[#22c55e]"
-                >
-                  hello@yieldscope.io
-                </a>
-              </div>
-              <div>
-                <Link
-                  href="https://t.me/yieldscope"
-                  className="text-neutral-600 transition-colors hover:text-neutral-900 dark:text-[#9ca3af] dark:hover:text-white"
-                >
-                  Telegram
-                </Link>
-              </div>
-              <div>
-                <Link
-                  href="https://x.com/yieldscope"
-                  className="text-neutral-600 transition-colors hover:text-neutral-900 dark:text-[#9ca3af] dark:hover:text-white"
-                >
-                  X / Twitter
-                </Link>
-              </div>
-            </div>
           </div>
 
-          {/* Navigation columns */}
           {footerColumns.map((col) => (
             <div key={col.title} className="min-w-0">
-              <h3
-                className={`${plexMono.className} mb-4 text-[12px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-[#8b929a]`}
-              >
-                {col.title}
-              </h3>
-              <ul className="space-y-2.5">
+              <h3 className={heading}>{col.title}</h3>
+              <ul className="space-y-3">
                 {col.links.map((item) => (
                   <li key={item.name}>
                     <Link
                       href={item.href}
-                      className="text-[15px] leading-snug text-neutral-600 transition-colors hover:text-neutral-950 dark:text-[#9ca3af] dark:hover:text-white"
+                      className="text-[16px] transition-colors hover:text-emerald-600 dark:hover:text-[#22c55e]"
                     >
                       {item.name}
                     </Link>
@@ -139,47 +76,30 @@ export default function Footer() {
               </ul>
             </div>
           ))}
+
+          {/* Socials */}
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <h3 className={heading}>Follow Us</h3>
+            <ul className="flex flex-wrap gap-4 lg:gap-3 xl:gap-5">
+              {socials.map(({ name, href, Icon }) => (
+                <li key={name}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-200 text-neutral-900 transition-colors hover:bg-emerald-600 hover:text-white dark:bg-white/[0.06] dark:text-white dark:hover:bg-[#22c55e] dark:hover:text-black"
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        {/* Notes row */}
-        <div className="mt-12 grid grid-cols-1 gap-6 border-t border-neutral-200 pt-6 text-[14px] leading-[1.6] text-neutral-500 dark:border-white/10 dark:text-[#7c848d] md:grid-cols-2 md:gap-12">
-          <p>
-            <span
-              className={`${plexMono.className} mr-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-neutral-700 dark:text-[#cbd5e1]`}
-            >
-              DIRECT LINKS:
-            </span>
-            Links to exchanges, wallets and cards go directly to the provider. YieldScope currently
-            earns no referral commissions from these links.{" "}
-            <Link
-              href="#"
-              className="text-emerald-600 underline underline-offset-4 hover:text-emerald-500 dark:text-[#22c55e] dark:hover:text-[#4ade80]"
-            >
-              Full methodology →
-            </Link>
-          </p>
-
-          <p>
-            <span
-              className={`${plexMono.className} mr-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-neutral-700 dark:text-[#cbd5e1]`}
-            >
-              DATA SOURCES:
-            </span>
-            CeFi rates come from exchange APIs and official pages. DeFi uses direct protocol sources
-            and dated saved snapshots. Prices come from CoinGecko. Check each product&apos;s source
-            and confirmation date.
-          </p>
-        </div>
-
-        {/* Bottom bar */}
-        <div
-          className={`${plexMono.className} mt-12 flex items-center justify-between border-t border-neutral-200/80 pt-5 text-[13.5px] text-neutral-500 dark:border-white/[0.06] dark:text-[#7c848d]`}
-        >
-          <span>© 2026 YieldScope</span>
-          <span className="inline-flex items-center gap-2 uppercase tracking-[0.14em] text-emerald-600 dark:text-[#22c55e]">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-[#22c55e]" />
-            LIVE
-          </span>
+        <div className="mt-16 border-t border-neutral-200 pt-8 text-center text-[16px] dark:border-white/10">
+          © {new Date().getFullYear()} XRP Platform. All Rights Reserved.
         </div>
       </div>
     </footer>

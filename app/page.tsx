@@ -648,7 +648,7 @@ export default function HomePage() {
     </a>
 
     <a
-      href="#"
+      href="https://wa.me/14133147300"
       target="_blank"
       rel="noopener noreferrer"
       className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-9 text-center transition hover:border-emerald-600/50 dark:border-white/[0.08] dark:bg-[#101314] dark:hover:border-[#22c55e]/40"
@@ -660,12 +660,12 @@ export default function HomePage() {
         WhatsApp
       </h3>
       <p className="mt-1.5 text-[14px] text-neutral-600 dark:text-[#9ca3af]">
-        +1 xxx xxx xxxx
+        +1 (413) 314-7300
       </p>
     </a>
 
     <a
-      href="#"
+      href="https://t.me/xrpyield_support"
       target="_blank"
       rel="noopener noreferrer"
       className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-9 text-center transition hover:border-emerald-600/50 dark:border-white/[0.08] dark:bg-[#101314] dark:hover:border-[#22c55e]/40"
@@ -680,6 +680,40 @@ export default function HomePage() {
         @xrpyield_support
       </p>
     </a>
+  </div>
+</section>
+
+
+
+
+{/* ============ CTA Section ============ */}
+<section className="mt-16">
+  <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-12 text-center dark:border-white/[0.08] dark:bg-[#101314] sm:px-10 sm:py-16">
+
+    <h2
+      className={`${instrumentSerif.className} mx-auto mt-2 max-w-xl text-[40px] leading-[1.06] tracking-tight text-neutral-950 dark:text-white sm:text-[52px]`}
+    >
+      Ready to start your XRP journey?
+    </h2>
+
+    <p className="mx-auto mt-3 max-w-lg text-[15.5px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
+      Join millions of XRP holders worldwide and begin growing your wealth with XRP Yield Platform.
+    </p>
+
+    <div className="mx-auto mt-7 flex max-w-sm flex-col gap-3 sm:max-w-md sm:flex-row sm:justify-center">
+      <Link
+        href="/auth-page/register"
+        className="inline-flex flex-1 items-center justify-center rounded-full bg-[#1d8f47] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_0_24px_rgba(29,143,71,0.35)] transition hover:bg-[#22a352]"
+      >
+        Create Account
+      </Link>
+      <Link
+        href="/auth-page/login"
+        className="inline-flex flex-1 items-center justify-center rounded-full border border-neutral-300 bg-transparent px-6 py-3.5 text-[15px] font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-white/15 dark:text-white dark:hover:bg-white/[0.06]"
+      >
+        Login
+      </Link>
+    </div>
   </div>
 </section>
 
