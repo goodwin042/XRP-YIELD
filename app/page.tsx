@@ -178,7 +178,7 @@ export default function HomePage() {
   </div>
 
   {/* Bottom full-width intro copy */}
-  <div className="mt-8 lg:mt-12">
+  <div className="mt-8 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-6 dark:border-white/[0.08] dark:bg-[#101314] lg:mt-12 lg:p-10">
     <h1
       className={`${instrumentSerif.className} text-[48px] leading-[1.06] tracking-tight text-neutral-950 dark:text-white sm:text-[56px]`}
     >
@@ -186,19 +186,14 @@ export default function HomePage() {
     </h1>
 
     <p className="mt-4 text-[16px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
-      Unlock the Earning Potential of Your XRP. Don&apos;t let your XRP sit idle
-      while you plan for the future. Put your digital assets to work, and earn
-      additional rewards while maintaining your long-term holding strategy. Hold
-      with purpose. Earn with strategy. Build for the future. Your XRP journey
-      is about more than price appreciation, it&apos;s about understanding the
-      opportunities within the ecosystem. HODL. EARN. BUILD. GROW.{" "}
+      Unlock the Earning Potential of Your XRP. Earn additional rewards while maintaining your long-term holding strategy. Hold with purpose. Earn with strategy. Build for the future. HODL. EARN. BUILD. GROW.{" "}
       <a
         href="https://xrpl.org"
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center gap-0.5 text-neutral-900 underline decoration-neutral-400 underline-offset-4 transition hover:text-emerald-600 dark:text-[#e5e7eb] dark:decoration-white/40 dark:hover:text-[#22c55e]"
       >
-        XRPL
+        Explore XRP
         <ArrowUpRight className="h-3.5 w-3.5" />
       </a>
     </p>
