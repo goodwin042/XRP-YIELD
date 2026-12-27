@@ -186,11 +186,11 @@ export default function XrpYieldBoard(_props: { limit?: number }) {
             </span>
           </Link>
         </div>
-
+{/* 
         <p className="mt-4 text-[12px] leading-relaxed text-neutral-500 dark:text-[#8b929a]">
           Estimates only. Returns are variable and not guaranteed, and you can lose some or all of your funds.
           Figures assume the XRP price stays the same.
-        </p>
+        </p> */}
       </section>
     </div>
   );
