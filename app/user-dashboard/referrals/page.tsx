@@ -64,6 +64,7 @@ type ApiMilestone = {
 
 type ReferralData = {
   referralLink: string;
+  referralId?: string;
   qrCode: string;
   stats: { invited: number; verified: number; qualified: number };
   milestones: ApiMilestone[];
@@ -175,6 +176,7 @@ const initials = (name: string) =>
 // ─── PAGE ────────────────────────────────────────────────────────────────────
 const ReferralPage = () => {
   const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
   const [data, setData] = useState<ReferralData | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>(DEFAULT_MILESTONES);
 
@@ -204,6 +206,8 @@ const ReferralPage = () => {
   }, []);
 
   const referralLink = data?.referralLink ?? "";
+  const referralId =
+    data?.referralId ?? referralLink.split("ref=")[1] ?? "";
   const stats = data?.stats ?? { invited: 0, verified: 0, qualified: 0 };
   const referrals = data?.referrals ?? [];
   const { invited, verified, qualified } = stats;
@@ -226,6 +230,15 @@ const ReferralPage = () => {
       await navigator.clipboard.writeText(referralLink);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  const handleCopyId = async () => {
+    if (!referralId) return;
+    try {
+      await navigator.clipboard.writeText(referralId);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
     } catch {}
   };
 
@@ -300,6 +313,29 @@ const ReferralPage = () => {
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
+
+              {/* Referral ID — copy just the code, not the whole link */}
+              {referralId && (
+                <div className="mt-2 flex items-center gap-2 px-1">
+                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Referral ID
+                  </span>
+                  <code className="min-w-0 flex-1 truncate text-[11px] font-mono text-muted-foreground">
+                    {referralId}
+                  </code>
+                  <button
+                    onClick={handleCopyId}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-bold text-foreground transition-colors hover:bg-muted dark:border-white/[0.08] dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
+                  >
+                    {copiedId ? (
+                      <Check className="h-3 w-3 text-emerald-500" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                    {copiedId ? "Copied" : "Copy ID"}
+                  </button>
+                </div>
+              )}
 
               {/* Share buttons */}
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">

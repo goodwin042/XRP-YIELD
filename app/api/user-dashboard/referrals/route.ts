@@ -127,6 +127,7 @@ export async function GET(request: NextRequest) {
       success: true,
       data: {
         referralLink,
+        referralId: userId,
         qrCode,
         stats,
         milestones,

@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { Montserrat } from "next/font/google"
 import { toast } from "sonner"
@@ -22,14 +22,28 @@ export default function SignupPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const referralInputRef = useRef<HTMLInputElement>(null);
 
-  // Capture referral code from ?ref= so it survives until signup completes
+  const persistReferralCode = (code: string) => {
+    localStorage.setItem("referral_code", code);
+    document.cookie = `referral_code=${encodeURIComponent(code)}; path=/; max-age=2592000; samesite=lax`;
+  };
+
+  const readStoredReferralCode = (): string => {
+    const stored = localStorage.getItem("referral_code");
+    if (stored) return stored;
+    const match = document.cookie.match(/(?:^|;\s*)referral_code=([^;]*)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  };
+
+  // Capture referral code from ?ref= so it survives until signup completes,
+  // then prefill the optional referral field (?ref wins over stored values)
   useEffect(() => {
     const ref = new URLSearchParams(window.location.search).get("ref");
-    if (ref) {
-      localStorage.setItem("referral_code", ref);
-      document.cookie = `referral_code=${encodeURIComponent(ref)}; path=/; max-age=2592000; samesite=lax`;
-    }
+    const code = ref || readStoredReferralCode();
+    if (!code) return;
+    if (ref) persistReferralCode(ref);
+    if (referralInputRef.current) referralInputRef.current.value = code;
   }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,6 +55,8 @@ export default function SignupPage() {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirmPassword') as string;
+    const referralInput = ((formData.get('referralCode') as string) || '').trim();
+    if (referralInput) persistReferralCode(referralInput);
 
     try {
       const response = await fetch('/api/auth/register', {
@@ -53,7 +69,7 @@ export default function SignupPage() {
           email,
           password,
           confirmPassword,
-          ref: typeof window !== "undefined" ? localStorage.getItem("referral_code") || undefined : undefined,
+          ref: referralInput || (typeof window !== "undefined" ? localStorage.getItem("referral_code") || undefined : undefined),
         }),
       });
 
@@ -223,6 +239,27 @@ export default function SignupPage() {
                     )}
                   </button>
                 </div>
+              </div>
+
+              {/* Referral code (optional) */}
+              <div className="grid gap-2">
+                <Label htmlFor="referralCode" className="text-xs font-semibold text-muted-foreground">
+                  Referral code <span className="font-normal opacity-70">(optional)</span>
+                </Label>
+                <Input
+                  id="referralCode"
+                  name="referralCode"
+                  type="text"
+                  placeholder="Enter referral code"
+                  ref={referralInputRef}
+                  onChange={(e) => {
+                    const trimmed = e.target.value.trim();
+                    if (trimmed) persistReferralCode(trimmed);
+                  }}
+                  disabled={isLoading}
+                  autoComplete="off"
+                  className={inputCls}
+                />
               </div>
 
               {/* Submit */}
