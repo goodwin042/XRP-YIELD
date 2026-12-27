@@ -72,6 +72,20 @@ export async function POST(request: NextRequest) {
         console.error('Failed to send welcome email:', emailError);
       }
 
+      // Attribute referral if the user signed up via a referral link
+      try {
+        const refCode = request.cookies.get('referral_code')?.value;
+        if (refCode) {
+          const { attributeReferral } = await import('@/lib/referral-helpers');
+          await attributeReferral(db, result.insertedId, refCode, {
+            username,
+            email: payload.email ?? undefined,
+          });
+        }
+      } catch (referralError) {
+        console.error('Referral attribution error:', referralError);
+      }
+
       userId = result.insertedId.toString();
     } else {
       // Existing user - use their ID

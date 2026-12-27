@@ -27,9 +27,13 @@ export const getAuthUser = async (request: NextRequest): Promise<AuthUser | null
     }
 
     // If no custom token, decode the NextAuth session JWT locally (no HTTP self-call)
-    // This is a fallback for Google OAuth users
+    // This is a fallback for Google OAuth users.
+    // Try both secure and non-secure cookie names: getToken's default picks one
+    // based on NEXTAUTH_URL, which may not match the actual request protocol.
     try {
-      const sessionToken = await getToken({ req: request });
+      const sessionToken =
+        (await getToken({ req: request, secureCookie: true })) ??
+        (await getToken({ req: request, secureCookie: false }));
 
       if (sessionToken?.id && sessionToken?.email) {
         // Get user from database to get role
