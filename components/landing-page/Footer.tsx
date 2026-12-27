@@ -18,7 +18,7 @@ const footerColumns = [
   {
     title: "Services",
     links: [
-      { name: "Investment Plans", href: "/landing-page/investment-plans" },
+      { name: "XRP Yield Plans", href: "/landing-page/investment-plans" },
       { name: "Referral Program", href: "/landing-page/referral-program" },
       { name: "Support", href: "/landing-page/support" },
     ],
@@ -36,23 +36,22 @@ const footerColumns = [
 const socials = [
   { name: "Telegram", href: "#", Icon: FaTelegram },
   { name: "Facebook", href: "#", Icon: FaFacebookF },
-  { name: "Instagram", href: "#", Icon: FaInstagram },
   { name: "X", href: "#", Icon: FaXTwitter },
 ];
 
-const heading = "mb-5 text-[18px] font-semibold text-neutral-900 dark:text-[#f3f4f6]";
+const heading = "mb-5 text-[15px] font-semibold text-neutral-900 dark:text-[#f3f4f6]";
 
 export default function Footer() {
   return (
     <footer
       className={`${inter.className} w-full border-t border-neutral-200 bg-neutral-50 text-neutral-600 transition-colors dark:border-white/10 dark:bg-[#0b0d0d] dark:text-[#9ca3af]`}
     >
-      <div className="mx-auto max-w-[1700px] px-6 pb-8 pt-16 lg:px-12 lg:pt-24">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-[1.15fr_repeat(4,minmax(0,1fr))] lg:gap-8">
+      <div className="mx-auto max-w-[1700px] px-6 pb-8 pt-10 lg:px-12 lg:pt-10">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-[1.7fr_repeat(4,minmax(0,1fr))] lg:gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Link href="/" className="text-[24px] font-bold tracking-tight text-emerald-600 dark:text-[#22c55e]">
-              XRP Yield Platform
+            <Link href="/" className="text-[24px] font-bold tracking-tight text-neutral-950 dark:text-white">
+              XRP Yield<span className="text-emerald-600 dark:text-[#22c55e]"> PLATFORM</span>
             </Link>
             <p className="mt-5 max-w-[290px] text-[16px] leading-[1.8]">
               Secure and trusted platform designed to help XRP holders achieve financial freedom

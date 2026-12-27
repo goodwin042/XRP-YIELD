@@ -127,11 +127,11 @@ export default function Header() {
             {/* Logo */}
             <Link href="/" className="inline-flex shrink-0 cursor-pointer items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              {/* <img
                 src="/logo.png"
                 alt="YieldScope"
                 className="hidden h-8 w-8 rounded-full object-contain md:block"
-              />
+              /> */}
               <span className="text-[17px] font-semibold tracking-tight text-neutral-950 dark:text-white md:text-[19px]">
                 XRP Yield<span className="text-emerald-600 dark:text-[#22c55e]"> PLATFORM</span>
               </span>
