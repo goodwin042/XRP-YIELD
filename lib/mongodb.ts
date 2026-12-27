@@ -40,12 +40,16 @@ export default clientPromise;
 
 // Database name is taken from the MONGODB_URI path (e.g. .../XRP_YIELD),
 // falling back to XRP_YIELD when the URI has no db segment.
+// NOTE: new URL() cannot parse mongodb:// URIs with multiple hosts
+// (mongodb://h1:27017,h2:27017/db), so the path is extracted manually.
 export const getDatabaseName = (): string => {
   try {
     const uri = process.env.MONGODB_URI;
     if (!uri) return 'XRP_YIELD';
-    const pathname = new URL(uri).pathname;
-    const name = pathname.replace(/^\//, '').split('/')[0];
+    const withoutScheme = uri.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, '');
+    const slashIndex = withoutScheme.indexOf('/');
+    if (slashIndex === -1) return 'XRP_YIELD';
+    const name = withoutScheme.slice(slashIndex + 1).split(/[/?#]/)[0];
     return name || 'XRP_YIELD';
   } catch {
     return 'XRP_YIELD';

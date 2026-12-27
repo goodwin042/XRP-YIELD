@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
+import { connectToDatabase } from '@/lib/mongodb';
 import bcrypt from 'bcryptjs';
 
 export async function PUT(request: NextRequest) {
@@ -22,8 +22,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'New password must be at least 8 characters long' }, { status: 400 });
     }
 
-    const client = await clientPromise;
-    const db = client.db();
+    const db = await connectToDatabase();
     
     const user = await db.collection('users').findOne(
       { email: authUser.email },

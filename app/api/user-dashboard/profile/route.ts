@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
+import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/lib/models/User';
 import bcrypt from 'bcryptjs';
 
@@ -12,8 +12,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const client = await clientPromise;
-    const db = client.db();
+    const db = await connectToDatabase();
     const user = await db.collection('users').findOne({ email: authUser.email });
 
     if (!user) {
@@ -46,8 +45,7 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { username, fullName, phone, country, profileImage, coverImage } = body;
 
-    const client = await clientPromise;
-    const db = client.db();
+    const db = await connectToDatabase();
     
     const updateData: any = {
       updatedAt: new Date()

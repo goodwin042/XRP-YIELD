@@ -309,7 +309,7 @@ export default function HomePage() {
               <p className="mt-4 text-[16px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
                 Unlock the Earning Potential of Your XRP. Earn additional rewards while maintaining your long-term holding strategy. Hold with purpose. Earn with strategy. Build for the future. HODL. EARN. BUILD. GROW.{" "}
                 <a
-                  href="#"
+                  href="/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-0.5 text-neutral-900 underline decoration-neutral-400 underline-offset-4 transition hover:text-emerald-600 dark:text-[#e5e7eb] dark:decoration-white/40 dark:hover:text-[#22c55e]"

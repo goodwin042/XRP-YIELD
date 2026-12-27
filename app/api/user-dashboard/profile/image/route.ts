@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
-import clientPromise from '@/lib/mongodb';
+import { connectToDatabase } from '@/lib/mongodb';
 import { uploadImage } from '@/lib/cloudinary';
 
 export async function POST(request: NextRequest) {
@@ -31,8 +31,7 @@ export async function POST(request: NextRequest) {
 
     const uploadResult = await uploadImage(buffer);
 
-    const client = await clientPromise;
-    const db = client.db();
+    const db = await connectToDatabase();
     
     await db.collection('users').updateOne(
       { email: authUser.email },

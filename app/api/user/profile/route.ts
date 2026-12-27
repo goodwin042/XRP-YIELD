@@ -10,8 +10,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { client } = await connectToDatabase();
-    const db = client.db();
+    const db = await connectToDatabase();
 
     // Get user
     const user = await db.collection<User>('users').findOne({ email: authUser.email });

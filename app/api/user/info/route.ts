@@ -21,7 +21,10 @@ export async function GET(request: NextRequest) {
     const db = client.db(getDatabaseName());
     const usersCollection = db.collection('users');
     
-    const user = await usersCollection.findOne({ _id: new ObjectId(authUser.userId) }) as User;
+    const user = ((ObjectId.isValid(authUser.userId)
+      ? await usersCollection.findOne({ _id: new ObjectId(authUser.userId) })
+      : null) ||
+      await usersCollection.findOne({ email: authUser.email })) as User;
     
     if (!user) {
       return NextResponse.json(

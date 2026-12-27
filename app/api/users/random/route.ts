@@ -4,8 +4,7 @@ import { User } from '@/lib/models/User';
 
 export async function GET(request: NextRequest) {
   try {
-    const { client } = await connectToDatabase();
-    const db = client.db();
+    const db = await connectToDatabase();
 
     // Fetch 5 random users who have profile images
     const users = await db.collection<User>('users')

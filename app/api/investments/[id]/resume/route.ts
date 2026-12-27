@@ -22,8 +22,7 @@ export async function POST(
       return NextResponse.json({ error: 'Investment ID is required' }, { status: 400 });
     }
 
-    const { client } = await connectToDatabase();
-    const db = client.db();
+    const db = await connectToDatabase();
 
     // Get user
     const user = await db.collection<User>('users').findOne({ email: authUser.email });

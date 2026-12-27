@@ -21,7 +21,12 @@ export async function GET(request: NextRequest) {
     const usersCollection = db.collection('users');
 
     const user = await usersCollection.findOne(
-      { _id: new ObjectId(authUser.userId) },
+      {
+        $or: [
+          ...(ObjectId.isValid(authUser.userId) ? [{ _id: new ObjectId(authUser.userId) }] : []),
+          { email: authUser.email },
+        ],
+      },
       { projection: { password: 0 } } // Exclude password from response
     );
 
