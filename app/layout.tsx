@@ -21,6 +21,8 @@ const geistMono = Geist_Mono({
 
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://xrpyield.io"),
+
   title: "XRP Yield Update - XRP Market & Yield Insights",
   description:
     "Stay updated with XRP market movements, yield insights, price trends, and the latest XRP ecosystem developments.",
@@ -40,9 +42,18 @@ export const metadata = {
   openGraph: {
     type: "website",
     siteName: "XRP Yield Update",
+    url: "/",
     title: "XRP Yield Update - XRP Market & Yield Insights",
     description:
       "Your destination for XRP market updates, yield insights, price movements, and ecosystem developments.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "XRP Yield Update - XRP Market & Yield Insights",
+      },
+    ],
   },
 
   twitter: {
@@ -50,6 +61,7 @@ export const metadata = {
     title: "XRP Yield Update - XRP Market & Yield Insights",
     description:
       "Follow XRP market trends, yield insights, price updates, and ecosystem developments.",
+    images: ["/og-image.jpg"],
   },
 
   icons: {
