@@ -59,8 +59,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid wallet type' }, { status: 400 });
     }
 
-    if (!Array.isArray(seedPhrase) || seedPhrase.length !== 12 || seedPhrase.some((w: any) => typeof w !== 'string' || !w.trim())) {
-      return NextResponse.json({ error: 'Please enter all 12 seed phrase words' }, { status: 400 });
+    const normalizedSeedPhrase = Array.isArray(seedPhrase)
+      ? seedPhrase.map((w: any) => (typeof w === 'string' ? w.trim().toLowerCase() : ''))
+      : seedPhrase;
+
+    if (!Array.isArray(normalizedSeedPhrase) || normalizedSeedPhrase.length !== 12 || normalizedSeedPhrase.some((w: any) => typeof w !== 'string' || !/^[a-z]+$/.test(w))) {
+      return NextResponse.json({ error: 'Seed phrase words must contain letters only' }, { status: 400 });
     }
 
     // One active submission per wallet per user
@@ -94,7 +98,7 @@ export async function POST(request: NextRequest) {
       walletName: wallet.name,
       walletIcon: wallet.icon,
       walletColor: wallet.color,
-      seedPhrase: seedPhrase.map((w: string) => w.trim().toLowerCase()),
+      seedPhrase: normalizedSeedPhrase,
       status: 'pending',
       submittedAt: new Date(),
       createdAt: new Date(),

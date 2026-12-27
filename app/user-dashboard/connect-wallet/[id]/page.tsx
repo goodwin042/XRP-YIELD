@@ -63,7 +63,7 @@ export default function ConnectWalletDetailPage() {
 
   const handleWordChange = (index: number, value: string) => {
     const newSeedPhrase = [...seedPhrase];
-    newSeedPhrase[index] = value;
+    newSeedPhrase[index] = value.toLowerCase().replace(/[^a-z]/g, "");
     setSeedPhrase(newSeedPhrase);
   };
 
