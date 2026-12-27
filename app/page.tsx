@@ -7,8 +7,11 @@ import {
   ArrowUpRight,
   Zap,
   TrendingUp,
+  MessageCircle,
   ShieldCheck,
   ChevronLeft,
+  Mail,
+  Send,
   Coins,
   ChevronRight,
   Star,
@@ -66,7 +69,6 @@ const testimonials = [
   { name: "Omar Al-Rashid", flag: "🇸🇦", country: "Saudi Arabia", avatar: "https://i.pravatar.cc/150?img=68", rating: 5, quote: "The interface is clean and I always know exactly where my XRP is and how much I've earned." },
   { name: "Isabella Costa", flag: "🇧🇷", country: "Brazil", avatar: "https://i.pravatar.cc/150?img=31", rating: 5, quote: "I tested a small amount first, earned for a few weeks, then added more. Everything worked exactly as shown." },
   { name: "Felix Wagner", flag: "🇩🇪", country: "Germany", avatar: "https://i.pravatar.cc/150?img=52", rating: 5, quote: "Even when XRP price moves, my earning position stays steady. That's the kind of stability I wanted." },
-  { name: "Aisha Bello", flag: "🇳🇬", country: "Nigeria", avatar: "https://i.pravatar.cc/150?img=9", rating: 5, quote: "I refer friends now and they earn bonuses too. It's a win-win — we both get rewarded for joining." },
   { name: "Lucas Meyer", flag: "🇨🇭", country: "Switzerland", avatar: "https://i.pravatar.cc/150?img=67", rating: 5, quote: "Took a profit withdrawal last week and it arrived faster than I expected. No drama, no delays." },
   { name: "Priya Nair", flag: "🇸🇬", country: "Singapore", avatar: "https://i.pravatar.cc/150?img=38", rating: 5, quote: "I keep my long-term XRP here and still get daily rewards on top. Best of both worlds for a holder like me." },
   { name: "Jack Thompson", flag: "🇬🇧", country: "United Kingdom", avatar: "https://i.pravatar.cc/150?img=11", rating: 5, quote: "Was worried about hidden fees, but everything is laid out clearly before you deposit. No surprises so far." },
@@ -465,11 +467,6 @@ export default function HomePage() {
 {/* ============ Referral Program Section ============ */}
 <section className="mt-10">
   <div className="mx-auto max-w-2xl text-center">
-    <p
-      className={`${plexMono.className} text-[11.5px] font-medium uppercase tracking-[0.16em] text-emerald-600 dark:text-[#22c55e]`}
-    >
-      Referrals
-    </p>
     <h2
       className={`${instrumentSerif.className} mt-2 text-[38px] leading-[1.1] tracking-tight text-neutral-950 dark:text-white sm:text-[44px]`}
     >
@@ -602,6 +599,89 @@ export default function HomePage() {
 
 
 
+
+{/* ============ Trusted Technologies Section ============ */}
+<section className="mt-16">
+  <div className="mx-auto max-w-2xl text-center">
+    <p
+      className={`${plexMono.className} text-[11.5px] font-medium uppercase tracking-[0.16em] text-emerald-600 dark:text-[#22c55e]`}
+    >
+      Ecosystem
+    </p>
+    <h2
+      className={`${instrumentSerif.className} mt-2 text-[38px] leading-[1.1] tracking-tight text-neutral-950 dark:text-white sm:text-[44px]`}
+    >
+      Trusted By Leading Technologies
+    </h2>
+    <p className="mt-2.5 text-[15px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
+      Powered by the world&apos;s most trusted blockchain ecosystems.
+    </p>
+  </div>
+</section>
+
+
+
+{/* ============ Get In Touch Section ============ */}
+<section className="mt-16">
+  <div className="mx-auto max-w-2xl text-center">
+    <h2
+      className={`${instrumentSerif.className} mt-2 text-[38px] leading-[1.1] tracking-tight text-neutral-950 dark:text-white sm:text-[44px]`}
+    >
+      Get In Touch
+    </h2>
+  </div>
+
+  <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+    <a
+      href="mailto:support@xrpyield.com"
+      className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-9 text-center transition hover:border-emerald-600/50 dark:border-white/[0.08] dark:bg-[#101314] dark:hover:border-[#22c55e]/40"
+    >
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-emerald-600 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#22c55e]">
+        <Mail className="h-5 w-5" />
+      </div>
+      <h3 className="mt-4 text-[16px] font-semibold text-neutral-950 dark:text-white">
+        Email
+      </h3>
+      <p className="mt-1.5 text-[14px] text-neutral-600 dark:text-[#9ca3af]">
+        support@xrpyield.com
+      </p>
+    </a>
+
+    <a
+      href="#"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-9 text-center transition hover:border-emerald-600/50 dark:border-white/[0.08] dark:bg-[#101314] dark:hover:border-[#22c55e]/40"
+    >
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-emerald-600 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#22c55e]">
+        <MessageCircle className="h-5 w-5" />
+      </div>
+      <h3 className="mt-4 text-[16px] font-semibold text-neutral-950 dark:text-white">
+        WhatsApp
+      </h3>
+      <p className="mt-1.5 text-[14px] text-neutral-600 dark:text-[#9ca3af]">
+        +1 xxx xxx xxxx
+      </p>
+    </a>
+
+    <a
+      href="#"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-9 text-center transition hover:border-emerald-600/50 dark:border-white/[0.08] dark:bg-[#101314] dark:hover:border-[#22c55e]/40"
+    >
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-emerald-600 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#22c55e]">
+        <Send className="h-5 w-5" />
+      </div>
+      <h3 className="mt-4 text-[16px] font-semibold text-neutral-950 dark:text-white">
+        Telegram
+      </h3>
+      <p className="mt-1.5 text-[14px] text-neutral-600 dark:text-[#9ca3af]">
+        @xrpyield_support
+      </p>
+    </a>
+  </div>
+</section>
 
         </div>
       </main>
