@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Inter } from "next/font/google";
 import { FaTelegram, FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
 
@@ -12,15 +13,15 @@ const footerColumns = [
     links: [
       { name: "About", href: "/landing-page/about" },
       { name: "Contact", href: "/landing-page/contact" },
-      { name: "FAQ", href: "/landing-page/faq" },
+      { name: "FAQ", href: "/#faq" },
     ],
   },
   {
     title: "Services",
     links: [
-      { name: "XRP Yield Plans", href: "/landing-page/investment-plans" },
+      { name: "XRP Yield Plans", href: "/landing-page/yield-plans" },
       { name: "Referral Program", href: "/landing-page/referral-program" },
-      { name: "Support", href: "/landing-page/support" },
+      { name: "Support", href: "/landing-page/contact" },
     ],
   },
   {
@@ -42,6 +43,8 @@ const socials = [
 const heading = "mb-5 text-[15px] font-semibold text-neutral-900 dark:text-[#f3f4f6]";
 
 export default function Footer() {
+  const pathname = usePathname();
+
   return (
     <footer
       className={`${inter.className} w-full border-t border-neutral-200 bg-neutral-50 text-neutral-600 transition-colors dark:border-white/10 dark:bg-[#0b0d0d] dark:text-[#9ca3af]`}
@@ -53,7 +56,7 @@ export default function Footer() {
             <Link href="/" className="text-[24px] font-bold tracking-tight text-neutral-950 dark:text-white">
               XRP Yield<span className="text-emerald-600 dark:text-[#22c55e]"> PLATFORM</span>
             </Link>
-            <p className="mt-5 max-w-[290px] text-[16px] leading-[1.8]">
+            <p className="mt-1 max-w-[300px] text-[16px] leading-[1.8]">
               Secure and trusted platform designed to help XRP holders achieve financial freedom
             </p>
           </div>
@@ -66,7 +69,15 @@ export default function Footer() {
                   <li key={item.name}>
                     <Link
                       href={item.href}
-                      className="text-[16px] transition-colors hover:text-emerald-600 dark:hover:text-[#22c55e]"
+                      onClick={(e) => {
+                        if (item.href === "/#faq" && pathname === "/") {
+                          e.preventDefault();
+                          document
+                            .getElementById("faq")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }
+                      }}
+                      className="text-[15px] transition-colors hover:text-emerald-600 dark:hover:text-[#22c55e]"
                     >
                       {item.name}
                     </Link>

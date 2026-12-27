@@ -87,8 +87,8 @@ export default function PrivacyPage() {
           </h1>
 
           <p className="mt-2.5 text-[14px] leading-[1.6] text-neutral-600 dark:text-[#9ca3af]">
-            YieldScope respects your privacy. This policy describes what
-            information we collect and how we use it.
+            XRP Yield Platform respects your privacy. This policy describes what
+            information we collect, why we collect it, and the choices you have.
           </p>
 
           {/* Top Consent Control */}
@@ -155,10 +155,55 @@ export default function PrivacyPage() {
           <div className="mt-4 space-y-4 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
             <p>
               <strong className="font-semibold text-neutral-950 dark:text-white">
+                Account information
+              </strong>{" "}
+              — your name, email address and a securely hashed password when you
+              register. If you sign in with Google, we receive your basic Google
+              profile details.
+            </p>
+
+            <p>
+              <strong className="font-semibold text-neutral-950 dark:text-white">
+                Wallet & transaction data
+              </strong>{" "}
+              — XRP deposit and withdrawal addresses, transaction history,
+              plan selections, reward accruals and account balances needed to
+              operate the service.
+            </p>
+
+            <p>
+              <strong className="font-semibold text-neutral-950 dark:text-white">
+                Referral data
+              </strong>{" "}
+              — your referral link, QR code and referral activity used to
+              calculate milestone rewards.
+            </p>
+
+            <p>
+              <strong className="font-semibold text-neutral-950 dark:text-white">
+                Communications
+              </strong>{" "}
+              — we send transactional emails (deposits, withdrawals, rewards,
+              security alerts) via our email provider. You can unsubscribe from
+              non-essential emails using the link provided.
+            </p>
+          </div>
+        </section>
+
+        {/* ============ Analytics ============ */}
+        <section className="mt-11">
+          <h2
+            className={`${instrumentSerif.className} text-[32px] leading-tight text-neutral-950 dark:text-white`}
+          >
+            Analytics & cookies
+          </h2>
+
+          <div className="mt-4 space-y-4 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
+            <p>
+              <strong className="font-semibold text-neutral-950 dark:text-white">
                 Site preferences
               </strong>{" "}
-              — Cookies remember your language, country and preferred view for
-              30 days.
+              — cookies remember your theme and interface preferences.
             </p>
 
             <p>
@@ -173,12 +218,10 @@ export default function PrivacyPage() {
               <strong className="font-semibold text-neutral-950 dark:text-white">
                 Google Analytics 4
               </strong>{" "}
-              loads only if you allow it. Google receives the page address
-              without its query or fragment, the referring site and browser and
-              device information. If the link includes UTM tags, we send the
-              source, medium, campaign name and ID, content and term
-              separately. Google processes your IP address to estimate
-              location. The <code className={plexMono.className}>_ga</code> and{" "}
+              loads only if you allow it using the control at the top of this
+              page. Google receives the page address without its query or
+              fragment, the referring site and browser and device information.
+              The <code className={plexMono.className}>_ga</code> and{" "}
               <code className={plexMono.className}>_ga_*</code> cookies help
               distinguish visits for up to 180 days. We disable advertising
               features.
@@ -188,21 +231,9 @@ export default function PrivacyPage() {
               <strong className="font-semibold text-neutral-950 dark:text-white">
                 Your choice
               </strong>{" "}
-              is saved in this browser for 180 days. You can change it at the
-              top of this page. Declining stops Google Analytics and removes its
-              cookies. Umami works independently. Neither tracker runs on the
-              portfolio page.
-            </p>
-
-            <p>
-              <strong className="font-semibold text-neutral-950 dark:text-white">
-                Email subscriptions.
-              </strong>{" "}
-              Resend stores your address and sends the emails you request. To
-              help us understand which updates readers use, Resend can record
-              when your email app loads a small image and when you follow a
-              tracked link. An image load is only an estimate of an open. You
-              can unsubscribe using the link in each newsletter.
+              is saved in this browser for 180 days. You can change it at any
+              time. Declining stops Google Analytics and removes its cookies.
+              Umami works independently.
             </p>
           </div>
         </section>
@@ -215,35 +246,26 @@ export default function PrivacyPage() {
             What stays private
           </h2>
           <p className="mt-3 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
-            We do not send your portfolio, balances, exchange keys or
-            subscription email to either analytics service.
+            Passwords are stored only as salted hashes. Your balances,
+            transactions and KYC documents are never sent to analytics services.
+            We do not sell your personal information to third parties.
           </p>
         </section>
 
-        {/* ============ External links ============ */}
+        {/* ============ Third parties ============ */}
         <section className="mt-11">
           <h2
             className={`${instrumentSerif.className} text-[32px] leading-tight text-neutral-950 dark:text-white`}
           >
-            External links
+            Third-party services
           </h2>
           <p className="mt-3 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
-            Umami counts clicks on external links. When you visit another site,
-            its own privacy policy applies.
-          </p>
-        </section>
-
-        {/* ============ GDPR ============ */}
-        <section className="mt-11">
-          <h2
-            className={`${instrumentSerif.className} text-[32px] leading-tight text-neutral-950 dark:text-white`}
-          >
-            GDPR
-          </h2>
-          <p className="mt-3 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
-            If you are an EU/EEA resident, you have the right to access,
-            delete, and port your data. Contact us via the Transparency section
-            — we&apos;ll process the request within 30 days.
+            We use trusted providers to operate the Platform, including our
+            database host, file storage for KYC documents, Google sign-in,
+            cryptocurrency price data, and email delivery. Each provider
+            processes data only as needed to deliver its service and under its
+            own privacy terms. When you visit an external link, that site&apos;s
+            privacy policy applies.
           </p>
           <a
             href="https://policies.google.com/technologies/partner-sites"
@@ -256,12 +278,64 @@ export default function PrivacyPage() {
           </a>
         </section>
 
+        {/* ============ Retention & your rights ============ */}
+        <section className="mt-11">
+          <h2
+            className={`${instrumentSerif.className} text-[32px] leading-tight text-neutral-950 dark:text-white`}
+          >
+            Retention & your rights
+          </h2>
+          <div className="mt-4 space-y-4 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
+            <p>
+              We retain your data for as long as your account is active and as
+              needed to comply with legal, accounting and security obligations.
+              Transaction and reward records may be retained after account
+              closure where required by law.
+            </p>
+            <p>
+              You may request access to, correction of, or deletion of your
+              personal data by contacting us. If you are an EU/EEA resident, you
+              have additional rights under GDPR, including the right to data
+              portability. We will respond to verified requests within 30 days.
+            </p>
+          </div>
+        </section>
+
+        {/* ============ Security ============ */}
+        <section className="mt-11">
+          <h2
+            className={`${instrumentSerif.className} text-[32px] leading-tight text-neutral-950 dark:text-white`}
+          >
+            Security
+          </h2>
+          <p className="mt-3 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
+            We use industry-standard safeguards including encrypted connections,
+            hashed passwords and access controls. No system is completely
+            secure, so please protect your credentials and never share private
+            keys, recovery phrases or passwords with anyone.
+          </p>
+        </section>
+
+        {/* ============ Changes & contact ============ */}
+        <section className="mt-11">
+          <h2
+            className={`${instrumentSerif.className} text-[32px] leading-tight text-neutral-950 dark:text-white`}
+          >
+            Changes & contact
+          </h2>
+          <p className="mt-3 text-[13.5px] leading-[1.7] text-neutral-600 dark:text-[#9ca3af]">
+            We may update this policy from time to time; material changes will
+            be posted on this page with an updated date. Questions or requests
+            can be sent to support@xrpyield.com or via the Contact page.
+          </p>
+        </section>
+
         {/* ============ Footer Stamp ============ */}
         <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-5 dark:border-white/[0.08]">
           <span
             className={`${plexMono.className} text-[11px] text-neutral-500 dark:text-[#7c848d]`}
           >
-            Last updated: 2026-12-21
+            Last updated: 2026-12-27
           </span>
           <Link
             href="/landing-page/terms"

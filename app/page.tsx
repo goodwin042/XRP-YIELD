@@ -298,7 +298,7 @@ export default function HomePage() {
           <XrpYieldCalculator />
 
           {/* ============ FAQ Section ============ */}
-          <section className="mt-14">
+          <section id="faq" className="mt-14 scroll-mt-24">
             <p
               className={`${plexMono.className} text-[11.5px] font-medium uppercase tracking-[0.16em] text-neutral-500 dark:text-[#8b929a]`}
             >
