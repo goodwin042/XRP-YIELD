@@ -13,7 +13,7 @@ const footerColumns = [
     links: [
       { name: "About", href: "/landing-page/about" },
       { name: "Contact", href: "/landing-page/contact" },
-      { name: "FAQ", href: "/#faq" },
+      { name: "FAQ", href: "/landing-page/faq" },
     ],
   },
   {
