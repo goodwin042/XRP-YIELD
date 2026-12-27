@@ -32,6 +32,15 @@ const ACTIVITY_COUNTRIES = [
 // replacement so no figure repeats within a generated set.
 const THOUSAND_AMOUNTS = Array.from({ length: 1000 }, (_, i) => (i + 1) * 1_000);
 
+const US_USERNAMES = [
+  "Jake", "Tyler", "Brandon", "Austin", "Dylan",
+  "Kyle", "Travis", "Cody", "Blake", "Zach",
+  "Mason", "Logan", "Caleb", "Hunter", "Carter",
+  "Wyatt", "Jayden", "Grayson", "Luke", "Owen",
+  "Ethan", "Noah", "Liam", "Chase", "Ryan",
+  "Nathan", "Sean", "Adam", "Eric", "Jordan",
+];
+
 const REAL_USERNAMES = [
   "Marcus", "David", "Sarah", "Kyle", "Elena",
   "Jamal", "Priya", "Lucas", "Hannah", "Omar",
@@ -71,16 +80,45 @@ function genActivityItems(count: number): ActivityItem[] {
     ...Array<ActivityType>(perType).fill("withdraw"),
   ]);
   // Sample without replacement so no amount or username repeats in a set
-  const amounts = shuffled(THOUSAND_AMOUNTS).slice(0, count);
+  const amounts = shuffled(THOUSAND_AMOUNTS).slice(0, count + 30);
   const usernames = shuffled(REAL_USERNAMES);
   const countries = shuffled(ACTIVITY_COUNTRIES);
-  return Array.from({ length: count }, (_, i) => ({
+  const items: ActivityItem[] = Array.from({ length: count }, (_, i) => ({
     id: Date.now() + i,
     username: usernames[i % usernames.length],
     code: countries[i % countries.length],
     type: types[i % types.length],
     amount: amounts[i % amounts.length],
   }));
+
+  // Guaranteed US block: 10 deposits, 10 rewards, 10 withdrawals
+  const usTypes: ActivityType[] = shuffled([
+    ...Array<ActivityType>(10).fill("deposit"),
+    ...Array<ActivityType>(10).fill("reward"),
+    ...Array<ActivityType>(10).fill("withdraw"),
+  ]);
+  const usNames = shuffled(US_USERNAMES);
+  const usItems: ActivityItem[] = usTypes.map((type, i) => ({
+    id: Date.now() + count + i,
+    username: usNames[i % usNames.length],
+    code: "us",
+    type,
+    amount: amounts[count + i],
+  }));
+
+  // Interleave US entries evenly: ~1 US user for every 2 international users,
+  // so US activity appears frequently throughout the ticker
+  const mixed: ActivityItem[] = [];
+  const usQueue = [...usItems];
+  items.forEach((item, i) => {
+    mixed.push(item);
+    if ((i + 1) % 2 === 0 && usQueue.length > 0) {
+      mixed.push(usQueue.shift()!);
+    }
+  });
+  mixed.push(...usQueue);
+
+  return mixed;
 }
 
 export default function Header() {

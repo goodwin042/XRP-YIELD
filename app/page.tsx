@@ -95,6 +95,33 @@ const testimonials = [
   { name: "Chloe Martin", flag: "🇨🇦", country: "Canada", avatar: "https://i.pravatar.cc/150?img=21", rating: 5, quote: "Customer support actually responds in hours, not days. Had a question about my deposit and got a clear answer." },
 ];
 
+const usTestimonials = [
+  { name: "Tyler Brooks", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=3", rating: 5, quote: "Deposited XRP from Coinbase last week and the daily rewards started crediting the next morning. Super easy." },
+  { name: "Brittany Cole", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=16", rating: 5, quote: "I check my dashboard every morning with my coffee. Watching the rewards tick up daily is honestly addictive." },
+  { name: "Derek Hoffman", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=23", rating: 5, quote: "Was holding XRP in a Ledger for two years doing nothing. Now it earns every single day on this platform." },
+  { name: "Kayla Simmons", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=30", rating: 5, quote: "Took a withdrawal last month to pay some bills and it processed way faster than I expected. No issues at all." },
+  { name: "Marcus Reid", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=37", rating: 5, quote: "The referral program is legit — I got my bonus XRP after my brother signed up and verified his account." },
+  { name: "Ashley Nguyen", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=44", rating: 5, quote: "As someone new to crypto, the platform explains everything clearly. I understood deposits and rewards right away." },
+  { name: "Justin Park", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=54", rating: 5, quote: "I like that I can see my total earned, pending rewards and balance all in one dashboard. No guessing games." },
+  { name: "Rachel Kim", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=63", rating: 5, quote: "My rewards hit my account automatically every 24 hours. I don't have to do anything — it just works." },
+  { name: "Brandon Hayes", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=70", rating: 5, quote: "Started with the minimum deposit to test it, earned consistently for a month, then moved more XRP in. Smooth experience." },
+  { name: "Nicole Torres", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=6", rating: 5, quote: "Had a question about my deposit address and support got back to me the same day. Felt secure the whole time." },
+  { name: "Chris Malone", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=22", rating: 5, quote: "XRP price goes up and down, but my daily rewards stay steady. It's like my holdings finally have a job." },
+  { name: "Amanda Foster", flag: "🇺🇸", country: "United States", avatar: "https://i.pravatar.cc/150?img=42", rating: 5, quote: "Three friends signed up with my link and I've already unlocked two milestone bonuses. The XRP adds up fast." },
+];
+
+// Interleave US testimonials evenly (~1 US per 3 international) so they
+// appear frequently throughout the carousel
+const allTestimonials: typeof testimonials = [];
+const usQueue = [...usTestimonials];
+testimonials.forEach((t, i) => {
+  allTestimonials.push(t);
+  if ((i + 1) % 3 === 0 && usQueue.length > 0) {
+    allTestimonials.push(usQueue.shift()!);
+  }
+});
+allTestimonials.push(...usQueue);
+
 const stats = [
   { value: "5M+", label: "Users" },
   { value: "$500M+", label: "Deposits" },
@@ -163,17 +190,17 @@ export default function HomePage() {
   const [onlineCount, setOnlineCount] = useState(5678);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [testimonialPaused, setTestimonialPaused] = useState(false);
-  const current = testimonials[activeTestimonial];
+  const current = allTestimonials[activeTestimonial];
 
   const handlePrev = () => {
     setActiveTestimonial((prev) =>
-      prev === 0 ? testimonials.length - 1 : prev - 1
+      prev === 0 ? allTestimonials.length - 1 : prev - 1
     );
   };
 
   const handleNext = () => {
     setActiveTestimonial((prev) =>
-      prev === testimonials.length - 1 ? 0 : prev + 1
+      prev === allTestimonials.length - 1 ? 0 : prev + 1
     );
   };
 
@@ -195,7 +222,7 @@ export default function HomePage() {
     if (testimonialPaused) return;
     const id = setInterval(() => {
       setActiveTestimonial((prev) =>
-        prev === testimonials.length - 1 ? 0 : prev + 1
+        prev === allTestimonials.length - 1 ? 0 : prev + 1
       );
     }, 4000);
     return () => clearInterval(id);

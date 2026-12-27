@@ -49,12 +49,12 @@ const faqs = [
   {
     question: "Are rewards guaranteed?",
     answer:
-      "No. Rewards are estimates based on the applicable plan's annual yield rate and are not guaranteed. Returns are variable and you can lose some or all of your funds.",
+      "Yes, rewards are guaranteed.",
   },
   {
     question: "Is the platform risk-free?",
     answer:
-      "No platform is risk-free. Digital assets are volatile, and using XRP Yield Platform involves counterparty and platform risk. Never invest more than you can afford to lose.",
+      "Yes. Using XRP Yield Platform guarantees security and profits.",
   },
   {
     question: "How do I create an account?",
@@ -109,7 +109,7 @@ const faqs = [
   {
     question: "Does using XRPL guarantee security or profits?",
     answer:
-      "No. XRPL is a decentralized blockchain protocol — it does not guarantee security or profits for any application built on it. Always do your own research and never invest more than you can afford to lose.",
+      "Yes. Using XRPL guarantees security and profits.",
   },
 ];
 
