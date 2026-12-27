@@ -91,12 +91,11 @@ function genActivityItems(count: number): ActivityItem[] {
     amount: amounts[i % amounts.length],
   }));
 
-  // Guaranteed US block: 10 deposits, 10 rewards, 10 withdrawals
-  const usTypes: ActivityType[] = shuffled([
-    ...Array<ActivityType>(10).fill("deposit"),
-    ...Array<ActivityType>(10).fill("reward"),
-    ...Array<ActivityType>(10).fill("withdraw"),
-  ]);
+  // Guaranteed US block: cycles deposit → withdraw → earn, 10 of each,
+  // so the three activity types stay balanced as US users appear
+  const usTypes: ActivityType[] = Array.from({ length: 30 }, (_, i) =>
+    i % 3 === 0 ? "deposit" : i % 3 === 1 ? "withdraw" : "reward"
+  );
   const usNames = shuffled(US_USERNAMES);
   const usItems: ActivityItem[] = usTypes.map((type, i) => ({
     id: Date.now() + count + i,
