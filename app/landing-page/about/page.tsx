@@ -142,7 +142,7 @@ export default function AboutPage() {
               applications.
             </p>
             <a
-              href="https://xrpl.org"
+              href="#"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[13px] font-medium text-neutral-800 transition hover:text-emerald-600 dark:text-[#e5e7eb] dark:hover:text-[#22c55e]"
