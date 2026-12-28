@@ -271,20 +271,20 @@ export default function UserSidebar({ sidebarOpen, setSidebarOpen }: SidebarProp
 
 function PoweredByXRPL() {
   return (
-    <div className="flex flex-col items-center pt-4 pb-2 text-center">
-      {/* Logo sitting on glowing rings */}
-      <div className="relative flex h-32 w-full items-center justify-center">
-        <Image
-          src="/logo.png"
-          alt="XRP logo"
-          width={80}
-          height={80}
-          className="relative h-30 w-30 rounded-full object-contain drop-shadow-[0_0_18px_rgba(16,185,129,0.55)]"
-        />
-      </div>
+   <div className="flex flex-row items-center justify-center gap-5 pt-2 pb-2">
 
-      <p className={`mt-1 text-base font-extrabold leading-tight ${TEXT}`}>Powered by <span className={ACCENT}>XRPL</span></p>
-    </div>
+  <p className={`text-base font-extrabold leading-tight ${TEXT}`}>
+    Powered by <span className={ACCENT}>XRPL</span>
+  </p>
+  {/* Logo */}
+  <Image
+    src="/logo.png"
+    alt="XRP logo"
+    width={48}
+    height={48}
+    className="h-10 w-10 shrink-0 rounded-full object-contain drop-shadow-[0_0_18px_rgba(16,185,129,0.55)]"
+  />
+</div>
   );
 }
 
