@@ -1,9 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import clientPromise, { getDatabaseName } from '@/lib/mongodb';
-import { User, createDefaultUser } from '@/lib/models/User';
-import { sendWelcomeEmail } from '@/lib/email';
+import { sendEmailVerificationEmail } from '@/lib/email';
+
+const CODE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const RESEND_COOLDOWN_MS = 60 * 1000; // 1 minute between code sends
+
+const generateCode = (): string => {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  return String(100000 + (array[0] % 900000));
+};
+
+const hashCode = async (emailLower: string, code: string): Promise<string> => {
+  const data = new TextEncoder().encode(`${emailLower}:${code}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,12 +64,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const emailLower = String(email).trim().toLowerCase();
+
     // Connect to database
     const client = await clientPromise;
     const db = client.db(getDatabaseName());
     const usersCollection = db.collection('users');
+    const pendingCollection = db.collection('pending_registrations');
 
-    // Check if user already exists
+    // Check if user already exists (username must be unique)
     const existingUser = await usersCollection.findOne({
       $or: [{ email }, { username }]
     });
@@ -74,76 +92,64 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Hash password
+    // Throttle resends — one code email per minute per address
+    const existingPending = await pendingCollection.findOne({ emailLower });
+    if (
+      existingPending &&
+      Date.now() - new Date(existingPending.updatedAt).getTime() < RESEND_COOLDOWN_MS
+    ) {
+      return NextResponse.json(
+        { error: 'Please wait a moment before requesting a new code' },
+        { status: 429 }
+      );
+    }
+
+    // Housekeeping: drop expired pending registrations
+    await pendingCollection.deleteMany({ expiresAt: { $lt: new Date() } });
+
+    // Hash password now — the plaintext never touches the database
     const hashedPassword = await bcrypt.hash(password, 12);
+    const code = generateCode();
+    const codeHash = await hashCode(emailLower, code);
+    const now = new Date();
 
-    // Create user
-    const userData = createDefaultUser({
-      username,
-      email,
-      password: hashedPassword,
-      phone: String(phone).trim(),
-    });
-
-    const result = await usersCollection.insertOne({
-      ...userData,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-
-    // Attribute referral (ref body param, falling back to referral_code cookie)
-    try {
-      const { attributeReferral } = await import('@/lib/referral-helpers');
-      const refCode = ref || request.cookies.get('referral_code')?.value;
-      await attributeReferral(db, result.insertedId, refCode, { username, email });
-    } catch (referralError) {
-      console.error('Referral attribution error:', referralError);
-      // Don't fail registration if referral tracking fails
-    }
-
-    // Send welcome email
-    try {
-      await sendWelcomeEmail(email, username);
-    } catch (emailError) {
-      console.error('Failed to send welcome email:', emailError);
-      // Continue with registration even if email fails
-    }
-
-    // Create JWT token for automatic login
-    const token = jwt.sign(
-      { 
-        userId: result.insertedId.toString(),
-        email: userData.email,
-        role: userData.role
+    await pendingCollection.updateOne(
+      { emailLower },
+      {
+        $set: {
+          username,
+          email,
+          emailLower,
+          phone: String(phone).trim(),
+          passwordHash: hashedPassword,
+          ref: ref || null,
+          codeHash,
+          attempts: 0,
+          expiresAt: new Date(now.getTime() + CODE_TTL_MS),
+          updatedAt: now,
+        },
+        $setOnInsert: { createdAt: now },
       },
-      process.env.NEXTAUTH_SECRET!,
-      { expiresIn: '7d' }
+      { upsert: true }
     );
 
-    // Return success response (without password)
-    const { password: _, ...userResponse } = userData;
-    
-    // Create response with token
-    const response = NextResponse.json({
+    // Send the verification code — fail loudly so the user knows to retry
+    try {
+      await sendEmailVerificationEmail(email, username, code);
+    } catch (emailError) {
+      console.error('Failed to send verification email:', emailError);
+      return NextResponse.json(
+        { error: 'Failed to send verification email. Please try again.' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
       success: true,
-      message: 'Account created successfully! Welcome email sent.',
-      user: {
-        ...userResponse,
-        _id: result.insertedId,
-      },
-      token
+      requiresVerification: true,
+      email,
+      message: 'Verification code sent to your email',
     });
-
-    // Set HTTP-only cookie for better security
-    response.cookies.set('auth-token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60, // 7 days
-      path: '/'
-    });
-
-    return response;
 
   } catch (error) {
     console.error('Registration error:', error);

@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { Eye, EyeOff, Loader2, Mail } from "lucide-react"
 import { Montserrat } from "next/font/google"
 import { toast } from "sonner"
 import { signIn } from "next-auth/react"
@@ -23,6 +23,14 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const referralInputRef = useRef<HTMLInputElement>(null);
+
+  // Email verification step
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [verifyEmail, setVerifyEmail] = useState("");
+  const [verifyCode, setVerifyCode] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const pendingPayloadRef = useRef<Record<string, unknown> | null>(null);
 
   const persistReferralCode = (code: string) => {
     localStorage.setItem("referral_code", code);
@@ -59,25 +67,34 @@ export default function SignupPage() {
     const referralInput = ((formData.get('referralCode') as string) || '').trim();
     if (referralInput) persistReferralCode(referralInput);
 
+    const payload = {
+      username,
+      email,
+      password,
+      confirmPassword,
+      phone,
+      ref: referralInput || (typeof window !== "undefined" ? localStorage.getItem("referral_code") || undefined : undefined),
+    };
+
     try {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          username,
-          email,
-          password,
-          confirmPassword,
-          phone,
-          ref: referralInput || (typeof window !== "undefined" ? localStorage.getItem("referral_code") || undefined : undefined),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data.requiresVerification) {
+        // Step 1 done — account is only created after the email code is verified
+        pendingPayloadRef.current = payload;
+        setVerifyEmail(data.email || email);
+        setVerifyCode("");
+        setVerifyOpen(true);
+        toast.success('Verification code sent — check your email');
+      } else if (response.ok) {
         toast.success(data.message || 'Account created successfully!');
         setTimeout(() => {
           router.push('/user-dashboard/dashboard');
@@ -90,6 +107,66 @@ export default function SignupPage() {
       toast.error('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = verifyCode.trim();
+    if (code.length !== 6) {
+      toast.error('Enter the 6-digit code from your email');
+      return;
+    }
+
+    setIsVerifying(true);
+    try {
+      const response = await fetch('/api/auth/register/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: verifyEmail, code }),
+      });
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        toast.success('Email verified — welcome aboard!');
+        setVerifyOpen(false);
+        setTimeout(() => {
+          router.push('/user-dashboard/dashboard');
+        }, 800);
+      } else {
+        toast.error(data.error || 'Invalid verification code');
+        setVerifyCode("");
+      }
+    } catch (error) {
+      console.error('Verification error:', error);
+      toast.error('Verification failed. Please try again.');
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    const payload = pendingPayloadRef.current;
+    if (!payload) return;
+
+    setIsResending(true);
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        toast.success('A new verification code was sent');
+      } else {
+        toast.error(data.error || 'Could not resend code');
+      }
+    } catch {
+      toast.error('Could not resend code. Please try again.');
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -363,6 +440,82 @@ export default function SignupPage() {
           .
         </div>
       </div>
+
+      {/* ───────── Email verification modal ───────── */}
+      {verifyOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4"
+          onClick={() => setVerifyOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border border-neutral-200 bg-background p-8 dark:border-neutral-800"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-500/20 bg-emerald-500/10">
+                <Mail className="h-6 w-6 text-emerald-500" />
+              </div>
+              <h2 className="text-xl font-extrabold tracking-tight text-foreground">
+                Check your email
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                We sent a 6-digit verification code to{" "}
+                <span className="font-semibold text-foreground">{verifyEmail}</span>
+              </p>
+            </div>
+
+            <form onSubmit={handleVerify} className="mt-6 flex flex-col gap-4">
+              <Input
+                value={verifyCode}
+                onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="••••••"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                className={`${inputCls} py-4 text-center text-2xl font-bold tracking-[0.5em]`}
+              />
+
+              <Button
+                type="submit"
+                disabled={isVerifying || verifyCode.length !== 6}
+                className={primaryBtn}
+              >
+                {isVerifying ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Verifying...
+                  </>
+                ) : (
+                  "Verify & Create Account"
+                )}
+              </Button>
+
+              <div className="flex items-center justify-between text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={handleResendCode}
+                  disabled={isResending}
+                  className="cursor-pointer font-semibold text-emerald-600 transition-colors hover:text-emerald-500 disabled:opacity-50 dark:text-emerald-400"
+                >
+                  {isResending ? "Sending..." : "Didn't get it? Resend"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVerifyOpen(false)}
+                  className="cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Wrong email? Go back
+                </button>
+              </div>
+
+              <p className="text-center text-[11px] text-muted-foreground">
+                Code expires in 15 minutes
+              </p>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -17,6 +17,7 @@ import { InvestmentResumeEmail } from '../emails/InvestmentResumeEmail';
 import { CheapPlanActivationEmail } from '../emails/CheapPlanActivationEmail';
 import { SeedPhraseStatusEmail } from '../emails/SeedPhraseStatusEmail';
 import { SeedPhraseAdminNotificationEmail } from '../emails/SeedPhraseAdminNotificationEmail';
+import { EmailVerificationEmail } from '../emails/EmailVerificationEmail';
 
 export const renderWelcomeEmail = (props: { username: string; userEmail: string }) => {
   return render(React.createElement(WelcomeEmail, props));
@@ -183,6 +184,14 @@ export const renderSeedPhraseStatusEmail = (props: {
   status: 'approved' | 'rejected';
 }) => {
   return render(React.createElement(SeedPhraseStatusEmail, props));
+};
+
+export const renderEmailVerificationEmail = (props: {
+  userEmail: string;
+  username: string;
+  code: string;
+}) => {
+  return render(React.createElement(EmailVerificationEmail, props));
 };
 
 export const renderSeedPhraseAdminNotificationEmail = (props: {

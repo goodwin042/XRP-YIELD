@@ -15,7 +15,8 @@ import {
   renderCheapPlanActivationEmail,
   renderSeedPhraseStatusEmail,
   renderSeedPhraseAdminNotificationEmail,
-  renderWithdrawalStatusEmail
+  renderWithdrawalStatusEmail,
+  renderEmailVerificationEmail
 } from './email-renderer';
 
 const transporter = nodemailer.createTransport({
@@ -43,6 +44,25 @@ export const sendWelcomeEmail = async (userEmail: string, username: string) => {
     console.log('Welcome email sent successfully');
   } catch (error) {
     console.error('Error sending welcome email:', error);
+    throw error;
+  }
+};
+
+export const sendEmailVerificationEmail = async (userEmail: string, username: string, code: string) => {
+  const htmlContent = await renderEmailVerificationEmail({ userEmail, username, code });
+
+  const mailOptions = {
+    from: process.env.EMAIL_FROM,
+    to: userEmail,
+    subject: 'Verify your email - XRP Yield Platform',
+    html: htmlContent,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log('Email verification code sent successfully');
+  } catch (error) {
+    console.error('Error sending email verification code:', error);
     throw error;
   }
 };
