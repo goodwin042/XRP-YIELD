@@ -92,7 +92,7 @@ export const sendDepositNotificationToAdmins = async (depositData: {
   userEmail: string;
   amount: number;
   paymentMethod: string;
-  proofImage: string;
+  proofImage?: string;
   transactionId: string;
 }) => {
   const htmlContent = await renderDepositNotificationEmail(depositData);

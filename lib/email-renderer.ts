@@ -111,7 +111,7 @@ export const renderDepositNotificationEmail = (props: {
   userEmail: string;
   amount: number;
   paymentMethod: string;
-  proofImage: string;
+  proofImage?: string;
   transactionId: string;
 }) => {
   return render(React.createElement(DepositNotificationEmail, props));
