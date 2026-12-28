@@ -55,6 +55,7 @@ export default function SignupPage() {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirmPassword') as string;
+    const phone = formData.get('phone') as string;
     const referralInput = ((formData.get('referralCode') as string) || '').trim();
     if (referralInput) persistReferralCode(referralInput);
 
@@ -69,6 +70,7 @@ export default function SignupPage() {
           email,
           password,
           confirmPassword,
+          phone,
           ref: referralInput || (typeof window !== "undefined" ? localStorage.getItem("referral_code") || undefined : undefined),
         }),
       });
@@ -173,6 +175,24 @@ export default function SignupPage() {
                   placeholder="you@example.com"
                   disabled={isLoading}
                   required
+                  className={inputCls}
+                />
+              </div>
+
+              {/* Phone Number */}
+              <div className="grid gap-2">
+                <Label htmlFor="phone" className="sr-only">
+                  Phone Number
+                </Label>
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="Phone number e.g. +000 000 000 0000"
+                  disabled={isLoading}
+                  required
+                  autoComplete="tel"
                   className={inputCls}
                 />
               </div>

@@ -28,11 +28,13 @@ export const createDefaultUser = (userData: {
   username: string;
   email: string;
   password: string;
+  phone?: string;
 }): Omit<User, '_id' | 'createdAt' | 'updatedAt'> => {
   return {
     username: userData.username,
     email: userData.email,
     password: userData.password,
+    ...(userData.phone ? { phone: userData.phone } : {}),
     totalXrpBalance: 0,
     totalReward: 0,
     totalReferral: 0,

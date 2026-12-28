@@ -7,10 +7,10 @@ import { sendWelcomeEmail } from '@/lib/email';
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, email, password, confirmPassword, ref } = await request.json();
+    const { username, email, password, confirmPassword, ref, phone } = await request.json();
 
     // Validation
-    if (!username || !email || !password || !confirmPassword) {
+    if (!username || !email || !password || !confirmPassword || !phone) {
       return NextResponse.json(
         { error: 'All fields are required' },
         { status: 400 }
@@ -36,6 +36,15 @@ export async function POST(request: NextRequest) {
     if (!emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Invalid email format' },
+        { status: 400 }
+      );
+    }
+
+    // Phone validation — allow digits, spaces, +, -, (), . and require 7-15 digits
+    const phoneDigits = String(phone).replace(/\D/g, '');
+    if (phoneDigits.length < 7 || phoneDigits.length > 15 || !/^[+()\-.\s\d]+$/.test(String(phone).trim())) {
+      return NextResponse.json(
+        { error: 'Invalid phone number' },
         { status: 400 }
       );
     }
@@ -72,7 +81,8 @@ export async function POST(request: NextRequest) {
     const userData = createDefaultUser({
       username,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      phone: String(phone).trim(),
     });
 
     const result = await usersCollection.insertOne({

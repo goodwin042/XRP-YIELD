@@ -279,11 +279,11 @@ function PoweredByXRPL() {
           alt="XRP logo"
           width={80}
           height={80}
-          className="relative h-40 w-40 rounded-full object-contain drop-shadow-[0_0_18px_rgba(16,185,129,0.55)]"
+          className="relative h-30 w-30 rounded-full object-contain drop-shadow-[0_0_18px_rgba(16,185,129,0.55)]"
         />
       </div>
 
-      <p className={`mt-5 text-base font-extrabold leading-tight ${TEXT}`}>Powered by <span className={ACCENT}>XRPL</span></p>
+      <p className={`mt-1 text-base font-extrabold leading-tight ${TEXT}`}>Powered by <span className={ACCENT}>XRPL</span></p>
     </div>
   );
 }
