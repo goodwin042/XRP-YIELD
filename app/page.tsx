@@ -20,6 +20,8 @@ import {
   Headphones,
 } from "lucide-react";
 import XrpYieldCalculator from "@/components/XrpYieldCalculator";
+import { FaWhatsapp } from "react-icons/fa6";
+
 
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const plexMono = IBM_Plex_Mono({
@@ -681,7 +683,7 @@ export default function HomePage() {
       className="flex flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50/70 px-6 py-9 text-center transition hover:border-emerald-600/50 dark:border-white/[0.08] dark:bg-[#101314] dark:hover:border-[#22c55e]/40"
     >
       <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200 bg-white text-emerald-600 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#22c55e]">
-        <MessageCircle className="h-5 w-5" />
+        <FaWhatsapp className="h-5 w-5" />
       </div>
       <h3 className="mt-4 text-[16px] font-semibold text-neutral-950 dark:text-white">
         WhatsApp

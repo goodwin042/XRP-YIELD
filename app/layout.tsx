@@ -5,7 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import PublicActivityTracker from "@/components/PublicActivityTracker";
 import LandingChrome from "@/components/landing-page/LandingChrome";
-// import ChatAi from "@/components/landing-page/ChatAi";
+import ChatAi from "@/components/landing-page/ChatAi";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -103,7 +103,7 @@ export default function RootLayout({
         <Providers>
           <PublicActivityTracker />
           <GoogleOneTap />
-          {/* <ChatAi /> */}
+          <ChatAi />
           <div className="min-h-screen transition-colors duration-300">
             <LandingChrome>{children}</LandingChrome>
 
