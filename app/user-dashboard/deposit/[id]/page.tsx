@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import QRCode from "qrcode";
@@ -102,6 +102,7 @@ const MakePaymentPage = () => {
   const [depositAddresses, setDepositAddresses] = useState<DepositAddressItem[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [addressesLoading, setAddressesLoading] = useState(true);
+  const submitRef = useRef<HTMLFormElement>(null);
 
   const params = useParams();
   const searchParams = useSearchParams();
@@ -173,6 +174,12 @@ const MakePaymentPage = () => {
     navigator.clipboard.writeText(paymentMethod.address);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    // On mobile the submit section sits below the fold — scroll it into view
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      setTimeout(() => {
+        submitRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -408,7 +415,7 @@ const MakePaymentPage = () => {
                   </div>
 
                   {/* Submit Action */}
-                  <form onSubmit={handleSubmit} className="flex flex-col items-center gap-4">
+                  <form ref={submitRef} onSubmit={handleSubmit} className="flex flex-col items-center gap-4">
                     <button
                       type="submit"
                       disabled={isSubmitting || !selectedFile || !selectedAddress}
