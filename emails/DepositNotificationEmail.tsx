@@ -7,7 +7,7 @@ interface DepositNotificationEmailProps {
   userEmail: string;
   amount: number;
   paymentMethod: string;
-  proofImage?: string;
+  proofImage: string;
   transactionId: string;
 }
 
@@ -38,19 +38,15 @@ export const DepositNotificationEmail: React.FC<DepositNotificationEmailProps> =
         </Text>
       </div>
 
-      {proofImage && (
-        <>
-          <Text style={{ textAlign: 'center', margin: '24px 0', fontSize: '14px', fontWeight: 600 }}>
-            Proof of Transfer
-          </Text>
+      <Text style={{ textAlign: 'center', margin: '24px 0', fontSize: '14px', fontWeight: 600 }}>
+        Proof of Transfer
+      </Text>
 
-          <Img
-            src={proofImage}
-            alt="Proof of Transfer"
-            className="proof-image"
-          />
-        </>
-      )}
+      <Img
+        src={proofImage}
+        alt="Proof of Transfer"
+        className="proof-image"
+      />
     </BaseEmail>
   );
 };

@@ -306,19 +306,15 @@ export default function AdminPaymentsPage() {
                             </span>
                           </td>
                           <td className="px-6 py-4">
-                            {deposit.proofImageUrl ? (
-                              <a
-                                href={deposit.proofImageUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-emerald-600 dark:text-emerald-300 hover:text-foreground text-xs font-medium underline flex items-center gap-1 transition-colors"
-                              >
-                                <ExternalLink className="w-3 h-3" />
-                                View Proof
-                              </a>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">Not provided</span>
-                            )}
+                            <a 
+                              href={deposit.proofImageUrl} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-emerald-600 dark:text-emerald-300 hover:text-foreground text-xs font-medium underline flex items-center gap-1 transition-colors"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              View Proof
+                            </a>
                           </td>
                           <td className="px-6 py-4">
                             <span className="text-xs text-muted-foreground font-medium">{formatDate(deposit.createdAt)}</span>

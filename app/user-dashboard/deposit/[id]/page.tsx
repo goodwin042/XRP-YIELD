@@ -9,8 +9,9 @@ import { toast } from "sonner";
 import { 
   ChevronRight, 
   Copy, 
-  CheckCircle2,
-  QrCode,
+  CheckCircle2, 
+  Upload, 
+  QrCode, 
   ArrowLeft,
   Loader2,
   ShieldCheck,
@@ -92,8 +93,8 @@ const WARN_ROW =
 const MakePaymentPage = () => {
 
   const [copied, setCopied] = useState(false);
-  const [copiedAddressId, setCopiedAddressId] = useState<string | null>(null);
   const [qrCodeUrl, setQrCodeUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [amount, setAmount] = useState("100");
   const [showSuccess, setShowSuccess] = useState(false);
@@ -168,11 +169,15 @@ const MakePaymentPage = () => {
   }, [paymentMethod?.address]);
 
   const handleCopy = () => {
-    if (!paymentMethod || !selectedAddress) return;
+    if (!paymentMethod) return;
     navigator.clipboard.writeText(paymentMethod.address);
     setCopied(true);
-    setCopiedAddressId(selectedAddress.id);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setSelectedFile(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -181,8 +186,8 @@ const MakePaymentPage = () => {
       toast.error('Deposit address is not available yet');
       return;
     }
-    if (!selectedAddress || copiedAddressId !== selectedAddress.id) {
-      toast.error('Please copy the deposit address first');
+    if (!selectedFile) {
+      toast.error('Please upload proof of transfer');
       return;
     }
 
@@ -208,6 +213,7 @@ const MakePaymentPage = () => {
       const formData = new FormData();
       formData.append('amount', amount);
       formData.append('paymentMethod', paymentMethod.name);
+      formData.append('proofImage', selectedFile);
       formData.append('userId', user.id);
       formData.append('username', user.username);
       formData.append('userEmail', user.email);
@@ -316,7 +322,7 @@ const MakePaymentPage = () => {
                   </div>
                 </div>
 
-                {/* Right Side: Copy Address */}
+                {/* Right Side: Copy & Upload */}
                 <div className="space-y-7 lg:space-y-10">
                   <div className="space-y-3">
                     <label className={LABEL}>
@@ -377,27 +383,45 @@ const MakePaymentPage = () => {
                     )}
                   </div>
 
+                  <div className="space-y-3 pt-4 border-t border-border dark:border-white/[0.07]">
+                    <label className={LABEL}>
+                      Upload proof of transfer
+                    </label>
+                    <div className="relative group">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileSelect}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                      />
+                      <div className={`border border-dashed rounded-2xl p-6 lg:p-3 flex flex-col items-center justify-center gap-3 transition-all ${
+                        selectedFile
+                          ? 'border-emerald-400/50 bg-emerald-500/10'
+                          : 'border-border bg-muted/10 dark:border-white/15 dark:bg-white/[0.02] group-hover:border-emerald-400/40'
+                      }`}>
+                        <Upload className={`w-6 h-6 ${selectedFile ? ACCENT : 'text-muted-foreground'}`} />
+                        <span className="text-xs font-semibold text-center text-foreground">
+                          {selectedFile?.name || 'Choose screenshot'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Submit Action */}
                   <form onSubmit={handleSubmit} className="flex flex-col items-center gap-4">
                     <button
                       type="submit"
-                      disabled={
-                        isSubmitting ||
-                        !selectedAddress ||
-                        copiedAddressId !== selectedAddress?.id
-                      }
+                      disabled={isSubmitting || !selectedFile || !selectedAddress}
                       className={`${PRIMARY_BTN} w-full px-5 py-3.5`}
                     >
                       {isSubmitting ? (
                         <>Submitting <Loader2 className="w-4 h-4 animate-spin" /></>
                       ) : (
-                        <>I have made this payment <CheckCircle2 className="w-4 h-4" /></>
+                        <>Submit For Review <CheckCircle2 className="w-4 h-4" /></>
                       )}
                     </button>
                     <p className="text-[11px] text-muted-foreground text-center">
-                      {selectedAddress && copiedAddressId !== selectedAddress.id
-                        ? 'Tap the copy icon next to the address to confirm you have copied it'
-                        : 'Review typically takes 5-30 minutes'}
+                      Review typically takes 5-30 minutes
                     </p>
                   </form>
                 </div>
@@ -461,6 +485,18 @@ const MakePaymentPage = () => {
                     </span>
                     <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
                       Under- or over-payment may delay or void your deposit pending manual review.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={WARN_ROW}>
+                  <Upload className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
+                  <div>
+                    <span className="text-xs font-semibold text-foreground">
+                      Upload clear proof of transfer
+                    </span>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
+                      Screenshot must show transaction hash, amount & destination address. Blurry images will be rejected.
                     </p>
                   </div>
                 </div>

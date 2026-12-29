@@ -12,9 +12,7 @@ export async function POST(request: NextRequest) {
     
     const amount = parseFloat(formData.get('amount') as string);
     const paymentMethod = formData.get('paymentMethod') as string;
-    // Proof image is optional — only upload to Cloudinary when provided
     const file = formData.get('proofImage');
-    const hasProof = file instanceof File && file.size > 0;
     const userId = formData.get('userId') as string;
     const username = formData.get('username') as string;
     const userEmail = formData.get('userEmail') as string;
@@ -23,6 +21,13 @@ export async function POST(request: NextRequest) {
     if (!amount || !paymentMethod || !userId || !username || !userEmail) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      );
+    }
+
+    if (!(file instanceof File) || file.size === 0) {
+      return NextResponse.json(
+        { error: 'Proof image is required' },
         { status: 400 }
       );
     }
@@ -41,14 +46,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Upload proof image to Cloudinary only when one was provided
-    let proofImageUrl: string | undefined;
-    if (hasProof && file instanceof File) {
-      const bytes = await file.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      const cloudinaryResult = await uploadImage(buffer, 'deposit-proofs');
-      proofImageUrl = cloudinaryResult.secure_url;
-    }
+    // Upload proof image to Cloudinary
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    
+    const cloudinaryResult = await uploadImage(buffer, 'deposit-proofs');
     
     // Connect to database
     const db = await connectToDatabase();
@@ -61,7 +63,7 @@ export async function POST(request: NextRequest) {
       userEmail,
       amount,
       paymentMethod,
-      proofImage: proofImageUrl,
+      proofImage: cloudinaryResult.secure_url,
     });
 
     const result = await depositsCollection.insertOne({
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest) {
         userEmail,
         amount,
         paymentMethod,
-        proofImage: proofImageUrl,
+        proofImage: cloudinaryResult.secure_url,
         transactionId: depositData.transactionId!,
       });
     } catch (emailError) {
