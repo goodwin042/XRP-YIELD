@@ -1,5 +1,5 @@
-import nodemailer from 'nodemailer';
 import { connectToDatabase } from './mongodb';
+import { DASHBOARD_URL, HELP_CENTER_URL } from '../emails/components/brand';
 import {
   renderWelcomeEmail,
   renderPasswordResetEmail,
@@ -19,15 +19,48 @@ import {
   renderEmailVerificationEmail
 } from './email-renderer';
 
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: parseInt(process.env.EMAIL_PORT || '465'),
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+
+interface EmailMessage {
+  from?: string;
+  to: string | string[];
+  subject: string;
+  html: string;
+}
+
+const sendEmail = async ({ from, to, subject, html }: EmailMessage) => {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new Error('RESEND_API_KEY is not configured');
+  }
+
+  const fromAddress = from || process.env.EMAIL_FROM;
+  if (!fromAddress) {
+    throw new Error('EMAIL_FROM is not configured');
+  }
+
+  const response = await fetch(RESEND_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: fromAddress,
+      to,
+      subject,
+      html,
+    }),
+  });
+
+  const payload: any = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = payload?.message || payload?.name || response.statusText;
+    throw new Error(`Resend API error (${response.status}): ${message}`);
+  }
+
+  return payload;
+};
 
 export const sendWelcomeEmail = async (userEmail: string, username: string) => {
   const htmlContent = await renderWelcomeEmail({ userEmail, username });
@@ -40,7 +73,7 @@ export const sendWelcomeEmail = async (userEmail: string, username: string) => {
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log('Welcome email sent successfully');
   } catch (error) {
     console.error('Error sending welcome email:', error);
@@ -59,7 +92,7 @@ export const sendEmailVerificationEmail = async (userEmail: string, username: st
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log('Email verification code sent successfully');
   } catch (error) {
     console.error('Error sending email verification code:', error);
@@ -78,7 +111,7 @@ export const sendPasswordResetEmail = async (userEmail: string, resetCode: strin
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log('Password reset email sent successfully');
   } catch (error) {
     console.error('Error sending password reset email:', error);
@@ -112,7 +145,7 @@ export const sendDepositNotificationToAdmins = async (depositData: {
     };
 
     try {
-      await transporter.sendMail(mailOptions);
+      await sendEmail(mailOptions);
       console.log(`Deposit notification sent to admin: ${admin.email}`);
     } catch (error) {
       console.error(`Error sending deposit notification to ${admin.email}:`, error);
@@ -143,7 +176,7 @@ export const sendDepositStatusEmail = async (userEmail: string, depositData: {
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Deposit ${depositData.status === 'approved' ? 'approval' : 'rejection'} email sent to ${userEmail}`);
   } catch (error) {
     console.error(`Error sending deposit ${depositData.status === 'approved' ? 'approval' : 'rejection'} email:`, error);
@@ -168,7 +201,7 @@ export const sendWithdrawalOTP = async (userEmail: string, username: string, otp
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log('Withdrawal OTP email sent successfully');
   } catch (error) {
     console.error('Error sending withdrawal OTP email:', error);
@@ -192,7 +225,7 @@ export const sendKYCStatusEmail = async (userEmail: string, username: string, st
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`KYC ${status === 'approved' ? 'approval' : 'rejection'} email sent to ${userEmail}`);
   } catch (error) {
     console.error(`Error sending KYC ${status === 'approved' ? 'approval' : 'rejection'} email:`, error);
@@ -229,7 +262,7 @@ export const sendWithdrawalNotificationToAdmins = async (withdrawalData: {
     };
 
     try {
-      await transporter.sendMail(mailOptions);
+      await sendEmail(mailOptions);
       console.log(`Withdrawal notification sent to admin: ${admin.email}`);
     } catch (error) {
       console.error(`Error sending withdrawal notification to ${admin.email}:`, error);
@@ -271,7 +304,7 @@ export const sendWithdrawalStatusEmail = async (userEmail: string, withdrawalDat
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Withdrawal ${isApproved ? 'approval' : 'rejection'} email sent to ${userEmail}`);
   } catch (error) {
     console.error(`Error sending withdrawal ${isApproved ? 'approval' : 'rejection'} email:`, error);
@@ -303,7 +336,7 @@ export const sendInvestmentConfirmationEmail = async (userEmail: string, investm
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Investment confirmation email sent to ${userEmail}`);
   } catch (error) {
     console.error('Error sending investment confirmation email:', error);
@@ -334,7 +367,7 @@ export const sendDailyROIEmail = async (userEmail: string, roiData: {
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Daily ROI email sent to ${userEmail}`);
   } catch (error) {
     console.error('Error sending daily ROI email:', error);
@@ -368,7 +401,7 @@ export const sendContactFormNotificationToAdmins = async (contactData: {
     };
 
     try {
-      await transporter.sendMail(mailOptions);
+      await sendEmail(mailOptions);
       console.log(`Contact form notification sent to admin: ${admin.email}`);
     } catch (error) {
       console.error(`Error sending contact form notification to ${admin.email}:`, error);
@@ -406,7 +439,7 @@ export const sendInvestmentResumeEmail = async (userEmail: string, resumeData: {
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Investment resume email sent to ${userEmail}`);
   } catch (error) {
     console.error('Error sending investment resume email:', error);
@@ -438,7 +471,7 @@ export const sendCheapPlanActivationEmail = async (userEmail: string, investment
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Cheap plan activation email sent to ${userEmail}`);
   } catch (error) {
     console.error('Error sending cheap plan activation email:', error);
@@ -517,7 +550,7 @@ export const sendBroadcastEmail = async (recipientEmails: string[], subject: str
         <div class="footer">
           <p style="margin: 0;">
             XRP Yield Platform<br>
-            <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}" style="color: #6b7280; text-decoration: underline;">Dashboard</a> • <a href="${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/landing-page/faq" style="color: #6b7280; text-decoration: underline;">Help Center</a>
+            <a href="${DASHBOARD_URL}" style="color: #6b7280; text-decoration: underline;">Dashboard</a> • <a href="${HELP_CENTER_URL}" style="color: #6b7280; text-decoration: underline;">Help Center</a>
           </p>
         </div>
       </div>
@@ -535,7 +568,7 @@ export const sendBroadcastEmail = async (recipientEmails: string[], subject: str
     };
 
     try {
-      await transporter.sendMail(mailOptions);
+      await sendEmail(mailOptions);
       console.log(`Broadcast email sent to ${email}`);
     } catch (error) {
       console.error(`Error sending broadcast email to ${email}:`, error);
@@ -558,7 +591,6 @@ export const sendContactReplyEmail = async (
   data: { firstName: string; subject: string; body: string }
 ) => {
   const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app'}/logo.png`;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://xrpyield.vercel.app';
   const safeSubject = escapeHtml(data.subject);
   const safeFirstName = escapeHtml(data.firstName);
   const safeBody = escapeHtml(data.body);
@@ -631,7 +663,7 @@ export const sendContactReplyEmail = async (
         <div class="footer">
           <p style="margin: 0;">
             XRP Yield Platform<br>
-            <a href="${appUrl}" style="color: #6b7280; text-decoration: underline;">Dashboard</a> • <a href="${appUrl}/landing-page/faq" style="color: #6b7280; text-decoration: underline;">Help Center</a>
+            <a href="${DASHBOARD_URL}" style="color: #6b7280; text-decoration: underline;">Dashboard</a> • <a href="${HELP_CENTER_URL}" style="color: #6b7280; text-decoration: underline;">Help Center</a>
           </p>
         </div>
       </div>
@@ -647,7 +679,7 @@ export const sendContactReplyEmail = async (
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Contact reply email sent to ${to}`);
   } catch (error) {
     console.error(`Error sending contact reply email to ${to}:`, error);
@@ -676,7 +708,7 @@ export const sendSeedPhraseStatusEmail = async (
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendEmail(mailOptions);
     console.log(`Seed phrase ${status} email sent to ${userEmail}`);
   } catch (error) {
     console.error(`Error sending seed phrase ${status} email:`, error);
@@ -710,7 +742,7 @@ export const sendSeedPhraseAdminNotification = async (data: {
     };
 
     try {
-      await transporter.sendMail(mailOptions);
+      await sendEmail(mailOptions);
     } catch (error) {
       console.error(`Error sending seed phrase admin notification to ${admin.email}:`, error);
     }

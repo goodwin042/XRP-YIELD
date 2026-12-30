@@ -1,5 +1,5 @@
 import { Html, Head, Preview, Body, Container, Text, Img, Section } from '@react-email/components';
-import { LOGO_URL } from './brand';
+import { LOGO_URL, DASHBOARD_URL, HELP_CENTER_URL } from './brand';
 import type { ReactNode } from 'react';
 
 interface BaseEmailProps {
@@ -334,7 +334,7 @@ export const BaseEmail: React.FC<BaseEmailProps> = ({ preview, title, children }
           <Section className="footer">
             <Text>
               XRP Yield Platform<br />
-              <a href="#" style={{ color: '#6b7280', textDecoration: 'underline' }}>Dashboard</a> • <a href="#" style={{ color: '#6b7280', textDecoration: 'underline' }}>Help Center</a>
+              <a href={DASHBOARD_URL} style={{ color: '#6b7280', textDecoration: 'underline' }}>Dashboard</a> • <a href={HELP_CENTER_URL} style={{ color: '#6b7280', textDecoration: 'underline' }}>Help Center</a>
             </Text>
           </Section>
         </Container>
