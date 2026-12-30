@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://xrpyield.io"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://xrpyield.vercel.app"),
 
   title: "XRP Yield Update - XRP Market & Yield Insights",
   description:

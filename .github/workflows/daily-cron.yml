@@ -17,4 +17,4 @@ jobs:
         run: |
           curl --fail-with-body -sS -L \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            ${{ vars.APP_URL || 'https://xrpyield.io' }}/api/cron/distribute-profits
+            ${{ vars.APP_URL || 'https://xrpyield.vercel.app' }}/api/cron/distribute-profits

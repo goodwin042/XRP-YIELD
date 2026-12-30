@@ -20,7 +20,7 @@ const contactItems = [
   { icon: Mail, label: "Official Email", value: "support@xrpyield.com" },
   { icon: Mail, label: "Business Name", value: " XRP Yield Platform" },
   { icon: MapPin, label: "Business Address", value: "600 Battery Street, San Francisco, CA 94111, United States of America" },
-  { icon: Globe, label: "Website", value: "xrpyield.io" },
+  { icon: Globe, label: "Website", value: "xrpyield.vercel.app" },
   { icon: Clock, label: "Support Hours", value: "24/7" },
 ];
 
