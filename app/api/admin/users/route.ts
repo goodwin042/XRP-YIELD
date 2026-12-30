@@ -133,12 +133,37 @@ export async function PUT(request: NextRequest) {
       );
     }
 
+    const existingUser = await usersCollection.findOne(
+      { _id: new ObjectId(userId) },
+      { projection: { totalXrpBalance: 1, totalReward: 1 } }
+    );
+
+    if (!existingUser) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    const currentBalance = existingUser.totalXrpBalance || 0;
+    const currentProfit = existingUser.totalReward || 0;
+    const profitDelta = totalProfit - currentProfit;
+    const balanceEdited = Math.abs(accountBalance - currentBalance) > 1e-9;
+    const newAccountBalance = balanceEdited ? accountBalance : currentBalance + profitDelta;
+
+    if (newAccountBalance < 0) {
+      return NextResponse.json(
+        { error: 'This adjustment would make the account balance negative' },
+        { status: 400 }
+      );
+    }
+
     // Update user
     const result = await usersCollection.updateOne(
       { _id: new ObjectId(userId) },
-      { 
+      {
         $set: {
-          totalXrpBalance: accountBalance,
+          totalXrpBalance: newAccountBalance,
           totalReward: totalProfit,
           totalWithdrawal: totalWithdrawal,
           totalDeposit: totalDeposit,
